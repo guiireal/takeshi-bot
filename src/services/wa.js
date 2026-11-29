@@ -283,25 +283,15 @@ export function createSocketAdapter(client) {
         ? await upload(sticker, "sticker", "image/webp")
         : sticker;
 
-      // shortcut: use unknown fields until Zapo exposes both audio-sticker fields.
-      const { Message } = proto;
-      const encodedAudio = Message.AudioMessage.encode(audioMessage).finish();
+      // O áudio vai no campo 26 da figurinha e de novo dentro do wrapper 134 (audioStickerMessage).
       const stickerMessage = {
         ...stickerMedia,
         contextInfo: undefined,
-        $unknowns: [
-          Message.encode({}).uint32((26 << 3) | 2).bytes(encodedAudio).finish(),
-        ],
+        audioMessage,
       };
-      const wrapper = Message.FutureProofMessage.encode({
-        message: { stickerMessage },
-      }).finish();
-
       const message = {
         stickerMessage,
-        $unknowns: [
-          Message.encode({}).uint32((134 << 3) | 2).bytes(wrapper).finish(),
-        ],
+        audioStickerMessage: { message: { stickerMessage } },
       };
       const sent = await socket.relayMessage(jid, message);
       // O bot não recebe a própria mensagem, então guarda o áudio aqui para o rename funcionar nela.

@@ -73,14 +73,16 @@ describe("WhatsApp compatibility adapter", () => {
     assert.strictEqual(calls.length, 1);
 
     const { Message } = proto;
-    const decoded = Message.decode(Message.encode(calls[0][1]).finish());
-    const [wrapper] = decoded.$unknowns;
-    assert.deepStrictEqual([...wrapper.subarray(0, 3)], [0xb2, 0x08, wrapper.length - 3]);
-    const inner = Message.FutureProofMessage.decode(wrapper.subarray(3)).message;
-    const [audio] = inner.stickerMessage.$unknowns;
-    assert.deepStrictEqual([...audio.subarray(0, 3)], [0xd2, 0x01, audio.length - 3]);
-    assert.deepStrictEqual(decoded.stickerMessage.$unknowns, [audio]);
-    assert.strictEqual(Message.AudioMessage.decode(audio.subarray(3)).ptt, true);
+    const bytes = Buffer.from(Message.encode(calls[0][1]).finish());
+    const decoded = Message.decode(bytes);
+    // Campo 134 (tag b2 08) com a figurinha e o áudio no campo 26 (tag d2 01).
+    assert.ok(bytes.includes(Buffer.from([0xb2, 0x08])));
+    assert.ok(bytes.includes(Buffer.from([0xd2, 0x01])));
+    assert.strictEqual(decoded.stickerMessage.audioMessage.ptt, true);
+    assert.strictEqual(
+      decoded.audioStickerMessage.message.stickerMessage.audioMessage.ptt,
+      true,
+    );
   });
 
   it("sends the original MP4 dimensions for GIF playback", async () => {

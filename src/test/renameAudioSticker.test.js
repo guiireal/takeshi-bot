@@ -66,7 +66,7 @@ after(async () => {
 
 test("lê o áudio da figurinha direto ou só pelo wrapper 134", async () => {
   const message = await audioStickerMessage();
-  for (const candidate of [message, roundTrip({ stickerMessage: sticker, $unknowns: message.$unknowns })]) {
+  for (const candidate of [message, roundTrip({ stickerMessage: sticker, audioStickerMessage: message.audioStickerMessage })]) {
     assert.equal(getAudioStickerAudio(candidate)?.directPath, "/voice");
   }
   assert.equal(getAudioStickerAudio(roundTrip({ stickerMessage: sticker })), undefined);

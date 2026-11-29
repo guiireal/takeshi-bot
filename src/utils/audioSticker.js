@@ -7,49 +7,18 @@
  *
  * @author Dev Gui
  */
-import { proto, unwrapMessage } from "zapo-js";
+import { unwrapMessage } from "zapo-js";
 import { getViewOnceMessage, rememberViewOnceMessage } from "./viewOnceCache.js";
 
 const CACHE_TYPE = "audioStickerAudio";
 
-// O zapo guarda cada campo desconhecido como tag + tamanho + bytes; a tag de 2 bytes identifica o campo.
-function readUnknownField(unknowns, tag) {
-  const field = unknowns?.find((bytes) => bytes[0] === tag[0] && bytes[1] === tag[1]);
-
-  if (!field) {
-    return undefined;
-  }
-
-  let offset = 2;
-  let length = 0;
-  let shift = 0;
-  let byte;
-
-  do {
-    byte = field[offset++];
-    length += (byte & 127) * 2 ** shift;
-    shift += 7;
-  } while (byte & 128);
-
-  return field.subarray(offset, offset + length);
-}
-
 /** Lê o áudio de uma figurinha com áudio: campo 26 da figurinha, direto ou dentro do wrapper 134. */
 export function getAudioStickerAudio(message) {
-  try {
-    const wrapper = readUnknownField(message?.$unknowns, [0xb2, 0x08]);
-    const audio =
-      readUnknownField(message?.stickerMessage?.$unknowns, [0xd2, 0x01]) ??
-      (wrapper &&
-        readUnknownField(
-          proto.Message.FutureProofMessage.decode(wrapper).message?.stickerMessage?.$unknowns,
-          [0xd2, 0x01],
-        ));
-
-    return audio ? proto.Message.AudioMessage.decode(audio) : undefined;
-  } catch {
-    return undefined;
-  }
+  return (
+    message?.stickerMessage?.audioMessage ??
+    message?.audioStickerMessage?.message?.stickerMessage?.audioMessage ??
+    undefined
+  );
 }
 
 /**
