@@ -10,7 +10,7 @@
     "test:all": "node --experimental-test-module-mocks --test --test-concurrency=1"
   },
   "engines": {
-    "node": ">=22.8.0"
+    "node": ">=24.0.0"
   },
   "keywords": [],
   "author": "",
