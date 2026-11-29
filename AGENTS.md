@@ -91,6 +91,7 @@ High-value architectural notes:
 | `src/services/sticker.js` | Sticker processing and EXIF handling. |
 | `src/services/ffmpeg.js` | Media conversion and audio/video processing. |
 | `src/services/profile.js` | Profile picture download/fallback helper. |
+| `src/services/chat-theme.js` | Group chat theme/wallpaper (`CHAT_THEME_SETTING`); uploads to `/mms/chat-wallpaper-image` and publishes through `client.deps.messageDispatch` (zapo internal: recheck on zapo upgrades). |
 
 ## COMMAND_GUIDE
 

@@ -34,6 +34,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}setmenuimage
 ▢ • ${prefix}setprefix
 ▢ • ${prefix}setspiderapitoken
+▢ • ${prefix}tema
 ▢
 ╰━━─「🌌」─━━
 
@@ -151,19 +152,27 @@ export function menuMessage(groupJid) {
 ▢
 ▢ • ${prefix}claude
 ▢ • ${prefix}deepseek
+▢ • ${prefix}deepseek41
 ▢ • ${prefix}flux
-▢ • ${prefix}recraft
 ▢ • ${prefix}gemini
+▢ • ${prefix}glm
+▢ • ${prefix}gpt56luna
 ▢ • ${prefix}gpt5mini
+▢ • ${prefix}gpt6luna
+▢ • ${prefix}hyimage
+▢ • ${prefix}iasticker
 ▢ • ${prefix}qwen37
 ▢ • ${prefix}qwen38
-▢ • ${prefix}gpt56luna
-▢ • ${prefix}gpt6luna
-▢ • ${prefix}iasticker
+▢ • ${prefix}recraft
+▢ • ${prefix}recraftv2
 ▢ • ${prefix}transcrever
 ▢ • ${prefix}tts
 ▢ • ${prefix}vozbolsonaro
+▢ • ${prefix}vozcapitao
+▢ • ${prefix}vozgoku
+▢ • ${prefix}vozisabela
 ▢ • ${prefix}vozlula
+▢ • ${prefix}vozneymar
 ▢
 ╰━━─「🚀」─━━
 

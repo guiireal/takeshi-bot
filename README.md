@@ -2,7 +2,7 @@
 
 ![Takeshi Bot](./assets/images/takeshi-bot.png)
 
-[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.0.0--rc3-blue)](https://github.com/guiireal/takeshi-bot)
+[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.0.0--rc4-blue)](https://github.com/guiireal/takeshi-bot)
 [![Tests](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml/badge.svg)](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml)
 
 > Base para bots de WhatsApp multifuncional com diversos comandos prontos.
@@ -568,6 +568,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Ligar o bot no grupo | Dono | ❌ |
 | Modificar o prefixo por grupo | Dono | ❌ |
 | Obter o ID do grupo | Dono | ❌ |
+| Tema do chat do grupo | Dono | ❌ |
 | Abrir grupo | Admin | ❌ |
 | Advertir | Admin | ❌ |
 | Agendar mensagem | Admin | ❌ |
@@ -617,6 +618,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Claude Haiku 5.5 | Membro | ✅ |
 | Comandos de diversão/brincadeiras | Membro |❌ |
 | Deepseek V4 Flash | Membro | ✅ |
+| DeepSeek V4.1 Flash | Membro | ✅ |
 | Envio de botões | Membro | ❌ |
 | Envio de listas | Membro | ❌ |
 | Espelhar imagem | Membro | ❌ |
@@ -629,10 +631,13 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | GPT-6 Luna | Membro | ✅ |
 | Gerar link | Membro | ❌* |
 | Geração de imagens com IA | Membro | ✅ |
+| GLM 5.3 Flash | Membro | ✅ |
 | Google Gemini | Membro | ✅ |
 | Horóscopo semanal | Membro | ✅ |
 | Imagem IA Flux | Membro | ✅ |
 | Imagem IA Recraft V4.1 Flash | Membro | ✅ |
+| Imagem IA Recraft V4.1 Flash V2 | Membro | ✅ |
+| Imagem IA Tencent Hy Image 3.5 | Membro | ✅ |
 | Imagem com contraste | Membro | ❌ |
 | Imagem pixelada | Membro | ❌ |
 | Imagem preto/branco | Membro | ❌ |
@@ -657,7 +662,11 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Transcrever áudio | Membro | ✅ |
 | TTS | Membro | ✅ |
 | Voz do Bolsonaro | Membro | ✅ |
+| Voz do Capitão Nascimento | Membro | ✅ |
+| Voz do Goku | Membro | ✅ |
+| Voz da Isabela | Membro | ✅ |
 | Voz do Lula | Membro | ✅ |
+| Voz do Neymar | Membro | ✅ |
 | X/Twitter download | Membro | ✅ |
 | YT MP3 | Membro | ✅ |
 | YT MP4 | Membro | ✅ |
@@ -666,6 +675,19 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 *Para gerar links, é necessária uma chave do Linker ou um token da Spider X API.
 
 ![Guia de comandos](./assets/images/guia-de-comandos.png)
+
+### Tema do chat do grupo
+
+Somente o dono do bot ou o dono do grupo podem usar `/tema` (aliases: `/temachat` e `/chattheme`).
+
+- `/tema Royal-Blue` aplica um tema padrão do WhatsApp.
+- Envie ou responda uma imagem com `/tema` para usá-la como papel de parede. Também dá para combinar: `/tema Pink` na legenda da imagem.
+- `/tema #FF0000` ou `/tema #80FF0000` usa uma cor em hex ou ARGB.
+- Sem argumentos e sem imagem, o bot lista os temas disponíveis.
+
+Temas: `Brown`, `Charcoal-Green`, `Cream`, `Dark-Cerulean`, `Default`, `Default-Blue@Minimal`, `Default-Mono@Minimal`, `Dune-Mono`, `Emerald`, `Lemon`, `Lime`, `Merino-Teal`, `Pearl-Indigo`, `Pearl-Indigo@Minimal`, `Persian-Plum`, `Pink`, `Red`, `Royal-Blue`, `Sky-Blue@Minimal`, `Sunrise-Orange`, `Sunset-Orange`, `Tyrian-Purple`, `Warm-Yellow` e `WhatsApp-Green`. Quase todos também têm a versão `@Tonal` (ex.: `Pink@Tonal`). Fora os temas padrão, alguns são de teste beta do WhatsApp e podem não aparecer em todos os aparelhos.
+
+A imagem deve ser JPEG, PNG ou WebP de até 5 MB. Créditos: a base deste recurso foi feita por **Alves io (Dev)**.
 
 ### Figurinha com áudio
 
@@ -694,7 +716,29 @@ Use o prefixo configurado no seu grupo.
 | Exemplo | Aliases |
 | --- | --- |
 | `/vozbolsonaro Bom dia, pessoal!` | `/bolsonarovoz`, `/voicebolsonaro`, `/bolsonarovoice` |
+| `/vozcapitao Pede pra sair!` | `/capitaovoz`, `/voicecapitao`, `/capitaovoice`, `/vozcapitaonascimento` |
+| `/vozgoku Oi, eu sou o Goku!` | `/gokuvoz`, `/voicegoku`, `/gokuvoice` |
+| `/vozisabela Olá, tudo bem?` | `/isabelavoz`, `/voiceisabela`, `/isabelavoice` |
 | `/vozlula Olá, tudo bem?` | `/lulavoz`, `/voicelula`, `/lulavoice` |
+| `/vozneymar Bom dia, pessoal!` | `/neymarvoz`, `/voiceneymar`, `/neymarvoice` |
+
+### IAs de imagem
+
+| Exemplo | Modelo | Aliases |
+| --- | --- | --- |
+| `/flux Um cachorro azul` | Flux | — |
+| `/recraft Um cachorro azul` | Recraft V4.1 Flash | `/recraftv41flash` |
+| `/recraftv2 Um cachorro azul` | Recraft V4.1 Flash V2 | `/recraftv41flashv2` |
+| `/hyimage Um cachorro azul` | Tencent Hy Image 3.5 (gera imagens em 1K) | `/hyimage35`, `/tencent` |
+
+### IAs de texto com imagem opcional
+
+`/claude`, `/gemini`, `/gpt56luna`, `/gpt6luna`, `/qwen37`, `/qwen38`, `/deepseek41` e `/glm` aceitam uma pergunta em texto e, opcionalmente, uma imagem (envie a imagem com o comando na legenda). A imagem deve ser JPEG, PNG ou WebP de até 5 MB.
+
+| Exemplo | Modelo | Aliases |
+| --- | --- | --- |
+| `/deepseek41 Explique o que é uma API REST` | DeepSeek V4.1 Flash | `/deepseekv41flash` |
+| `/glm Revise este código` | GLM 5.3 Flash (foco em programação e análise) | `/glm53`, `/glm53flash` |
 
 ## Auto responder
 

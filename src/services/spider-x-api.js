@@ -257,6 +257,44 @@ export async function qwen38Flash(text, image = null) {
   return data.response;
 }
 
+export async function deepseekV41Flash(text, image = null) {
+  if (!text) {
+    throw new Error("Você precisa informar o parâmetro de texto!");
+  }
+
+  const normalizedText = validateLength(text, "O texto", 2);
+  const spiderApiToken = requireSpiderApiToken();
+
+  const { data } = await spiderApi.post(
+    `${SPIDER_API_BASE_URL}/ai/deepseek-v4-1-flash?api_key=${spiderApiToken}`,
+    {
+      text: normalizedText,
+      ...(image ? { image } : {}),
+    },
+  );
+
+  return data.response;
+}
+
+export async function glm53Flash(text, image = null) {
+  if (!text) {
+    throw new Error("Você precisa informar o parâmetro de texto!");
+  }
+
+  const normalizedText = validateLength(text, "O texto", 2);
+  const spiderApiToken = requireSpiderApiToken();
+
+  const { data } = await spiderApi.post(
+    `${SPIDER_API_BASE_URL}/ai/glm-5-3-flash?api_key=${spiderApiToken}`,
+    {
+      text: normalizedText,
+      ...(image ? { image } : {}),
+    },
+  );
+
+  return data.response;
+}
+
 export async function gpt56Luna(text, image = null) {
   if (!text) {
     throw new Error("Você precisa informar o parâmetro de texto!");
@@ -595,6 +633,14 @@ export async function imageAI(description, model = "flux") {
 
 export async function recraftV41Flash(description) {
   return imageAI(description, "recraft-v4-1-flash");
+}
+
+export async function recraftV41FlashV2(description) {
+  return imageAI(description, "recraft-v4-1-flash-v2");
+}
+
+export async function hyImageV35(description) {
+  return imageAI(description, "hy-image-v3-5");
 }
 
 export function canvas(type, imageURL) {

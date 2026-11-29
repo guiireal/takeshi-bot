@@ -41,6 +41,8 @@ const models = [
   ["gpt-5-6-luna", "gpt56Luna", "gpt-5-6-luna"],
   ["gpt-6-luna", "gpt6Luna", "gpt-6-luna"],
   ["claude-haiku-5-5", "claudeHaiku55", "claude-haiku-5-5"],
+  ["deepseek-v4-1-flash", "deepseekV41Flash", "deepseek-v4-1-flash"],
+  ["glm-5-3-flash", "glm53Flash", "glm-5-3-flash"],
 ];
 const service = await import("../services/spider-x-api.js");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY9sAAAAASUVORK5CYII=", "base64");

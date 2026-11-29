@@ -35,13 +35,13 @@ beforeEach(() => {
   remoteError = null;
 });
 
-for (const voice of ["lula", "bolsonaro"]) {
+for (const [voice, word = voice] of [["lula"], ["bolsonaro"], ["capitao-nascimento", "capitao"], ["goku"], ["isabela"], ["neymar"]]) {
   const { default: command } = await import(`../commands/member/ia/voz-${voice}.js`);
 
   it(`${voice}: envia texto para a rota correta e entrega o áudio`, async () => {
     const delivered = [];
     assert.equal(command.name, `voz-${voice}`);
-    assert.deepEqual(command.commands, [`voz${voice}`, `${voice}voz`, `voice${voice}`, `${voice}voice`]);
+    assert.deepEqual(command.commands.slice(0, 4), [`voz${word}`, `${word}voz`, `voice${word}`, `${word}voice`]);
     await command.handle({
       fullArgs: "  Bom dia!  ",
       sendWaitReply: async () => {},
