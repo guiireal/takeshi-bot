@@ -7,8 +7,8 @@
 
 > Base para bots de WhatsApp multifuncional com diversos comandos prontos.
 
-[![Node.js](https://img.shields.io/badge/Node.js-22-green?logo=node.js)](https://nodejs.org/en)
-[![Zapo](https://img.shields.io/badge/Zapo-1.12.0-green?logo=whatsapp)](https://zapo.to/)
+[![Node.js](https://img.shields.io/badge/Node.js-24-green?logo=node.js)](https://nodejs.org/en)
+[![Zapo](https://img.shields.io/badge/Zapo-1.12.2-green?logo=whatsapp)](https://zapo.to/)
 [![FFMPEG](https://img.shields.io/badge/FFMPEG-Latest-orange?logo=ffmpeg)](https://ffmpeg.org/)
 [![Spider X API](https://img.shields.io/badge/Spider_X-API-green?logo=api)](https://api.spiderx.com.br)
 
@@ -205,7 +205,7 @@ As principais hosts já oferecem o Takeshi como **bot padrão**, não sendo nece
 
 Clique com o botão direito no menu iniciar, escolha `Terminal (Admin)` ou `Windows PowerShell (Admin)`.
 
-2 - Instale o Git, Node.js 22.x.x ou superior e FFmpeg.
+2 - Instale o Git, Node.js 24.x.x ou superior e FFmpeg.
 
 Se você usa Windows 10 ou Windows 11 com `winget`, execute:
 
@@ -218,7 +218,7 @@ winget install --id Gyan.FFmpeg -e
 Se algum comando acima não funcionar, instale manualmente:
 
 - Git: [https://git-scm.com/downloads/win](https://git-scm.com/downloads/win)
-- Node.js 22.x.x ou superior: [https://nodejs.org/en](https://nodejs.org/en)
+- Node.js 24.x.x ou superior: [https://nodejs.org/en](https://nodejs.org/en)
 - FFmpeg: [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
 
 3 - Feche e abra o PowerShell novamente para atualizar o PATH.
@@ -232,7 +232,7 @@ git --version
 ffmpeg -version
 ```
 
-O comando `node -v` deve exibir uma versão `v22.x.x` ou `v24.x.x`.
+O comando `node -v` deve exibir uma versão `v24.x.x`.
 
 5 - Escolha uma pasta para colocar os arquivos do bot.
 
@@ -325,16 +325,16 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.bashrc
 ```
 
-6 - Instale a versão 22 mais recente do node.js.
+6 - Instale a versão 24 mais recente do node.js.
 
 ```sh
-nvm install 22
+nvm install 24
 ```
 
 7 - Verifique se a versão foi instalada e está ativa.
 
 ```sh
-node -v # Deve exibir a versão 22
+node -v # Deve exibir a versão 24
 ```
 
 8 - Verifique se o npm foi instalado junto.
