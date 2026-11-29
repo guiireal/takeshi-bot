@@ -705,7 +705,7 @@ Admins podem responder a um texto, imagem, vídeo ou áudio com `/revelar` (alia
 
 ### Horóscopo
 
-Use `/horoscopo câncer` ou `/signo câncer` com o prefixo do seu grupo. O bot envia a imagem do signo com a previsão semanal na legenda. Cada consulta bem-sucedida custa 1 request da Spider X API.
+Use `/horoscopo câncer` ou `/signo câncer` com o prefixo do seu grupo. O bot envia a imagem do signo com a previsão semanal na legenda. Cada consulta bem-sucedida custa 1 crédito da Spider X API.
 
 ### Vozes especiais
 

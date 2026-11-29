@@ -5,7 +5,7 @@ import { downloadAIImage } from "../../../utils/aiImage.js";
 
 export default {
   name: "gpt-5-6-luna",
-  description: "Use a inteligência artificial GPT-5.6 Luna! (4 requests)",
+  description: "Use a inteligência artificial GPT-5.6 Luna! (4 créditos)",
   commands: ["gpt56luna"],
   usage: `${PREFIX}gpt56luna Analise os benefícios de uma arquitetura modular
 

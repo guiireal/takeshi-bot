@@ -3,10 +3,16 @@ import { PREFIX, SPIDER_API_BASE_URL } from "../../config.js";
 import { DangerError } from "../../errors/index.js";
 import { getSpiderApiToken } from "../../utils/database.js";
 
+// shortcut: fallback para os campos requests_*, que a API remove em 23/01/2027; apague depois disso.
+function formatCredits(credits, requests) {
+  const value = credits ?? requests;
+  return value != null ? Number(value).toLocaleString("pt-BR") : "0";
+}
+
 export default {
   name: "saldo",
-  description: "Consulta o saldo de requests restantes da Spider X API",
-  commands: ["saldo", "balance"],
+  description: "Consulta o saldo de créditos restantes da Spider X API",
+  commands: ["saldo", "balance", "creditos"],
   usage: `${PREFIX}saldo`,
   /**
    * @param {CommandHandleProps} props
@@ -19,30 +25,22 @@ export default {
     );
 
     if (!response.data.success) {
-      throw new DangerError(`Erro ao consultar saldo! ${response.message}`);
+      throw new DangerError(
+        `Erro ao consultar saldo! ${response.data.message ?? ""}`.trim(),
+      );
     }
 
-    const { plan, total_requests, requests_used, requests_left, end_date } =
-      response.data;
+    const { plan, end_date, ...data } = response.data;
     const [year, month, day] = end_date.split("-");
-    const formattedTotal =
-      total_requests != null
-        ? Number(total_requests).toLocaleString("pt-BR")
-        : "0";
-    const formattedUsed =
-      requests_used != null
-        ? Number(requests_used).toLocaleString("pt-BR")
-        : "0";
-    const formattedLeft =
-      requests_left != null
-        ? Number(requests_left).toLocaleString("pt-BR")
-        : "0";
+    const total = formatCredits(data.total_credits, data.total_requests);
+    const used = formatCredits(data.credits_used, data.requests_used);
+    const left = formatCredits(data.credits_left, data.requests_left);
 
     await sendSuccessReply(`🤖 *Saldo da Spider X API*
-      
+
 📦 *Plano:* ${plan}
-📊 *Resumo:* ${formattedUsed}/${formattedTotal}
-🔢 *Requests restantes:* ${formattedLeft}
+📊 *Resumo:* ${used}/${total} créditos
+🔢 *Créditos restantes:* ${left}
 📅 *Validade do plano:* ${day}/${month}/${year}`);
   },
 };

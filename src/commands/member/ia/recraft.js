@@ -3,7 +3,7 @@ import { recraftV41Flash } from "../../../services/spider-x-api.js";
 
 export default {
   name: "recraft",
-  description: "Cria uma imagem usando a IA Recraft V4.1 Flash (18 requests)",
+  description: "Cria uma imagem usando a IA Recraft V4.1 Flash (18 créditos)",
   commands: ["recraft", "recraft-v4-1-flash"],
   usage: `${PREFIX}recraft descrição`,
   /**

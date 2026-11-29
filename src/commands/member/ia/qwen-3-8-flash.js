@@ -5,7 +5,7 @@ import { downloadAIImage } from "../../../utils/aiImage.js";
 
 export default {
   name: "qwen-3-8-flash",
-  description: "Use a inteligência artificial Qwen3.8 Flash! (2 requests)",
+  description: "Use a inteligência artificial Qwen3.8 Flash! (2 créditos)",
   commands: ["qwen38", "qwen3-8-flash"],
   usage: `${PREFIX}qwen38 Explique como funciona uma API REST
 
