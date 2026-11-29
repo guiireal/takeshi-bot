@@ -12,7 +12,15 @@ export async function downloadAIImage({ isImage, downloadImage, webMessage }) {
     return null;
   }
 
+  const { buffer, mimeType } = await downloadAIImageData({ downloadImage, webMessage });
+  return `data:${mimeType};base64,${buffer.toString("base64")}`;
+}
+
+export async function downloadAIImageData({ downloadImage, webMessage }) {
   const imagePath = await downloadImage(webMessage, getRandomName());
+  if (!imagePath) {
+    throw new DangerError("Não foi possível baixar a imagem.");
+  }
 
   try {
     const buffer = fs.readFileSync(imagePath);
@@ -27,7 +35,7 @@ export async function downloadAIImage({ isImage, downloadImage, webMessage }) {
       throw new DangerError("Envie uma imagem JPEG, PNG ou WebP.");
     }
 
-    return `data:${mimeType};base64,${buffer.toString("base64")}`;
+    return { buffer, mimeType };
   } finally {
     if (fs.existsSync(imagePath)) {
       fs.unlinkSync(imagePath);
