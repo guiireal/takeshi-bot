@@ -13,7 +13,7 @@
     "node": ">=26.0.0"
   },
   "keywords": [],
-  "author": "",
+  "author": "guiireal",
   "license": "ISC",
   "dependencies": {
     "@cacheable/node-cache": "^3.0.0",
