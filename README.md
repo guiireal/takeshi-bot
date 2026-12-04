@@ -575,6 +575,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Anti audio | Admin | ❌ |
 | Anti documento | Admin | ❌ |
 | Anti evento | Admin | ❌ |
+| Anti gemidão | Admin | ❌ |
 | Anti ligação | Admin | ❌ |
 | Anti imagem | Admin | ❌ |
 | Anti link | Admin | ❌ |
@@ -698,6 +699,26 @@ Use `/stickeraudio` ou `/audiosticker` com o prefixo do seu grupo:
 - Envie ou responda a um vídeo com som de até 10 segundos usando `/stickeraudio` para criar uma figurinha animada com o áudio do vídeo.
 
 Somente a busca ou o download de músicas do YouTube requer a Spider X API. Os demais modos não precisam da API. Áudios e vídeos de visualização única não são aceitos neste comando.
+
+### Anti-gemidão
+
+Apaga figurinhas com áudio cujo som bate com um gemidão cadastrado. As outras figurinhas com áudio continuam (para apagar todas, use `/anti-sticker-audio 1`).
+
+1. Instale o [sonik](https://github.com/Irithell/sonik) **v0.2.4** e o `fpcalc` (Chromaprint) na máquina do bot. O `ffmpeg` o bot já usa.
+   - Windows: `winget install AcoustID.Chromaprint` e baixe o `sonik-windows-amd64.exe` da [release v0.2.4](https://github.com/Irithell/sonik/releases/tag/v0.2.4), renomeie para `sonik.exe` e coloque numa pasta do PATH.
+   - Linux (VPS):
+     ```bash
+     # fpcalc 1.6.2 estático: o do apt (1.4/1.5) falha com "Error decoding audio frame (End of file)"
+     curl -fsSL https://github.com/acoustid/chromaprint/releases/download/v1.6.2/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz | tar xz
+     sudo mv chromaprint-fpcalc-1.6.2-linux-x86_64/fpcalc /usr/local/bin/
+     curl -fsSLo sonik https://github.com/Irithell/sonik/releases/download/v0.2.4/sonik-linux-amd64
+     echo "48a6a11964200a923e865255b5f72173abb895a5ae3366eaf89f8f726d072a1e  sonik" | sha256sum -c
+     chmod +x sonik && sudo mv sonik /usr/local/bin/
+     ```
+   - Não rode `sonik update`: a v0.2.4 foi conferida contra o código-fonte, versões novas não.
+2. Um admin liga no grupo com `/anti-gemidao 1`.
+
+Os gemidões conhecidos já vêm em `assets/sonik/gemidao.json` (só as impressões digitais, não o áudio) e chegam pelas atualizações do bot. O bot reconhece o mesmo áudio (cortado, comprimido ou com tom alterado), não qualquer áudio parecido. Admins e o dono não são afetados, como nos outros anti.
 
 ### Revelar mensagens
 

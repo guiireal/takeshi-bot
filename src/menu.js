@@ -47,6 +47,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}anticall (1/0)
 ▢ • ${prefix}antidocument (1/0)
 ▢ • ${prefix}antievent (1/0)
+▢ • ${prefix}antigemidao (1/0)
 ▢ • ${prefix}antiimage (1/0)
 ▢ • ${prefix}antilink (1/0)
 ▢ • ${prefix}antilottiesticker (1/0)

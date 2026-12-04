@@ -5,6 +5,7 @@
  */
 import { unwrapMessage } from "zapo-js";
 import { BOT_LID, OWNER_LID } from "../config.js";
+import { isGemidao } from "../services/sonik.js";
 import { getAudioStickerAudio } from "../utils/audioSticker.js";
 import {
   applyAntiPaymentRestriction,
@@ -113,21 +114,30 @@ export async function messageHandler(socket, webMessage) {
 
     // Figurinha com áudio chega sem stickerMessage (só o campo 134 desconhecido),
     // então o hasDirectMedia abaixo não a enxerga: checa antes, pelo áudio.
-    const isAudioSticker =
-      !!antiGroups[remoteJid]?.["anti-sticker-audio"] &&
-      !!getAudioStickerAudio(
-        unwrapMessage(webMessage.message) || webMessage.message,
-      );
+    const stickerAudio = getAudioStickerAudio(
+      unwrapMessage(webMessage.message) || webMessage.message,
+    );
+
+    // anti-sticker-audio apaga toda figurinha com áudio; o anti-gemidão só a
+    // que bater com um gemidão cadastrado (por isso só checa se o outro estiver off).
+    const deleteAudioSticker =
+      !!stickerAudio &&
+      (!!antiGroups[remoteJid]?.["anti-sticker-audio"] ||
+        (!!antiGroups[remoteJid]?.["anti-gemidao"] &&
+          (await isGemidao(stickerAudio))));
 
     const messageType = Object.keys(readRestrictedMessageTypes()).find((type) =>
       hasDirectMedia(webMessage, type)
     );
 
-    if (!isAudioSticker && !messageType) {
+    if (!deleteAudioSticker && !messageType) {
       return;
     }
 
-    if (!isAudioSticker && !antiGroups[remoteJid]?.[`anti-${messageType}`]) {
+    if (
+      !deleteAudioSticker &&
+      !antiGroups[remoteJid]?.[`anti-${messageType}`]
+    ) {
       return;
     }
 

@@ -7,10 +7,23 @@
  *
  * @author Dev Gui
  */
-import { unwrapMessage } from "zapo-js";
+import { buffer } from "node:stream/consumers";
+import { downloadMediaMessage, unwrapMessage } from "zapo-js";
 import { getViewOnceMessage, rememberViewOnceMessage } from "./viewOnceCache.js";
 
 const CACHE_TYPE = "audioStickerAudio";
+
+// Áudio de figurinha tem poucos segundos; acima disso nem baixa.
+const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
+
+/** Baixa e decifra o áudio de uma figurinha com áudio. */
+export async function downloadAudioStickerAudio(audio) {
+  if (Number(audio.fileLength) > MAX_AUDIO_BYTES) {
+    throw new Error("Áudio da figurinha grande demais.");
+  }
+
+  return buffer(await downloadMediaMessage({ audioMessage: audio }));
+}
 
 /** Lê o áudio de uma figurinha com áudio: campo 26 da figurinha, direto ou dentro do wrapper 134. */
 export function getAudioStickerAudio(message) {
