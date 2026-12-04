@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-gif-de-url",
   description: "Exemplo de como enviar gifs a partir de URLs externas",
-  commands: ["enviar-gif-de-url"],
-  usage: `${PREFIX}enviar-gif-de-url`,
+  commands: ["enviargifdeurl"],
+  usage: `${PREFIX}enviargifdeurl`,
   /**
    * @param {CommandHandleProps} props
    */

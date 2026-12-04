@@ -6,8 +6,8 @@ export default {
   name: "obter-metadados-mensagem",
   description:
     "Exemplo avançado de como obter informações detalhadas da mensagem atual ou mensagem citada, incluindo análise de mídia, menções e metadados técnicos",
-  commands: ["obter-metadados-mensagem", "metadados", "info-msg"],
-  usage: `${PREFIX}obter-metadados-mensagem [responda uma mensagem para obter seus metadados detalhados]`,
+  commands: ["obtermetadadosmensagem", "metadados", "infomsg"],
+  usage: `${PREFIX}obtermetadadosmensagem [responda uma mensagem para obter seus metadados detalhados]`,
   /**
    * @param {CommandHandleProps} props
    */

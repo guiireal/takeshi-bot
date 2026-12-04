@@ -6,8 +6,8 @@ export default {
   name: "enviar-webview",
   description:
     "Exemplo de abertura de um site no navegador ou na Web View do WhatsApp.",
-  commands: ["enviar-webview", "webview", "exemplo-webview"],
-  usage: `${PREFIX}enviar-webview`,
+  commands: ["enviarwebview", "webview", "exemplowebview"],
+  usage: `${PREFIX}enviarwebview`,
   /**
    * @param {CommandHandleProps} props
    */

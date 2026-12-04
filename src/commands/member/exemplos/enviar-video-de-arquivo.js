@@ -5,8 +5,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-video-de-arquivo",
   description: "Exemplo de como enviar um vídeo a partir de um arquivo local",
-  commands: ["enviar-video-de-arquivo"],
-  usage: `${PREFIX}enviar-video-de-arquivo`,
+  commands: ["enviarvideodearquivo"],
+  usage: `${PREFIX}enviarvideodearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "obter-dados-grupo",
   description: "Exemplo de como obter informações detalhadas do grupo",
-  commands: ["obter-dados-grupo"],
-  usage: `${PREFIX}obter-dados-grupo`,
+  commands: ["obterdadosgrupo"],
+  usage: `${PREFIX}obterdadosgrupo`,
   /**
    * @param {CommandHandleProps} props
    */

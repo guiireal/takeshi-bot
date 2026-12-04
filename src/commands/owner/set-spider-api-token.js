@@ -6,14 +6,14 @@ export default {
   name: "set-spider-api-token",
   description: "Mudo o token da API do Spider",
   commands: [
-    "set-spider-api-token",
-    "altera-spider-api-token",
-    "alterar-spider-api-token",
-    "muda-spider-api-token",
-    "mudar-spider-api-token",
-    "spider-api-token",
+    "setspiderapitoken",
+    "alteraspiderapitoken",
+    "alterarspiderapitoken",
+    "mudaspiderapitoken",
+    "mudarspiderapitoken",
+    "spiderapitoken",
   ],
-  usage: `${PREFIX}set-spider-api-token token aqui`,
+  usage: `${PREFIX}setspiderapitoken token aqui`,
   handle: async ({ args, sendSuccessReply }) => {
     if (!args.length) {
       throw new InvalidParameterError(

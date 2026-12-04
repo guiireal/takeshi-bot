@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "funcoes-grupo",
   description: "Exemplo de como usar as funções utilitárias de grupo",
-  commands: ["funcoes-grupo"],
-  usage: `${PREFIX}funcoes-grupo`,
+  commands: ["funcoesgrupo"],
+  usage: `${PREFIX}funcoesgrupo`,
   /**
    * @param {CommandHandleProps} props
    */

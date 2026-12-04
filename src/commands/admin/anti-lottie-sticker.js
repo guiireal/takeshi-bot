@@ -11,12 +11,12 @@ export default {
   description:
     "Ativa/desativa o recurso de anti-lottie-sticker no grupo, apagando a figurinha lottie se estiver ativo.",
   commands: [
-    "anti-lottie-sticker",
-    "anti-lottie-figu",
-    "anti-lottie-figurinha",
-    "anti-lottie-figurinhas",
+    "antilottiesticker",
+    "antilottiefigu",
+    "antilottiefigurinha",
+    "antilottiefigurinhas",
   ],
-  usage: `${PREFIX}anti-lottie-sticker (1/0)`,
+  usage: `${PREFIX}antilottiesticker (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

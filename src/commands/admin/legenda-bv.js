@@ -6,9 +6,9 @@ export default {
   description:
     "Define a mensagem de boas-vindas do grupo. Use @member para mencionar quem entrou.",
   commands: [
-    "legenda-bv",
-    "legenda-bemvindo",
-    "set-welcome-message",
+    "legendabv",
+    "legendabemvindo",
+    "setwelcomemessage",
     "setwelcome",
   ],
   usage: `${PREFIX}legendabv Seja bem vindo(a), @member!`,

@@ -14,7 +14,7 @@ import {
 export default {
   name: "removebg",
   description: "Remove o fundo de imagens e figurinhas.",
-  commands: ["removebg", "rmbg", "remove-bg"],
+  commands: ["removebg", "rmbg"],
   usage: `${PREFIX}removebg (marque ou responda uma imagem/figurinha)`,
   /**
    * @param {CommandHandleProps} props

@@ -14,8 +14,8 @@ const DEFAULT_TEXT = "EXEMPLO DE TEXTO COLORIDO";
 export default {
   name: "enviar-texto-colorido",
   description: "Exemplo de como enviar texto colorido em Rich Response",
-  commands: ["enviar-texto-colorido", "texto-colorido", "rich-texto"],
-  usage: `${PREFIX}enviar-texto-colorido <texto>`,
+  commands: ["enviartextocolorido", "textocolorido", "richtexto"],
+  usage: `${PREFIX}enviartextocolorido <texto>`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -16,8 +16,8 @@ const LATEX_IMAGE_URL =
 export default {
   name: "enviar-latex",
   description: "Exemplo de como enviar fórmula LaTeX em Rich Response",
-  commands: ["enviar-latex", "latex", "formula"],
-  usage: `${PREFIX}enviar-latex`,
+  commands: ["enviarlatex", "latex", "formula"],
+  usage: `${PREFIX}enviarlatex`,
   /**
    * @param {CommandHandleProps} props
    */

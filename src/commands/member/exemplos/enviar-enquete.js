@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-enquete",
   description: "Exemplo de como enviar enquetes/votações em grupos",
-  commands: ["enviar-enquete", "poll-example", "exemplo-poll"],
-  usage: `${PREFIX}enviar-enquete`,
+  commands: ["enviarenquete", "pollexample", "exemplopoll"],
+  usage: `${PREFIX}enviarenquete`,
   /**
    * @param {CommandHandleProps} props
    */

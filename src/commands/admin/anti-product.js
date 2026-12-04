@@ -10,8 +10,8 @@ export default {
   name: "anti-product",
   description:
     "Ativa/desativa o recurso de anti-product no grupo, apagando a mensagem de produto se estiver ativo.",
-  commands: ["anti-product", "anti-produto", "anti-produtos"],
-  usage: `${PREFIX}anti-product (1/0)`,
+  commands: ["antiproduct", "antiproduto", "antiprodutos"],
+  usage: `${PREFIX}antiproduct (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

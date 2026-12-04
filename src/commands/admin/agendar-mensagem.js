@@ -9,19 +9,19 @@ import { PREFIX } from "../../config.js";
 export default {
   name: "agendar-mensagem",
   description: "Agenda uma mensagem para ser enviada após um tempo definido.",
-  commands: ["agendar", "agendar-mensagem"],
-  usage: `${PREFIX}agendar-mensagem mensagem / tempo
+  commands: ["agendar", "agendarmensagem"],
+  usage: `${PREFIX}agendarmensagem mensagem / tempo
   
-Exemplo: ${PREFIX}agendar-mensagem Reunião amanhã / 10m`,
+Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`,
   /**
    * @param {CommandHandleProps} props
    */
   handle: async ({ args, sendErrorReply, sendSuccessReply, sendText }) => {
     if (args.length !== 2) {
       return await sendErrorReply(
-        `Formato incorreto. Use: ${PREFIX}agendar-mensagem mensagem / tempo
+        `Formato incorreto. Use: ${PREFIX}agendarmensagem mensagem / tempo
         
-Exemplo: ${PREFIX}agendar-mensagem Reunião amanhã / 10m`
+Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`
       );
     }
 

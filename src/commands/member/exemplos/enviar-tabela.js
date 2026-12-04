@@ -19,8 +19,8 @@ const TABLE_ROWS = [
 export default {
   name: "enviar-tabela",
   description: "Exemplo de como enviar tabela em Rich Response",
-  commands: ["enviar-tabela", "tabela"],
-  usage: `${PREFIX}enviar-tabela`,
+  commands: ["enviartabela", "tabela"],
+  usage: `${PREFIX}enviartabela`,
   /**
    * @param {CommandHandleProps} props
    */

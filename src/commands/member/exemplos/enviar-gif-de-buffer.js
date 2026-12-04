@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-gif-de-buffer",
   description: "Exemplo de como enviar gifs a partir de buffers",
-  commands: ["enviar-gif-de-buffer"],
-  usage: `${PREFIX}enviar-gif-de-buffer`,
+  commands: ["enviargifdebuffer"],
+  usage: `${PREFIX}enviargifdebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

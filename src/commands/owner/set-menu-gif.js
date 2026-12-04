@@ -10,13 +10,13 @@ export default {
   description:
     "Altera o GIF do menu do bot (GIF vira MP4, ou MP4 vira o GIF do menu)",
   commands: [
-    "set-menu-gif",
-    "set-gif",
-    "set-gif-menu",
-    "set-menu-video",
-    "set-video-menu",
+    "setmenugif",
+    "setgif",
+    "setgifmenu",
+    "setmenuvideo",
+    "setvideomenu",
   ],
-  usage: `${PREFIX}set-menu-gif (responda a um GIF ou MP4)`,
+  usage: `${PREFIX}setmenugif (responda a um GIF ou MP4)`,
   handle: async ({
     isImage,
     isVideo,

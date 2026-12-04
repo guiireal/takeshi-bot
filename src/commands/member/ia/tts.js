@@ -10,7 +10,7 @@ export default {
   name: "tts",
   description:
     "Converte texto em áudio falado (TTS) com as vozes Ana, João ou Pedro.",
-  commands: ["tts", "falar", "text-to-speech"],
+  commands: ["tts", "falar", "texttospeech"],
   usage: `${PREFIX}tts texto / voz`,
   /**
    * @param {CommandHandleProps} props

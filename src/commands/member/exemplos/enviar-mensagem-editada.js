@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-mensagem-editada",
   description: "Exemplo de como enviar uma mensagem editada",
-  commands: ["enviar-mensagem-editada"],
-  usage: `${PREFIX}enviar-mensagem-editada`,
+  commands: ["enviarmensagemeditada"],
+  usage: `${PREFIX}enviarmensagemeditada`,
   /**
    * @param {CommandHandleProps} props
    */

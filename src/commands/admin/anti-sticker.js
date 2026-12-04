@@ -10,8 +10,8 @@ export default {
   name: "anti-sticker",
   description:
     "Ativa/desativa o recurso de anti-sticker no grupo, apagando a figurinha se estiver ativo.",
-  commands: ["anti-sticker", "anti-figu", "anti-figurinha", "anti-figurinhas"],
-  usage: `${PREFIX}anti-sticker (1/0)`,
+  commands: ["antisticker", "antifigu", "antifigurinha", "antifigurinhas"],
+  usage: `${PREFIX}antisticker (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

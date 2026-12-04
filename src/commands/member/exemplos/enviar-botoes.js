@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-botoes",
   description: "Exemplo de como enviar mensagens com botões",
-  commands: ["enviar-botoes", "enviar-botao", "botoes-exemplo"],
-  usage: `${PREFIX}enviar-botoes`,
+  commands: ["enviarbotoes", "enviarbotao", "botoesexemplo"],
+  usage: `${PREFIX}enviarbotoes`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -13,7 +13,7 @@ export default {
     await sendReact("🔘");
 
     const triggerCommand = (parametro) =>
-      `${prefix || PREFIX}exemplo-gatilho ${parametro}`;
+      `${prefix || PREFIX}exemplogatilho ${parametro}`;
 
     await delay(2000);
 

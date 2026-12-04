@@ -11,7 +11,7 @@ import { Ffmpeg } from "../../../services/ffmpeg.js";
 export default {
   name: "espelhar",
   description: "Inverto a posição da imagem que você enviar",
-  commands: ["espelhar", "muda-direcao", "mudar-direcao", "mirror"],
+  commands: ["espelhar", "mudadirecao", "mudardirecao", "mirror"],
   usage: `${PREFIX}espelhar (marque a imagem) ou ${PREFIX}espelhar (responda a imagem)`,
   handle: async ({
     isImage,

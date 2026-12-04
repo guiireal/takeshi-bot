@@ -10,8 +10,8 @@ export default {
   name: "anti-stealth",
   description:
     "Ativa/desativa o recurso de anti-stealth no grupo, punindo quem envia mensagem invisível (que o bot não consegue ler): fecha o grupo, remove o autor, apaga as mensagens e limpa o chat.",
-  commands: ["anti-stealth", "anti-invisivel", "anti-msg-invisivel"],
-  usage: `${PREFIX}anti-stealth (1/0)`,
+  commands: ["antistealth", "antiinvisivel", "antimsginvisivel"],
+  usage: `${PREFIX}antistealth (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

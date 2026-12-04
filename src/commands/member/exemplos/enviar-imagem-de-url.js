@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-imagem-de-url",
   description: "Exemplo de como enviar uma imagem a partir de uma URL",
-  commands: ["enviar-imagem-de-url"],
-  usage: `${PREFIX}enviar-imagem-de-url`,
+  commands: ["enviarimagemdeurl"],
+  usage: `${PREFIX}enviarimagemdeurl`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -10,8 +10,8 @@ export default {
   name: "anti-video",
   description:
     "Ativa/desativa o recurso de anti-video no grupo, apagando a mensagem de vídeo se estiver ativo.",
-  commands: ["anti-video", "anti-videos"],
-  usage: `${PREFIX}anti-video (1/0)`,
+  commands: ["antivideo", "antivideos"],
+  usage: `${PREFIX}antivideo (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

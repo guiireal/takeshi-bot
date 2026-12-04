@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-carrossel",
   description: "Exemplo de como enviar mensagens em formato carrossel (cards)",
-  commands: ["enviar-carrossel"],
-  usage: `${PREFIX}enviar-carrossel`,
+  commands: ["enviarcarrossel"],
+  usage: `${PREFIX}enviarcarrossel`,
   /**
    * @param {CommandHandleProps} props
    */

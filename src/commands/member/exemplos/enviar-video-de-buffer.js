@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-video-de-buffer",
   description: "Exemplo de como enviar um vídeo a partir de um buffer",
-  commands: ["enviar-video-de-buffer"],
-  usage: `${PREFIX}enviar-video-de-buffer`,
+  commands: ["enviarvideodebuffer"],
+  usage: `${PREFIX}enviarvideodebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

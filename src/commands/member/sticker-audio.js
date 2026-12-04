@@ -35,11 +35,11 @@ export default {
   name: "sticker-audio",
   description: "Envia uma figurinha com áudio.",
   commands: [
-    "sticker-audio", "audio-sticker", "fig-audio", "figu-audio",
-    "figurinha-audio", "figurinhas-audio", "audio-fig", "audio-figu",
-    "audio-figurinha", "stk-audio", "stck-audio", "stckr-audio",
-    "stick-audio", "stickr-audio", "stik-audio", "stiker-audio",
-    "stricker-audio", "striker-audio",
+    "stickeraudio", "audiosticker", "figaudio", "figuaudio",
+    "figurinhaaudio", "figurinhasaudio", "audiofig", "audiofigu",
+    "audiofigurinha", "stkaudio", "stckaudio", "stckraudio",
+    "stickaudio", "stickraudio", "stikaudio", "stikeraudio",
+    "strickeraudio", "strikeraudio",
   ],
   usage: `Envie uma imagem com a legenda ${PREFIX}stickeraudio Evidências ou ${PREFIX}stickeraudio https://youtu.be/mW8o_WDL91o. Os mesmos comandos funcionam ao responder a uma figurinha.
 Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Também dá para enviar ou responder a um vídeo de até 10 segundos.`,

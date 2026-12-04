@@ -8,8 +8,8 @@ import { getBuffer, getRandomName } from "../../../utils/index.js";
 export default {
   name: "ia-sticker",
   description: "Cria uma figurinha com base em uma descrição",
-  commands: ["ia-sticker", "ia-fig"],
-  usage: `${PREFIX}ia-sticker descrição`,
+  commands: ["iasticker", "iafig"],
+  usage: `${PREFIX}iasticker descrição`,
   /**
    * @param {CommandHandleProps} props
    */

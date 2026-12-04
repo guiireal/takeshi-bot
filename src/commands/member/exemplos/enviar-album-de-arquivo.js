@@ -5,8 +5,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-album-de-arquivo",
   description: "Exemplo de como enviar um álbum a partir de arquivos locais",
-  commands: ["enviar-album-de-arquivo"],
-  usage: `${PREFIX}enviar-album-de-arquivo`,
+  commands: ["enviaralbumdearquivo"],
+  usage: `${PREFIX}enviaralbumdearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

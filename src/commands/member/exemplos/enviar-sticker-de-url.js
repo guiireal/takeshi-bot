@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-sticker-de-url",
   description: "Exemplo de como enviar um sticker a partir de uma URL",
-  commands: ["enviar-sticker-de-url"],
-  usage: `${PREFIX}enviar-sticker-de-url`,
+  commands: ["enviarstickerdeurl"],
+  usage: `${PREFIX}enviarstickerdeurl`,
   /**
    * @param {CommandHandleProps} props
    */

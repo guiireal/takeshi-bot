@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-reacoes",
   description: "Exemplo de diferentes tipos de reações (emojis)",
-  commands: ["enviar-reacoes"],
-  usage: `${PREFIX}enviar-reacoes`,
+  commands: ["enviarreacoes"],
+  usage: `${PREFIX}enviarreacoes`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -7,17 +7,17 @@ export default {
   name: "limpar",
   description: "Limpa o histórico de mensagens do grupo.",
   commands: [
-    "limpar-chat",
-    "clean-chat",
+    "limparchat",
+    "cleanchat",
     "clean",
-    "clear-chat",
+    "clearchat",
     "clear",
     "lc",
-    "limpa-chat",
+    "limpachat",
     "limpa",
     "limpar",
   ],
-  usage: `${PREFIX}limpar-chat`,
+  usage: `${PREFIX}limparchat`,
   /**
    * @param {CommandHandleProps} props
    */

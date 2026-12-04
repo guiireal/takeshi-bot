@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-video-de-url",
   description: "Exemplo de como enviar um vídeo a partir de uma URL",
-  commands: ["enviar-video-de-url"],
-  usage: `${PREFIX}enviar-video-de-url`,
+  commands: ["enviarvideodeurl"],
+  usage: `${PREFIX}enviarvideodeurl`,
   /**
    * @param {CommandHandleProps} props
    */

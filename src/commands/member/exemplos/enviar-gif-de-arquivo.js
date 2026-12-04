@@ -5,8 +5,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-gif-de-arquivo",
   description: "Exemplo de como enviar gifs a partir de arquivos locais",
-  commands: ["enviar-gif-de-arquivo"],
-  usage: `${PREFIX}enviar-gif-de-arquivo`,
+  commands: ["enviargifdearquivo"],
+  usage: `${PREFIX}enviargifdearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

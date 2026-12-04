@@ -101,7 +101,7 @@ ou
 
 Use o comando:
 
-${config.PREFIX}set-spider-api-token seu_token_aqui
+${config.PREFIX}setspiderapitoken seu_token_aqui
 
 Não esqueça de ver se ${config.PREFIX} é seu prefixo!
 

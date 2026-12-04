@@ -6,7 +6,7 @@ import { downloadAIImage } from "../../../utils/aiImage.js";
 export default {
   name: "qwen-3-8-flash",
   description: "Use a inteligência artificial Qwen3.8 Flash! (2 créditos)",
-  commands: ["qwen38", "qwen3-8-flash"],
+  commands: ["qwen38", "qwen38flash"],
   usage: `${PREFIX}qwen38 Explique como funciona uma API REST
 
 Você também pode enviar uma imagem com a pergunta na legenda.`,

@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-contato",
   description: "Exemplo de como enviar um contato",
-  commands: ["enviar-contato"],
-  usage: `${PREFIX}enviar-contato`,
+  commands: ["enviarcontato"],
+  usage: `${PREFIX}enviarcontato`,
   /**
    * @param {CommandHandleProps} props
    */

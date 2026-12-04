@@ -6,8 +6,8 @@ import { errorLog } from "../../../utils/logger.js";
 export default {
   name: "play-video",
   description: "Faço o download de vídeos",
-  commands: ["play-video", "pv"],
-  usage: `${PREFIX}play-video MC Hariel`,
+  commands: ["playvideo", "pv"],
+  usage: `${PREFIX}playvideo MC Hariel`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -27,7 +27,7 @@ export default {
 
     if (fullArgs.includes("http://") || fullArgs.includes("https://")) {
       throw new InvalidParameterError(
-        `Você não pode usar links para baixar vídeos! Use ${PREFIX}yt-mp4 link`
+        `Você não pode usar links para baixar vídeos! Use ${PREFIX}ytmp4 link`
       );
     }
 

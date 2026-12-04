@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-audio-de-url",
   description: "Exemplo de como enviar um áudio através de um link/url",
-  commands: ["enviar-audio-de-url"],
-  usage: `${PREFIX}enviar-audio-de-url`,
+  commands: ["enviaraudiodeurl"],
+  usage: `${PREFIX}enviaraudiodeurl`,
   /**
    * @param {CommandHandleProps} props
    */

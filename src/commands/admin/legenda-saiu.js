@@ -5,7 +5,7 @@ export default {
   name: "legenda-saiu",
   description:
     "Define a mensagem de saída do grupo. Use @member para mencionar quem saiu.",
-  commands: ["legenda-saiu", "legenda-saida", "set-exit-message", "setexit"],
+  commands: ["legendasaiu", "legendasaida", "setexitmessage", "setexit"],
   usage: `${PREFIX}legendasaiu Poxa, @member saiu do grupo...`,
   handle: async ({ fullArgs, prefix, sendReply, sendSuccessReply }) => {
     const message = fullArgs?.trim();

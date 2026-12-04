@@ -23,8 +23,8 @@ const messageIfKeyNotConfigured = `API Key do Linker ou token da Spider X API n�
       
 Pelo WhatsApp (dono):
 
-\`${PREFIX}set-linker-token sua_chave_aqui\`
-\`${PREFIX}set-spider-api-token seu_token_aqui\`
+\`${PREFIX}setlinkertoken sua_chave_aqui\`
+\`${PREFIX}setspiderapitoken seu_token_aqui\`
 
 Ou no setup de primeira instalação / em \`database/config.json\`.
 

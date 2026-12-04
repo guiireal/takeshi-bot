@@ -6,8 +6,8 @@ import { errorLog } from "../../utils/logger.js";
 export default {
   name: "block-wpp",
   description: "Bloqueia um número no WhatsApp do bot",
-  commands: ["block-wpp", "blok-wpp", "bloquear-wpp"],
-  usage: `${PREFIX}block-wpp <telefone>`,
+  commands: ["blockwpp", "blokwpp", "bloquearwpp"],
+  usage: `${PREFIX}blockwpp <telefone>`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -16,7 +16,7 @@ export default {
       throw new InvalidParameterError(
         `Informe um telefone válido.
         
-Exemplo: ${PREFIX}block-wpp +5541123456789`,
+Exemplo: ${PREFIX}blockwpp +5541123456789`,
       );
     }
 

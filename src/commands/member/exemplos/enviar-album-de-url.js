@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-album-de-url",
   description: "Exemplo de como enviar um álbum a partir de URLs",
-  commands: ["enviar-album-de-url"],
-  usage: `${PREFIX}enviar-album-de-url`,
+  commands: ["enviaralbumdeurl"],
+  usage: `${PREFIX}enviaralbumdeurl`,
   /**
    * @param {CommandHandleProps} props
    */

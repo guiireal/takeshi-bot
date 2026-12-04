@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-imagem-de-buffer",
   description: "Exemplo de como enviar uma imagem a partir de um buffer",
-  commands: ["enviar-imagem-de-buffer"],
-  usage: `${PREFIX}enviar-imagem-de-buffer`,
+  commands: ["enviarimagemdebuffer"],
+  usage: `${PREFIX}enviarimagemdebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

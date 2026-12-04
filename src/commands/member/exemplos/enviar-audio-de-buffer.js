@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-audio-de-buffer",
   description: "Exemplo de como enviar um áudio através de um buffer",
-  commands: ["enviar-audio-de-buffer"],
-  usage: `${PREFIX}enviar-audio-de-buffer`,
+  commands: ["enviaraudiodebuffer"],
+  usage: `${PREFIX}enviaraudiodebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

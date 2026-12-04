@@ -12,7 +12,7 @@ export default {
   name: "contraste",
   description:
     "Gero uma montagem que ajusta o contraste da imagem que você enviar",
-  commands: ["contraste", "contrast", "melhora", "melhorar", "hd", "to-hd"],
+  commands: ["contraste", "contrast", "melhora", "melhorar", "hd", "tohd"],
   usage: `${PREFIX}contraste (marque a imagem) ou ${PREFIX}contraste (responda a imagem)`,
   /**
    * @param {CommandHandleProps} props

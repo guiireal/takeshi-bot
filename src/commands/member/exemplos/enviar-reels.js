@@ -45,8 +45,8 @@ const REEL_ITEMS = [
 export default {
   name: "enviar-reels",
   description: "Exemplo de como enviar reels em Rich Response",
-  commands: ["enviar-reels", "reels", "rich-reels"],
-  usage: `${PREFIX}enviar-reels`,
+  commands: ["enviarreels", "reels", "richreels"],
+  usage: `${PREFIX}enviarreels`,
   /**
    * @param {CommandHandleProps} props
    */

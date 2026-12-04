@@ -5,8 +5,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-imagem-de-arquivo",
   description: "Exemplo de como enviar uma imagem a partir de um arquivo local",
-  commands: ["enviar-imagem-de-arquivo"],
-  usage: `${PREFIX}enviar-imagem-de-arquivo`,
+  commands: ["enviarimagemdearquivo"],
+  usage: `${PREFIX}enviarimagemdearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

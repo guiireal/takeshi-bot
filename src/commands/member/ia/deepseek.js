@@ -5,7 +5,7 @@ import { deepseekV4Flash } from "../../../services/spider-x-api.js";
 export default {
   name: "deepseek",
   description: "Use a inteligência artificial DeepSeek V4 Flash!",
-  commands: ["deepseek", "deep-seek", "deepseek4"],
+  commands: ["deepseek", "deepseek4"],
   usage: `${PREFIX}deepseek Crie um resumo curto sobre inteligência artificial`,
   /**
    * @param {CommandHandleProps} props

@@ -11,12 +11,11 @@ export default {
   description:
     "Ativa/desativa o anti-sticker-audio no grupo, apagando figurinhas com áudio.",
   commands: [
-    "anti-sticker-audio",
-    "anti-stickeraudio",
-    "anti-figu-audio",
-    "anti-figurinha-audio",
+    "antistickeraudio",
+    "antifiguaudio",
+    "antifigurinhaaudio",
   ],
-  usage: `${PREFIX}anti-sticker-audio (1/0)`,
+  usage: `${PREFIX}antistickeraudio (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -10,8 +10,8 @@ export default {
   name: "anti-gemidao",
   description:
     "Ativa/desativa o anti-gemidão no grupo, apagando figurinhas com áudio de gemidão cadastrado.",
-  commands: ["anti-gemidao", "anti-gemido"],
-  usage: `${PREFIX}anti-gemidao (1/0)`,
+  commands: ["antigemidao", "antigemido"],
+  usage: `${PREFIX}antigemidao (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

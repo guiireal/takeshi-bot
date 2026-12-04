@@ -10,8 +10,8 @@ export default {
   name: "anti-event",
   description:
     "Ativa/desativa o recurso de anti-event no grupo, apagando a mensagem de evento se estiver ativo.",
-  commands: ["anti-event", "anti-evento", "anti-eventos"],
-  usage: `${PREFIX}anti-event (1/0)`,
+  commands: ["antievent", "antievento", "antieventos"],
+  usage: `${PREFIX}antievent (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

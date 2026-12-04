@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-album-de-buffer",
   description: "Exemplo de como enviar um álbum a partir de buffers",
-  commands: ["enviar-album-de-buffer"],
-  usage: `${PREFIX}enviar-album-de-buffer`,
+  commands: ["enviaralbumdebuffer"],
+  usage: `${PREFIX}enviaralbumdebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

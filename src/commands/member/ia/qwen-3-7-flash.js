@@ -6,7 +6,7 @@ import { downloadAIImage } from "../../../utils/aiImage.js";
 export default {
   name: "qwen-3-7-flash",
   description: "Use a inteligência artificial Qwen3.7 Flash! (1 request)",
-  commands: ["qwen37", "qwen3-7-flash"],
+  commands: ["qwen37", "qwen37flash"],
   usage: `${PREFIX}qwen37 Crie um resumo curto sobre inteligência artificial
 
 Você também pode enviar uma imagem com a pergunta na legenda.`,

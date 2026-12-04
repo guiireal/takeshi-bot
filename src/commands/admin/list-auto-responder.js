@@ -6,8 +6,8 @@ import { readMore } from "../../utils/index.js";
 export default {
   name: "list-auto-responder",
   description: "Lista todos os termos do auto-responder",
-  commands: ["list-auto-responder", "list-auto", "list-responder"],
-  usage: `${PREFIX}list-auto-responder`,
+  commands: ["listautoresponder", "listauto", "listresponder"],
+  usage: `${PREFIX}listautoresponder`,
   /**
    * @param {CommandHandleProps} props
    */

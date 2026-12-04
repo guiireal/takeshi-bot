@@ -12,7 +12,7 @@ export default {
   name: "pixel",
   description:
     "Gero uma montagem que converte a imagem que você enviar para pixel-art",
-  commands: ["pixel", "pixel-art", "px"],
+  commands: ["pixel", "pixelart", "px"],
   usage: `${PREFIX}pixel (marque a imagem) ou ${PREFIX}pixel (responda a imagem)`,
   handle: async ({
     isImage,

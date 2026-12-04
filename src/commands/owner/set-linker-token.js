@@ -6,16 +6,16 @@ export default {
   name: "set-linker-token",
   description: "Mudo a API Key do Linker",
   commands: [
-    "set-linker-token",
-    "set-linker-api-key",
-    "altera-linker-token",
-    "alterar-linker-token",
-    "muda-linker-token",
-    "mudar-linker-token",
-    "linker-token",
-    "linker-api-key",
+    "setlinkertoken",
+    "setlinkerapikey",
+    "alteralinkertoken",
+    "alterarlinkertoken",
+    "mudalinkertoken",
+    "mudarlinkertoken",
+    "linkertoken",
+    "linkerapikey",
   ],
-  usage: `${PREFIX}set-linker-token sua_chave_aqui`,
+  usage: `${PREFIX}setlinkertoken sua_chave_aqui`,
   handle: async ({ args, sendSuccessReply }) => {
     if (!args.length) {
       throw new InvalidParameterError(

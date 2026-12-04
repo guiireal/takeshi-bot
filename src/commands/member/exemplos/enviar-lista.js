@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-lista",
   description: "Exemplo de como enviar mensagens em formato de lista",
-  commands: ["enviar-lista", "lista-exemplo", "enviar-list"],
-  usage: `${PREFIX}enviar-lista`,
+  commands: ["enviarlista", "listaexemplo", "enviarlist"],
+  usage: `${PREFIX}enviarlista`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -13,7 +13,7 @@ export default {
     await sendReact("📋");
 
     const triggerCommand = (parametro) =>
-      `${prefix || PREFIX}exemplo-gatilho ${parametro}`;
+      `${prefix || PREFIX}exemplogatilho ${parametro}`;
 
     await delay(2000);
 
@@ -86,7 +86,7 @@ await sendList({
         {
           title: 'Opção 1',
           description: 'Descrição da opção',
-          rowId: '${prefix || PREFIX}exemplo-gatilho imagem'
+          rowId: '${prefix || PREFIX}exemplogatilho imagem'
         }
       ]
     }

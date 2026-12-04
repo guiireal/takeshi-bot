@@ -9,8 +9,8 @@ import {
 export default {
   name: "play-audio",
   description: "Faço o download de músicas",
-  commands: ["play-audio", "play", "pa"],
-  usage: `${PREFIX}play-audio MC Hariel`,
+  commands: ["playaudio", "play", "pa"],
+  usage: `${PREFIX}playaudio MC Hariel`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -30,7 +30,7 @@ export default {
 
     if (fullArgs.includes("http://") || fullArgs.includes("https://")) {
       throw new InvalidParameterError(
-        `Você não pode usar links para baixar músicas! Use ${PREFIX}yt-mp3 link`,
+        `Você não pode usar links para baixar músicas! Use ${PREFIX}ytmp3 link`,
       );
     }
 
