@@ -704,18 +704,49 @@ Somente a busca ou o download de músicas do YouTube requer a Spider X API. Os d
 
 Apaga figurinhas com áudio cujo som bate com um gemidão cadastrado. As outras figurinhas com áudio continuam (para apagar todas, use `/anti-sticker-audio 1`).
 
-1. Instale o [sonik](https://github.com/Irithell/sonik) **v0.2.4** e o `fpcalc` (Chromaprint) na máquina do bot. O `ffmpeg` o bot já usa.
-   - Windows: `winget install AcoustID.Chromaprint` e baixe o `sonik-windows-amd64.exe` da [release v0.2.4](https://github.com/Irithell/sonik/releases/tag/v0.2.4), renomeie para `sonik.exe` e coloque numa pasta do PATH.
-   - Linux (VPS):
-     ```bash
-     # fpcalc 1.6.2 estático: o do apt (1.4/1.5) falha com "Error decoding audio frame (End of file)"
-     curl -fsSL https://github.com/acoustid/chromaprint/releases/download/v1.6.2/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz | tar xz
-     sudo mv chromaprint-fpcalc-1.6.2-linux-x86_64/fpcalc /usr/local/bin/
-     curl -fsSLo sonik https://github.com/Irithell/sonik/releases/download/v0.2.4/sonik-linux-amd64
-     echo "48a6a11964200a923e865255b5f72173abb895a5ae3366eaf89f8f726d072a1e  sonik" | sha256sum -c
-     chmod +x sonik && sudo mv sonik /usr/local/bin/
-     ```
-   - Não rode `sonik update`: a v0.2.4 foi conferida contra o código-fonte, versões novas não.
+1. Instale o [sonik](https://github.com/Irithell/sonik) **v0.2.4** e o `fpcalc` **1.6 ou mais novo** (Chromaprint). O `ffmpeg` o bot já usa. O bot procura os dois primeiro na pasta `bin/` dele e depois no PATH do sistema.
+
+   **Windows**
+
+   - No terminal: `winget install AcoustID.Chromaprint` (instala o `fpcalc`).
+   - Baixe o `sonik-windows-amd64.exe` da [release v0.2.4](https://github.com/Irithell/sonik/releases/tag/v0.2.4), renomeie para `sonik.exe` e coloque na pasta `bin/` do bot (crie a pasta se não existir).
+   - Feche e abra o terminal antes de iniciar o bot.
+
+   **Termux**
+
+   ```sh
+   pkg install tur-repo
+   pkg install sonik
+   sonik version
+   ```
+
+   O pacote já traz o `fpcalc` 1.6.2. O `sonik version` deve mostrar `v0.2.4`; se um `pkg upgrade` futuro trouxer outra versão, ela não foi conferida.
+
+   **VPS (Debian/Ubuntu)**
+
+   Rode um comando por vez. Em VPS ARM, troque `x86_64` por `arm64` e `amd64` por `arm64`.
+
+   ```sh
+   cd /tmp
+   C=https://github.com/acoustid/chromaprint/releases/download/v1.6.2
+   curl -fsSLO $C/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz
+   tar xzf chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz
+   sudo mv chromaprint-fpcalc-1.6.2-linux-x86_64/fpcalc /usr/local/bin/
+   S=https://github.com/Irithell/sonik/releases/download/v0.2.4
+   curl -fsSLo sonik $S/sonik-linux-amd64
+   sha256sum sonik
+   chmod +x sonik && sudo mv sonik /usr/local/bin/
+   ```
+
+   O `sha256sum` deve mostrar `48a6a11964200a923e865255b5f72173abb895a5ae3366eaf89f8f726d072a1e` (amd64) ou `9f71360d9fb10c45abe49e9669dd95df97d354a102581cc39016d0bdebbf45c6` (arm64). Não use o `fpcalc` do `apt` (`libchromaprint-tools`): até a versão 1.5 ele falha com `Error decoding audio frame (End of file)`.
+
+   **Hosts (Pterodactyl e similares, sem acesso root)**
+
+   - No seu computador, baixe o [`sonik-linux-amd64`](https://github.com/Irithell/sonik/releases/download/v0.2.4/sonik-linux-amd64) e o [`chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz`](https://github.com/acoustid/chromaprint/releases/download/v1.6.2/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz). Extraia o `.tar.gz` (o Windows 10+ abre com `tar -xzf` no terminal ou com o 7-Zip).
+   - Renomeie o `sonik-linux-amd64` para `sonik` (sem extensão) e envie ele e o `fpcalc` para a pasta `bin/` do bot, pelo gerenciador de arquivos do painel ou por SFTP.
+   - Reinicie o bot. Ele mesmo dá a permissão de execução aos dois arquivos.
+
+   Em qualquer ambiente, não rode `sonik update`: a v0.2.4 foi conferida contra o código-fonte, versões novas não.
 2. Um admin liga no grupo com `/anti-gemidao 1`.
 
 Os gemidões conhecidos já vêm em `assets/sonik/gemidao.json` (só as impressões digitais, não o áudio) e chegam pelas atualizações do bot. O bot reconhece o mesmo áudio (cortado, comprimido ou com tom alterado), não qualquer áudio parecido. Admins e o dono não são afetados, como nos outros anti.

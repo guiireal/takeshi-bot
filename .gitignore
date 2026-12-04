@@ -7,3 +7,4 @@ assets/auth/**
 !assets/auth/.gitkeep
 
 assets/sonik/*.lock
+bin/

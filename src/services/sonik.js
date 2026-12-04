@@ -2,7 +2,8 @@
  * Ponte com o sonik (https://github.com/Irithell/sonik): impressão digital de
  * áudio para reconhecer gemidões já cadastrados.
  *
- * Precisa de `sonik`, `ffmpeg` e `fpcalc` no PATH da máquina do bot.
+ * Precisa de `sonik`, `ffmpeg` e `fpcalc` 1.6+ no PATH ou, para `sonik` e `fpcalc`,
+ * na pasta bin/ do bot (ver README, seção Anti-gemidão).
  * Versão verificada contra o código-fonte: v0.2.4 (não rode `sonik update`).
  *
  * @author Dev Gui
@@ -24,12 +25,34 @@ export const GEMIDAO_STORE = path.join(ASSETS_DIR, "sonik", "gemidao.json");
 const GEMIDAO_MIN_SIMILARITY = 0.8;
 
 /**
+ * Binário na pasta bin/ do bot (hosts sem acesso root), ou undefined para usar o do PATH.
+ * Arquivo enviado por SFTP costuma chegar sem permissão de execução, então ela é dada aqui.
+ */
+function localBinary(name) {
+  const file = path.resolve(ASSETS_DIR, "..", "bin", process.platform === "win32" ? `${name}.exe` : name);
+
+  if (!fs.existsSync(file)) {
+    return undefined;
+  }
+
+  try {
+    fs.chmodSync(file, 0o755);
+  } catch {}
+
+  return file;
+}
+
+/**
  * Roda um comando do sonik com o áudio no stdin e devolve o JSON de sucesso.
  * O detalhe do erro (caminhos, saída do ffmpeg) vai só pro log, nunca pro chat.
  */
 export function runSonik(args, input) {
   return new Promise((resolve, reject) => {
-    const child = spawn("sonik", args, { windowsHide: true });
+    const fpcalc = localBinary("fpcalc");
+    const child = spawn(localBinary("sonik") ?? "sonik", args, {
+      windowsHide: true,
+      env: fpcalc ? { ...process.env, SONIK_FPCALC_PATH: fpcalc } : process.env,
+    });
     let stdout = "";
 
     child.stdout.on("data", (chunk) => (stdout += chunk));
@@ -37,7 +60,7 @@ export function runSonik(args, input) {
     child.on("error", (error) =>
       reject(
         error.code === "ENOENT"
-          ? new Error("sonik não está instalado ou não está no PATH.")
+          ? new Error("sonik não está instalado (nem no PATH, nem na pasta bin/ do bot).")
           : error,
       ),
     );
