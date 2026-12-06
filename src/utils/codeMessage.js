@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { proto } from "zapo-js";
+import { proto } from "baileys";
 
 const META_AI_BOT_JID = "867051314767696@bot";
 const META_AI_BOT_NAME = "Meta AI";

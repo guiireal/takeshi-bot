@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, beforeEach, mock, test } from "node:test";
 import { promisify } from "node:util";
-import { proto } from "zapo-js";
+import { proto } from "baileys";
 import command from "../commands/member/rename.js";
 import { createSocketAdapter } from "../services/wa.js";
 import {

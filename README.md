@@ -8,7 +8,7 @@
 > Base para bots de WhatsApp multifuncional com diversos comandos prontos.
 
 [![Node.js](https://img.shields.io/badge/Node.js-26-green?logo=node.js)](https://nodejs.org/en)
-[![Zapo](https://img.shields.io/badge/Zapo-1.12.2-green?logo=whatsapp)](https://zapo.to/)
+[![Baileys](https://img.shields.io/badge/Baileys-7.1.0-green?logo=whatsapp)](https://baileys.wiki/)
 [![FFMPEG](https://img.shields.io/badge/FFMPEG-Latest-orange?logo=ffmpeg)](https://ffmpeg.org/)
 [![Spider X API](https://img.shields.io/badge/Spider_X-API-green?logo=api)](https://api.spiderx.com.br)
 
@@ -515,7 +515,7 @@ sequenceDiagram
     %% ========== RESUMO ==========
     rect rgba(210, 153, 34, 0.12)
         Note over Dev,WA: 📝 RESUMO SIMPLES
-        Note over Dev,WA: 1️⃣ Primeira vez: npm start → número → código → confirma no celular<br/>2️⃣ Próximas vezes: npm start → conecta sozinho<br/>3️⃣ Credenciais salvas em: assets/auth/zapo/
+        Note over Dev,WA: 1️⃣ Primeira vez: npm start → número → código → confirma no celular<br/>2️⃣ Próximas vezes: npm start → conecta sozinho<br/>3️⃣ Credenciais salvas em: assets/auth/baileys/
     end
 ```
 
@@ -1102,7 +1102,7 @@ export async function customMiddleware({ type, commonFunctions }) {
   - 📁 test ➔ _testes_
   - 📁 utils ➔ _utilitários_
   - 📝 config.js ➔ _arquivo de configurações do bot_
-  - 📝 connection.js ➔ _script de conexão do bot com a zapo-js_
+  - 📝 connection.js ➔ _script de conexão do bot com a Baileys_
   - 📝 index.js ➔ _script ponto de entrada do bot_
   - 📝 loader.js ➔ _script de carga de funções_
   - 📝 menu.js ➔ _menu do bot_

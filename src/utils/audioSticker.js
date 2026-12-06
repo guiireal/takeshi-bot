@@ -8,7 +8,7 @@
  * @author Dev Gui
  */
 import { buffer } from "node:stream/consumers";
-import { downloadMediaMessage, unwrapMessage } from "zapo-js";
+import { downloadContentFromMessage, extractMessageContent } from "baileys";
 import { getViewOnceMessage, rememberViewOnceMessage } from "./viewOnceCache.js";
 
 const CACHE_TYPE = "audioStickerAudio";
@@ -22,7 +22,7 @@ export async function downloadAudioStickerAudio(audio) {
     throw new Error("Áudio da figurinha grande demais.");
   }
 
-  return buffer(await downloadMediaMessage({ audioMessage: audio }));
+  return buffer(await downloadContentFromMessage(audio, "audio"));
 }
 
 /** Lê o áudio de uma figurinha com áudio: campo 26 da figurinha, direto ou dentro do wrapper 134. */
@@ -39,7 +39,7 @@ export function getAudioStickerAudio(message) {
  * se precisar de mais, criar cache próprio.
  */
 export function rememberAudioSticker(chatJid, id, message) {
-  const audio = getAudioStickerAudio(unwrapMessage(message) || message);
+  const audio = getAudioStickerAudio(extractMessageContent(message) || message);
 
   if (audio) {
     rememberViewOnceMessage({ chatJid, id, type: CACHE_TYPE, content: audio });
@@ -52,7 +52,7 @@ export function getQuotedAudioSticker(webMessage, chatJid) {
   const quoted = contextInfo?.quotedMessage;
 
   return (
-    getAudioStickerAudio(unwrapMessage(quoted) || quoted) ??
+    getAudioStickerAudio(extractMessageContent(quoted) || quoted) ??
     getViewOnceMessage({ chatJid, id: contextInfo?.stanzaId, type: CACHE_TYPE })
   );
 }

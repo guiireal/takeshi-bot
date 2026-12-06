@@ -1,4 +1,4 @@
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import path from "node:path";
 import { ASSETS_DIR, PREFIX } from "../../../config.js";
 

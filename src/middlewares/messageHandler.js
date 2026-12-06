@@ -3,15 +3,14 @@
  *
  * @author Dev Gui
  */
-import { unwrapMessage } from "zapo-js";
+import { extractMessageContent } from "baileys";
 import { BOT_LID, OWNER_LID } from "../config.js";
 import { isGemidao } from "../services/sonik.js";
-import { getAudioStickerAudio } from "../utils/audioSticker.js";
 import {
   applyAntiPaymentRestriction,
   handleQuotedPaymentRestriction,
 } from "../utils/antiPaymentAction.js";
-import { handleQuotedLinkRestriction } from "../utils/quotedLinkAction.js";
+import { getAudioStickerAudio } from "../utils/audioSticker.js";
 import {
   readGroupRestrictions,
   readRestrictedMessageTypes,
@@ -20,6 +19,7 @@ import { hasGroupStatusMessage } from "../utils/groupStatusMessage.js";
 import { hasDirectMedia } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 import { hasPaymentMessage } from "../utils/paymentMessage.js";
+import { handleQuotedLinkRestriction } from "../utils/quotedLinkAction.js";
 import { isAdmin } from "./index.js";
 
 export async function messageHandler(socket, webMessage) {
@@ -38,7 +38,8 @@ export async function messageHandler(socket, webMessage) {
       return;
     }
 
-    const userLid = webMessage.key?.participant || webMessage.key?.participantAlt;
+    const userLid =
+      webMessage.key?.participant || webMessage.key?.participantAlt;
 
     if (!userLid) {
       return;
@@ -115,7 +116,7 @@ export async function messageHandler(socket, webMessage) {
     // Figurinha com áudio chega sem stickerMessage (só o campo 134 desconhecido),
     // então o hasDirectMedia abaixo não a enxerga: checa antes, pelo áudio.
     const stickerAudio = getAudioStickerAudio(
-      unwrapMessage(webMessage.message) || webMessage.message,
+      extractMessageContent(webMessage.message) || webMessage.message,
     );
 
     // anti-sticker-audio apaga toda figurinha com áudio; o anti-gemidão só a
@@ -127,7 +128,7 @@ export async function messageHandler(socket, webMessage) {
           (await isGemidao(stickerAudio))));
 
     const messageType = Object.keys(readRestrictedMessageTypes()).find((type) =>
-      hasDirectMedia(webMessage, type)
+      hasDirectMedia(webMessage, type),
     );
 
     if (!deleteAudioSticker && !messageType) {
@@ -151,7 +152,7 @@ export async function messageHandler(socket, webMessage) {
     });
   } catch (error) {
     errorLog(
-      `Erro ao processar mensagem restrita. Verifique se eu estou como admin do grupo! Detalhes: ${error.message}`
+      `Erro ao processar mensagem restrita. Verifique se eu estou como admin do grupo! Detalhes: ${error.message}`,
     );
   }
 }

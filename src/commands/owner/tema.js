@@ -60,7 +60,7 @@ Também aceita cor em hex/ARGB: #RRGGBB ou #AARRGGBB.`,
       : null;
 
     await setGroupChatTheme({
-      client: socket.client,
+      socket,
       groupJid: remoteJid,
       theme,
       imageBuffer: image?.buffer ?? null,

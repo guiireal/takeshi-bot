@@ -41,7 +41,12 @@ export async function onMessage({ socket, event, startProcess }) {
       return;
     }
 
-    const timestamp = webMessage.timestampSeconds;
+    const timestamp = Number(
+      webMessage.messageTimestamp?.toNumber?.() ??
+        webMessage.messageTimestamp ??
+        webMessage.timestampSeconds ??
+        0,
+    );
 
     // Registra o envelope (id -> autor/estado) de TODA mensagem de grupo,
     // para corroborar marcações de pagamento e impedir forja (banir inocente).

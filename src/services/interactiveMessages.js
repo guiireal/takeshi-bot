@@ -8,7 +8,7 @@
  * @author Dev Gui
  */
 import { fileTypeFromBuffer } from "file-type";
-import { proto } from "zapo-js";
+import { generateWAMessageContent, proto } from "baileys";
 
 function normalizeNativeFlowButton(button, index) {
   if (!button) {
@@ -235,7 +235,17 @@ async function buildCardHeader(client, card) {
   const type = card.video ? "video" : "image";
   const mimetype = mediaField.mimetype || detected?.mime || `${type}/jpeg`;
 
-  const uploaded = await client.message.upload(buffer, { type, mimetype });
+  let uploaded;
+
+  if (typeof client.uploadMedia === "function") {
+    uploaded = await client.uploadMedia(buffer, { type, mimetype });
+  } else {
+    const generated = await generateWAMessageContent(
+      { [type]: buffer, mimetype },
+      { upload: client.waUploadToServer },
+    );
+    uploaded = generated[`${type}Message`];
+  }
 
   const mediaMessageKey = type === "video" ? "videoMessage" : "imageMessage";
 

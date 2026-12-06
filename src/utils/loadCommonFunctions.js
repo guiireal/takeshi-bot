@@ -6,7 +6,7 @@
  *
  * @author Dev Gui
  */
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import fs from "node:fs";
 import { BOT_EMOJI, TIMEOUT_IN_MILLISECONDS_BY_EVENT } from "../config.js";
 import {

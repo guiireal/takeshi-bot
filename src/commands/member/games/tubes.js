@@ -1,4 +1,4 @@
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import { PREFIX } from "../../../config.js";
 
 const SITE_URL = "https://games.devgui.dev/tubes";

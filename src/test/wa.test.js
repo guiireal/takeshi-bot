@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { mkdir, readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
-import { proto } from "zapo-js";
+import { proto } from "baileys";
 import { TEMP_DIR } from "../config.js";
 import { createSocketAdapter } from "../services/wa.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
@@ -37,18 +37,18 @@ describe("WhatsApp compatibility adapter", () => {
 
     assert.strictEqual(calls.length, 6);
     assert.strictEqual(calls[0][1].albumMessage.expectedImageCount, 5);
-    assert.strictEqual(calls[0][2].additionalAttributes, undefined);
+    assert.equal(calls[0][2]?.additionalAttributes, undefined);
     for (const [index, [destination, content]] of calls.slice(1).entries()) {
       assert.strictEqual(destination, jid);
-      assert.strictEqual(content.type, "image");
-      assert.strictEqual(content.media, image);
+      assert.strictEqual(content.image, image);
       assert.strictEqual(
         content.caption.endsWith("Resultados do Pinterest"),
         index === 0,
       );
-      assert.deepStrictEqual(content.messageContextInfo.messageAssociation, {
-        associationType: proto.MessageAssociation.AssociationType.MEDIA_ALBUM,
-        parentMessageKey: { remoteJid: jid, fromMe: true, id: "message-id" },
+      assert.deepStrictEqual(content.albumParentKey, {
+        remoteJid: jid,
+        fromMe: true,
+        id: "message-id",
       });
     }
   });
@@ -159,6 +159,6 @@ describe("WhatsApp compatibility adapter", () => {
       conversation: "texto comum",
     });
 
-    assert.strictEqual(calls[0][2].additionalAttributes, undefined);
+    assert.equal(calls[0][2]?.additionalAttributes, undefined);
   });
 });

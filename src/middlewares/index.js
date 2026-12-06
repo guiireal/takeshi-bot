@@ -9,7 +9,7 @@ import { onMessage } from "./onMessage.js";
 
 export { messageHandler, onGroupParticipantsUpdate, onMessage };
 
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import { OWNER_LID } from "../config.js";
 import { getPrefix } from "../utils/database.js";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { it } from "node:test";
-import { proto } from "zapo-js";
+import { proto } from "baileys";
 import {
   buildChatThemeMessage,
   encryptWallpaper,
@@ -49,54 +49,59 @@ it("gera os mesmos campos protobuf da implementação original", () => {
 
 it("faz upload da imagem e publica no grupo como chat_theme", async () => {
   const calls = {};
-  const client = {
-    lowlevel: {
-      query: async (node) => {
-        calls.iq = node;
-        return {
-          tag: "iq",
-          attrs: { type: "result" },
-          content: [{
+  const socket = {
+    async query(node) {
+      calls.iq = node;
+      return {
+        tag: "iq",
+        attrs: { type: "result" },
+        content: [
+          {
             tag: "media_conn",
             attrs: { auth: "a/b", ttl: "300" },
             content: [{ tag: "host", attrs: { hostname: "mmg.whatsapp.net" } }],
-          }],
-        };
-      },
+          },
+        ],
+      };
     },
-    mediaTransfer: {
-      uploadStream: async (request) => {
-        calls.upload = request;
-        return { status: 200 };
-      },
-      readResponseBytes: async () => Buffer.from(JSON.stringify({ direct_path: "/v/t62/abc" })),
-    },
-    deps: {
-      messageDispatch: {
-        withResolvedMessageId: async (options) => ({ ...options, id: "3EB0TEST" }),
-        publishGroupSenderKeyMessage: async (groupJid, envelope) => {
-          calls.publish = { groupJid, envelope };
-          return { id: "3EB0TEST" };
-        },
-      },
+    async relayMessage(groupJid, message, options) {
+      calls.publish = { groupJid, message, options };
+      return "3EB0TEST";
     },
   };
+  const originalFetch = globalThis.fetch;
 
-  await setGroupChatTheme({ client, groupJid: "123@g.us", theme: "Pink", imageBuffer: Buffer.from("imagem") });
+  globalThis.fetch = async (url, options) => {
+    calls.upload = { url, options };
+    return {
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify({ direct_path: "/v/t62/abc" }),
+    };
+  };
+
+  try {
+    await setGroupChatTheme({
+      socket,
+      groupJid: "123@g.us",
+      theme: "Pink",
+      imageBuffer: Buffer.from("imagem"),
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 
   assert.equal(calls.iq.attrs.xmlns, "w:m");
-  assert.match(calls.upload.url, /^https:\/\/mmg\.whatsapp\.net\/mms\/chat-wallpaper-image\/[\w-]+\?auth=a%2Fb&token=/);
-  const { groupJid, envelope } = calls.publish;
-  assert.equal(groupJid, "123@g.us");
-  assert.equal(envelope.type, "media");
-  assert.equal(envelope.mediatype, "chat_theme");
-  assert.equal(envelope.decryptFail, "hide");
-  assert.equal(envelope.sendOptions.id, "3EB0TEST");
-  const setting = envelope.message.protocolMessage.chatThemeSetting;
+  assert.match(
+    calls.upload.url,
+    /^https:\/\/mmg\.whatsapp\.net\/mms\/chat-wallpaper-image\/[\w-]+\?auth=a%2Fb&token=/,
+  );
+  assert.equal(calls.publish.groupJid, "123@g.us");
+  assert.equal(calls.publish.options.additionalAttributes.type, "media");
+  assert.equal(calls.publish.options.additionalAttributes.mediatype, "chat_theme");
+  assert.equal(calls.publish.options.additionalAttributes["decrypt-fail"], "hide");
+  const setting = calls.publish.message.protocolMessage.chatThemeSetting;
   assert.equal(setting.colorSchemeId, "Pink");
   assert.equal(setting.customImage.directPath, "/v/t62/abc");
   assert.equal(setting.defaultWallpaper, undefined);
-  const padded = Buffer.from(envelope.plaintext);
-  const unpadded = padded.subarray(0, padded.length - padded[padded.length - 1]);
-  assert.equal(proto.Message.decode(unpadded).protocolMessage.chatThemeSetting.customImage.directPath, "/v/t62/abc");
 });

@@ -12,7 +12,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
-import { delay, downloadMediaMessage } from "zapo-js";
+import { delay, downloadContentFromMessage } from "baileys";
 import { getViewOnceMessage } from "./viewOnceCache.js";
 import { COMMANDS_DIR, PREFIX, TEMP_DIR } from "../config.js";
 import { errorLog } from "./logger.js";
@@ -239,8 +239,7 @@ export async function download(webMessage, fileName, context, extension) {
     return null;
   }
 
-  const rawMessage = { [`${context}Message`]: content };
-  const stream = await downloadMediaMessage(rawMessage);
+  const stream = await downloadContentFromMessage(content, context);
 
   const filePath = path.resolve(TEMP_DIR, `${fileName}.${extension}`);
 

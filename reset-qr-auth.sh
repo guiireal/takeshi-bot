@@ -13,9 +13,9 @@ if [ ! -d "assets" ]; then
     exit 1
 fi
 
-if [ ! -d "assets/auth/zapo" ]; then
+if [ ! -d "assets/auth/baileys" ]; then
     echo "⚠️  A pasta de autenticação não existe ou já foi removida"
-    echo "   Caminho: ./assets/auth/zapo"
+    echo "   Caminho: ./assets/auth/baileys"
     exit 0
 fi
 
@@ -32,7 +32,7 @@ case $confirm in
         echo ""
         echo "🔄 Removendo arquivos de autenticação..."
         
-        rm -rf ./assets/auth/zapo
+        rm -rf ./assets/auth/baileys
         
         if [ $? -eq 0 ]; then
             echo "✅ Arquivos de autenticação removidos com sucesso!"

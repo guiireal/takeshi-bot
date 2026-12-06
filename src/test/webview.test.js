@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { proto } from "zapo-js";
+import { proto } from "baileys";
 import command from "../commands/member/exemplos/enviar-webview.js";
 import { createSocketAdapter } from "../services/wa.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";

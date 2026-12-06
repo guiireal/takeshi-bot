@@ -4,7 +4,7 @@ const PRESENCE_REFRESH_ONLINE_DURATION_MS = 5 * 1000;
 const PRESENCE_REFRESH_MIN_DELAY_MS = 12 * 60 * 60 * 1000;
 const PRESENCE_REFRESH_MAX_DELAY_MS = 18 * 60 * 60 * 1000;
 
-export function installPresenceRefresh(client, logger) {
+export function installPresenceRefresh(socket, logger) {
   let refreshTimer = null;
   let unavailableTimer = null;
   let connectionVersion = 0;
@@ -22,8 +22,8 @@ export function installPresenceRefresh(client, logger) {
   };
 
   const refreshPresence = (version) => {
-    void client.presence
-      .send("available")
+    void socket
+      .sendPresenceUpdate("available")
       .then(() => {
         if (version !== connectionVersion) {
           return;
@@ -36,7 +36,7 @@ export function installPresenceRefresh(client, logger) {
             return;
           }
 
-          void client.presence.send("unavailable").catch((error) => {
+          void socket.sendPresenceUpdate("unavailable").catch((error) => {
             logger.error(
               { error: String(error) },
               "presence refresh unavailable failed",
@@ -53,26 +53,33 @@ export function installPresenceRefresh(client, logger) {
   };
 
   const scheduleRefresh = (version) => {
-    refreshTimer = setTimeout(() => {
-      refreshTimer = null;
+    refreshTimer = setTimeout(
+      () => {
+        refreshTimer = null;
 
-      if (version !== connectionVersion) {
-        return;
-      }
+        if (version !== connectionVersion) {
+          return;
+        }
 
-      refreshPresence(version);
-      scheduleRefresh(version);
-    }, getRandomNumber(
-      PRESENCE_REFRESH_MIN_DELAY_MS,
-      PRESENCE_REFRESH_MAX_DELAY_MS,
-    ));
+        refreshPresence(version);
+        scheduleRefresh(version);
+      },
+      getRandomNumber(
+        PRESENCE_REFRESH_MIN_DELAY_MS,
+        PRESENCE_REFRESH_MAX_DELAY_MS,
+      ),
+    );
   };
 
-  client.on("connection", (event) => {
+  socket.ev.on("connection.update", (event) => {
+    if (event.connection !== "open" && event.connection !== "close") {
+      return;
+    }
+
     clearTimers();
     connectionVersion += 1;
 
-    if (event.status === "open") {
+    if (event.connection === "open") {
       scheduleRefresh(connectionVersion);
     }
   });

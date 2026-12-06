@@ -1,25 +1,20 @@
-import type {
-  WaGroupMetadata,
-  WaIncomingMessageEvent,
-  WaMessagePublishResult,
-} from "zapo-js";
-import type { createSocketAdapter } from "../services/wa.js";
+import type { GroupMetadata, WAMessage } from "baileys";
 
 declare global {
-  /**
-   * Retorno dos helpers de envio (sendReply, sendText, etc.): o
-   * WaMessagePublishResult da zapo-js, com um `.key` no estilo Baileys
-   * sintetizado pelo adaptador (services/wa.js) para compatibilidade.
-   */
-  type SentMessageResult = WaMessagePublishResult & {
-    key: { remoteJid: string; fromMe: boolean; id: string };
+  type SentMessageResult = WAMessage;
+
+  type WaSocketAdapter = {
+    sendMessage: (...args: any[]) => Promise<any>;
+    relayMessage: (...args: any[]) => Promise<any>;
+    sendAudioSticker: (...args: any[]) => Promise<any>;
+    groupMetadata: (jid: string) => Promise<GroupMetadata>;
+    user?: { id?: string };
+    ev: { on: (...args: any[]) => any };
+    [key: string]: any;
   };
 
-  /**
-   * Socket de compatibilidade retornado por services/wa.js, usado por
-   * todo o bot no lugar do socket cru da zapo-js.
-   */
-  type WaSocketAdapter = ReturnType<typeof createSocketAdapter>;
+  type WaIncomingMessageEvent = WAMessage;
+  type WaGroupMetadata = GroupMetadata;
 
   /**
    * Parâmetros do customMiddleware disponíveis para personalização do bot.

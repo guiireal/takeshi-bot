@@ -1,4 +1,4 @@
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import { PREFIX } from "../../../config.js";
 
 export default {

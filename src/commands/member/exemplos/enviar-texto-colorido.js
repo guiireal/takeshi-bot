@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { delay, proto } from "zapo-js";
+import { delay, proto } from "baileys";
 import { PREFIX } from "../../../config.js";
 
 const META_AI_BOT_JID = "867051314767696@bot";

@@ -15,8 +15,7 @@ For installation walkthroughs and end-user tutorials, see `README.md`.
 
 ## PROJECT_OVERVIEW
 
-**Takeshi Bot** is a modular WhatsApp bot framework built on `zapo-js`, an independent
-implementation of the WhatsApp Web multi-device protocol.
+**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.1.0.
 
 Core principles:
 
@@ -39,9 +38,10 @@ The project philosophy is simple: code for humans first.
 Main runtime flow:
 
 1. `index.js` or `src/index.js` boots the bot.
-2. `src/connection.js` builds the zapo `WaClient` (with a SQLite-backed store),
-   opens the connection, handles pairing, and registers listeners via `src/loader.js`
-   before connecting.
+2. `src/connection.js` builds the Baileys socket (`makeWASocket`, `autoConnect: false`)
+ with `useSqliteAuthState` backed by Node's `node:sqlite`,
+ opens the connection, handles pairing, and registers listeners via `src/loader.js`
+ before connecting.
 3. `src/loader.js` subscribes to `client.on("message" | "call" | "group")` and wraps
    event execution with safe error handling. It also builds the compatibility
    `socket` object (`src/services/wa.js`) passed down to everything below.
@@ -54,9 +54,10 @@ Main runtime flow:
 
 High-value architectural notes:
 
-- the bot stores its WhatsApp auth state in a SQLite file under `assets/auth/zapo/`
-  (see `src/connection.js`), tracked in git the same way `assets/auth/baileys/` used
-  to be — treat it as sensitive, it is enough to impersonate the linked device
+- the bot stores its WhatsApp auth state in a SQLite file under `assets/auth/baileys/`
+ (see `src/connection.js`). A legacy multi-file session in that same folder is
+ copied once with `migrateAuthState`. A zapo session in `assets/auth/zapo/` does
+ not convert: the bot pairs again.
 - `src/services/wa.js` is a compatibility adapter: it exposes the same
   `sendMessage` / `groupMetadata` / `groupParticipantsUpdate` / etc. shape the
   codebase has always used, translating each call to the matching zapo
@@ -77,9 +78,9 @@ High-value architectural notes:
 | `index.js` | Root entrypoint for hosts that expect a root `index.js`. |
 | `src/index.js` | Main source entrypoint. |
 | `src/config.js` | Core runtime configuration, tokens, directories, flags, and platform settings. |
-| `src/connection.js` | zapo `WaClient` + SQLite store setup, pairing, reconnection logic. |
-| `src/loader.js` | Event registration, safe wrapper logic, and socket-adapter wiring. |
-| `src/services/wa.js` | Compatibility adapter translating the legacy socket API to zapo coordinators. |
+| `src/connection.js` | Baileys socket, SQLite auth, pairing and reconnect. |
+| `src/loader.js` | `messages.upsert`, `call` and `group-participants.update`. |
+| `src/services/wa.js` | Send helpers the Baileys socket does not build: buttons, audio stickers, rich responses. |
 | `src/services/interactiveMessages.js` | Buttons/lists/carousel DSL → native `interactiveMessage` builder. |
 | `src/middlewares/onMessage.js` | Main inbound message processing pipeline (one event at a time). |
 | `src/middlewares/customMiddleware.js` | Official extension point for custom global logic. |
@@ -91,7 +92,7 @@ High-value architectural notes:
 | `src/services/sticker.js` | Sticker processing and EXIF handling. |
 | `src/services/ffmpeg.js` | Media conversion and audio/video processing. |
 | `src/services/profile.js` | Profile picture download/fallback helper. |
-| `src/services/chat-theme.js` | Group chat theme/wallpaper (`CHAT_THEME_SETTING`); uploads to `/mms/chat-wallpaper-image` and publishes through `client.deps.messageDispatch` (zapo internal: recheck on zapo upgrades). |
+| `src/services/chat-theme.js` | Group chat theme/wallpaper (`CHAT_THEME_SETTING`); uploads to `/mms/chat-wallpaper-image` and publishes with `relayMessage`. |
 
 ## COMMAND_GUIDE
 
@@ -201,6 +202,40 @@ innocent members. The failure mode is always conservative — when in doubt, do 
 punish. Do not punish based on undecryptable messages without a new signal that
 actually proves payment content.
 
+## ANTI_STEALTH
+
+A "mensagem invisível" é uma divulgação enviada com a chave de sessão do grupo
+retida (sender-key-withheld): o WhatsApp entrega o stanza, o membro lê, e o bot
+**não decifra nada**. Ela nunca vira evento `message`, então anti-link,
+anti-product e anti-payment jamais rodam sobre ela.
+
+A única superfície é o stanza cru: o zapo não acha handler e emite
+`debug_unhandled_stanza` com `reason = "message.decrypt_failed.skmsg"`. Isso dá
+autor e id da mensagem, mesmo sem o conteúdo. Sem patch de dependência.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/utils/stealthMessage.js` | Traduz o `debug_unhandled_stanza` em detecção (`groupJid`, `authorIds`, `messageId`, `hiddenAttribute`) e assina o evento no client. |
+| `src/utils/stealthRetry.js` | Janela de graça de 5s: se a mensagem chegar decifrada nesse intervalo (reentrega), a defesa é abortada. |
+| `src/utils/stealthDefenseState.js` | Contagem por autor em janela de 30s, dedup de reentrega, e incidente de grupo (fecha uma vez, reabre com debounce de 8s). |
+| `src/utils/antiStealthAction.js` | Orquestra a punição: fecha o grupo, remove o autor, revoga a rajada, limpa o chat, reabre. |
+
+Regras deliberadas, no mesmo espírito conservador do anti-payment:
+
+- **uma falha isolada nunca pune.** Sessão dessincronizada produz o mesmo
+  sintoma. Só a partir de `ATTACK_THRESHOLD` (3) mensagens indecifráveis do
+  mesmo autor na janela de 30s a defesa dispara
+- falha reentregue com o mesmo id conta uma vez só
+- mensagens com `decrypt-fail=hide` (classe reação/pin) não contam: não cabe
+  divulgação nelas
+- admin do grupo, dono e o próprio bot são preservados
+- grupo que já estava fechado pelos admins não é reaberto pelo bot
+- ligado por grupo com `/anti-stealth 1` (`group-restrictions.json`)
+
+O envelope da mensagem invisível é gravado no `messageEnvelopeRegistry` como
+`unreadable`, o que mantém a regra do anti-payment intacta (não corrobora
+marcação) e ainda permite detectar marcação forjada que aponte outro autor.
+
 ## SERVICES
 
 ### Spider X API
@@ -238,31 +273,24 @@ Project-level scripts:
 - `npm test`
 - `npm run test:all`
 
-## ZAPO_INTEGRATION
+## BAILEYS_INTEGRATION
 
-The bot runs on `zapo-js`, an independent implementation of the WhatsApp Web
-multi-device protocol. There is **no patched dependency** and nothing is committed
-under `node_modules/` — `npm install` alone is enough to get a working tree.
+The bot runs on `baileys@7.1.0` from the npm registry. There is **no patched
+dependency** and nothing is committed under `node_modules/`.
 
-Two pieces bridge zapo's native API to the shape this codebase has always used:
+Auth uses `useSqliteAuthState` with a `node:sqlite` handle, so Termux does not
+compile `better-sqlite3`. The socket is created with `autoConnect: false` and
+reconnects trivial drops itself. `loggedOut`, `forbidden`, `connectionReplaced`
+and `multideviceMismatch` destroy the socket.
 
-| File | Role |
-| --- | --- |
-| `src/services/wa.js` | Compatibility adapter. Exposes `sendMessage`, `groupMetadata`, `groupParticipantsUpdate`, `groupSettingUpdate`, `groupUpdateSubject`, `groupInviteCode`, `updateBlockStatus`, `sendPresenceUpdate`, `profilePictureUrl` — translating each into the matching zapo coordinator call (`client.message`, `client.group`, `client.privacy`, `client.presence`, `client.profile`). `groupMetadata()` also back-fills the legacy `{ id, admin }` shape onto the metadata itself and each participant (zapo's native shape is `{ jid, ..., participants: [{ jid, isAdmin, isSuperAdmin }] }`) so permission checks and example commands across the codebase keep working unchanged. |
-| `src/services/interactiveMessages.js` | Builds native `interactiveMessage` (native_flow) / `buttonsMessage` / `listMessage` payloads from the legacy `buttons` / `interactiveButtons` / `sections` / `cards` DSL — this is what used to require the Baileys binary patch. Carousel cards upload their images through `client.message.upload` before building the card. |
+`src/services/wa.js` only adds what `sendMessage` does not build: interactive
+buttons, lists and carousels (`relayMessage`), audio stickers, GIF dimensions
+and the rich-response stanza type. Group entry and exit arrive as
+`group-participants.update`, not as a message.
 
-Rules:
-
-- prefer extending `src/services/wa.js` / `src/services/interactiveMessages.js` over
-  reaching for the raw zapo `client` (`socket.client`) inside a command — this keeps
-  one consistent send-shape across the whole codebase
-- `client.message.send` resolves to a `WaMessagePublishResult` (`{ id, ack }`), not a
-  Baileys-style `{ key: { id } }` — the adapter synthesizes `.key` on every return
-  value for backward compatibility (see `attachBaileysStyleKey` in `wa.js`); don't
-  strip it when touching the adapter
-- entry/exit of group members is **not** a message event anymore — it's the
-  `group` event (`client.on("group", ...)`, handled in `src/loader.js`), not a
-  `messageStubType` on a message like it was under Baileys
+Anti-stealth stays idle. Baileys 7.1.0 does not emit the raw
+`message.decrypt_failed.skmsg` stanza with author and id. A generic decrypt
+failure is not treated as an attack.
 
 ## HOSTING_AND_PTERODACTYL
 

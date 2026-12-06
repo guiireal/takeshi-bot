@@ -14,7 +14,7 @@
  *
  * @author Dev Gui
  */
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import { BOT_EMOJI } from "../config.js";
 import { errorLog } from "./logger.js";
 

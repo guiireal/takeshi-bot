@@ -1,4 +1,4 @@
-import { delay } from "zapo-js";
+import { delay } from "baileys";
 import { PREFIX } from "../../config.js";
 import { WarningError } from "../../errors/index.js";
 import { clearChat } from "../../messages.js";

@@ -31,7 +31,7 @@ const AUTH_SQLITE_PATH = path.resolve(
   "..",
   "assets",
   "auth",
-  "zapo",
+  "baileys",
   "state.sqlite",
 );
 
