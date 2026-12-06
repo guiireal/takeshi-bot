@@ -8,10 +8,8 @@ import { BOT_NAME } from "./config.js";
 import { getPrefix } from "./utils/database.js";
 import { readMore } from "./utils/index.js";
 
-export function menuMessage(groupJid) {
+function menuHeader(prefix) {
   const date = new Date();
-
-  const prefix = getPrefix(groupJid);
 
   return `╭━━⪩ BEM VINDO! ⪨━━${readMore()}
 ▢
@@ -21,7 +19,13 @@ export function menuMessage(groupJid) {
 ▢ • Prefixo: ${prefix}
 ▢ • Versão: ${pkg.version}
 ▢
-╰━━─「🪐」─━━
+╰━━─「🪐」─━━`;
+}
+
+export function menuMessage(groupJid) {
+  const prefix = getPrefix(groupJid);
+
+  return `${menuHeader(prefix)}
 
 ╭━━⪩ ADMINISTRATIVO ⪨━━
 ▢
@@ -142,7 +146,9 @@ export function menuMessage(groupJid) {
 export function adminMenuMessage(groupJid) {
   const prefix = getPrefix(groupJid);
 
-  return `╭━━⪩ DONO ⪨━━
+  return `${menuHeader(prefix)}
+
+╭━━⪩ DONO ⪨━━
 ▢
 ▢ • ${prefix}exec
 ▢ • ${prefix}getgroupid
