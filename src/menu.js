@@ -23,64 +23,11 @@ export function menuMessage(groupJid) {
 ▢
 ╰━━─「🪐」─━━
 
-╭━━⪩ DONO ⪨━━
+╭━━⪩ ADMINISTRATIVO ⪨━━
 ▢
-▢ • ${prefix}exec
-▢ • ${prefix}getgroupid
-▢ • ${prefix}off
-▢ • ${prefix}on
-▢ • ${prefix}setlinkertoken
-▢ • ${prefix}setmenugif
-▢ • ${prefix}setmenuimage
-▢ • ${prefix}setprefix
-▢ • ${prefix}setspiderapitoken
-▢ • ${prefix}tema
+▢ • ${prefix}menuadmin
 ▢
-╰━━─「🌌」─━━
-
-╭━━⪩ ADMINS ⪨━━
-▢
-▢ • ${prefix}abrir
-▢ • ${prefix}addautoresponder
-▢ • ${prefix}agendarmensagem
-▢ • ${prefix}antiaudio (1/0)
-▢ • ${prefix}anticall (1/0)
-▢ • ${prefix}antidocument (1/0)
-▢ • ${prefix}antievent (1/0)
-▢ • ${prefix}antigemidao (1/0)
-▢ • ${prefix}antiimage (1/0)
-▢ • ${prefix}antilink (1/0)
-▢ • ${prefix}antilottiesticker (1/0)
-▢ • ${prefix}antipayment (1/0)
-▢ • ${prefix}antiproduct (1/0)
-▢ • ${prefix}antistealth (1/0)
-▢ • ${prefix}antisticker (1/0)
-▢ • ${prefix}antistickeraudio (1/0)
-▢ • ${prefix}antistatusgrupo (1/0)
-▢ • ${prefix}antivideo (1/0)
-▢ • ${prefix}autoresponder (1/0)
-▢ • ${prefix}autosticker (1/0)
-▢ • ${prefix}ban
-▢ • ${prefix}delete
-▢ • ${prefix}deleteautoresponder
-▢ • ${prefix}exit (1/0)
-▢ • ${prefix}fechar
-▢ • ${prefix}hidetag
-▢ • ${prefix}legendabv
-▢ • ${prefix}legendasaiu
-▢ • ${prefix}limparchat
-▢ • ${prefix}linkgrupo
-▢ • ${prefix}listautoresponder
-▢ • ${prefix}mute
-▢ • ${prefix}onlyadmin (1/0)
-▢ • ${prefix}promover
-▢ • ${prefix}rebaixar
-▢ • ${prefix}revelar
-▢ • ${prefix}saldo
-▢ • ${prefix}unmute
-▢ • ${prefix}welcome (1/0)
-▢
-╰━━─「⭐」─━━
+╰━━─「🛡️」─━━
 
 ╭━━⪩ PRINCIPAL ⪨━━
 ▢
@@ -190,4 +137,67 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}rip
 ▢
 ╰━━─「❇」─━━`;
+}
+
+export function adminMenuMessage(groupJid) {
+  const prefix = getPrefix(groupJid);
+
+  return `╭━━⪩ DONO ⪨━━
+▢
+▢ • ${prefix}exec
+▢ • ${prefix}getgroupid
+▢ • ${prefix}off
+▢ • ${prefix}on
+▢ • ${prefix}setlinkertoken
+▢ • ${prefix}setmenugif
+▢ • ${prefix}setmenuimage
+▢ • ${prefix}setprefix
+▢ • ${prefix}setspiderapitoken
+▢ • ${prefix}tema
+▢
+╰━━─「🌌」─━━
+
+╭━━⪩ ADMINS ⪨━━
+▢
+▢ • ${prefix}abrir
+▢ • ${prefix}addautoresponder
+▢ • ${prefix}agendarmensagem
+▢ • ${prefix}antiaudio (1/0)
+▢ • ${prefix}anticall (1/0)
+▢ • ${prefix}antidocument (1/0)
+▢ • ${prefix}antievent (1/0)
+▢ • ${prefix}antigemidao (1/0)
+▢ • ${prefix}antiimage (1/0)
+▢ • ${prefix}antilink (1/0)
+▢ • ${prefix}antilottiesticker (1/0)
+▢ • ${prefix}antipayment (1/0)
+▢ • ${prefix}antiproduct (1/0)
+▢ • ${prefix}antistealth (1/0)
+▢ • ${prefix}antisticker (1/0)
+▢ • ${prefix}antistickeraudio (1/0)
+▢ • ${prefix}antistatusgrupo (1/0)
+▢ • ${prefix}antivideo (1/0)
+▢ • ${prefix}autoresponder (1/0)
+▢ • ${prefix}autosticker (1/0)
+▢ • ${prefix}ban
+▢ • ${prefix}delete
+▢ • ${prefix}deleteautoresponder
+▢ • ${prefix}exit (1/0)
+▢ • ${prefix}fechar
+▢ • ${prefix}hidetag
+▢ • ${prefix}legendabv
+▢ • ${prefix}legendasaiu
+▢ • ${prefix}limparchat
+▢ • ${prefix}linkgrupo
+▢ • ${prefix}listautoresponder
+▢ • ${prefix}mute
+▢ • ${prefix}onlyadmin (1/0)
+▢ • ${prefix}promover
+▢ • ${prefix}rebaixar
+▢ • ${prefix}revelar
+▢ • ${prefix}saldo
+▢ • ${prefix}unmute
+▢ • ${prefix}welcome (1/0)
+▢
+╰━━─「⭐」─━━`;
 }
