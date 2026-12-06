@@ -11,7 +11,10 @@ import { generateWAMessageContent, proto } from "baileys";
 import { AudioStickerUploadTooLargeError } from "../errors/index.js";
 import { rememberAudioSticker } from "../utils/audioSticker.js";
 import { probeMp4Dimensions } from "../utils/index.js";
+import { installProtoExtensions } from "../utils/protoExtensions.js";
 import { buildInteractiveContent } from "./interactiveMessages.js";
+
+installProtoExtensions();
 
 function withRichResponseType(message, options = {}) {
   if (!message?.botForwardedMessage?.message?.richResponseMessage) {
@@ -158,7 +161,11 @@ export function createSocketAdapter(client) {
   return attachSendHelpers({
     uploadMedia: client?.message?.upload,
     async sendMessage(jid, content, options) {
-      const result = await client.message.send(jid, content, options);
+      const result = await client.message.send(
+        jid,
+        legacyClientPayload(content),
+        options,
+      );
       const id = result?.key?.id || result?.id || "message-id";
 
       return { ...result, key: result?.key || { remoteJid: jid, fromMe: true, id } };
@@ -170,6 +177,18 @@ export function createSocketAdapter(client) {
       return { ...result, key: result?.key || { remoteJid: jid, fromMe: true, id } };
     },
   });
+}
+
+function legacyClientPayload(content) {
+  if (!content?.react) {
+    return content;
+  }
+
+  return {
+    type: "reaction",
+    emoji: content.react.text,
+    target: content.react.key,
+  };
 }
 
 export { proto };

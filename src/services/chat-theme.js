@@ -8,6 +8,9 @@
  */
 import crypto from "node:crypto";
 import { proto } from "baileys";
+import { installProtoExtensions } from "../utils/protoExtensions.js";
+
+installProtoExtensions();
 
 const WALLPAPER_UPLOAD_PATH = "/mms/chat-wallpaper-image";
 const WALLPAPER_HKDF_INFO = "WhatsApp Chat Wallpaper Keys";
