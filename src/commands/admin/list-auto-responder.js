@@ -6,8 +6,8 @@ import { readMore } from "../../utils/index.js";
 export default {
   name: "list-auto-responder",
   description: "Lista todos os termos do auto-responder",
-  commands: ["list-auto-responder", "list-auto", "list-responder"],
-  usage: `${PREFIX}list-auto-responder`,
+  commands: ["listautoresponder", "listauto", "listresponder"],
+  usage: `${PREFIX}listautoresponder`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -21,7 +21,7 @@ export default {
     }
     let message = `*📋 Lista do auto-responder*\n\n${readMore()}`;
     items.forEach((item) => {
-      message += `${item.key}. ${item.match}\n`;
+      message += `${item.key} - ${item.match}\n`;
       message += `   ↳ "${item.answer}"\n\n`;
     });
     message += `_Total: ${items.length} termo(s) cadastrado(s)_`;

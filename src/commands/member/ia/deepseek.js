@@ -5,15 +5,15 @@ import { deepseekV4Flash } from "../../../services/spider-x-api.js";
 export default {
   name: "deepseek",
   description: "Use a inteligência artificial DeepSeek V4 Flash!",
-  commands: ["deepseek", "deep-seek"],
+  commands: ["deepseek", "deepseek4"],
   usage: `${PREFIX}deepseek Crie um resumo curto sobre inteligência artificial`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ sendSuccessReply, sendWaitReply, args }) => {
+  handle: async ({ sendSuccessReply, sendWaitReply, args, replyText }) => {
     const text = args[0];
 
-    if (!text) {
+    if (!text && !replyText) {
       throw new InvalidParameterError(
         "Você precisa me dizer o que eu devo responder!",
       );
@@ -21,7 +21,12 @@ export default {
 
     await sendWaitReply();
 
-    const responseText = await deepseekV4Flash(text);
+    const prompt =
+      text && replyText
+        ? `${text}\n\nComplemento: ${replyText}`
+        : text || replyText;
+
+    const responseText = await deepseekV4Flash(prompt);
 
     await sendSuccessReply(responseText);
   },

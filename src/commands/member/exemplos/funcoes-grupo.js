@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "funcoes-grupo",
   description: "Exemplo de como usar as funções utilitárias de grupo",
-  commands: ["funcoes-grupo"],
-  usage: `${PREFIX}funcoes-grupo`,
+  commands: ["funcoesgrupo"],
+  usage: `${PREFIX}funcoesgrupo`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -71,9 +71,9 @@ export default {
 
     const metadata = await getGroupMetadata();
     if (metadata) {
-      const creationDate = new Date(
-        metadata.creation * 1000
-      ).toLocaleDateString("pt-BR");
+      const creationDate = metadata.creation
+        ? new Date(metadata.creation * 1000).toLocaleDateString("pt-BR")
+        : "N/A";
       const announce = metadata.announce ? "Sim" : "Não";
       const restrict = metadata.restrict ? "Sim" : "Não";
 

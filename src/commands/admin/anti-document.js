@@ -10,8 +10,8 @@ export default {
   name: "anti-document",
   description:
     "Ativa/desativa o recurso de anti-document no grupo, apagando a mensagem de documento se estiver ativo.",
-  commands: ["anti-document", "anti-doc", "anti-documento", "anti-documentos"],
-  usage: `${PREFIX}anti-document (1/0)`,
+  commands: ["antidocument", "antidoc", "antidocumento", "antidocumentos"],
+  usage: `${PREFIX}antidocument (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

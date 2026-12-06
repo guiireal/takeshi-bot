@@ -63,8 +63,8 @@ function normalizeTrigger(value) {
 export default {
   name: "exemplo-gatilho",
   description: "Mostra qual botão ou item de lista acionou o comando",
-  commands: ["exemplo-gatilho", "gatilho-exemplo"],
-  usage: `${PREFIX}exemplo-gatilho <parâmetro>`,
+  commands: ["exemplogatilho", "gatilhoexemplo"],
+  usage: `${PREFIX}exemplogatilho <parâmetro>`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -73,7 +73,7 @@ export default {
 
     if (!parametro) {
       throw new InvalidParameterError(
-        `Informe o parâmetro. Exemplo: ${prefix || PREFIX}exemplo-gatilho opcao1`,
+        `Informe o parâmetro. Exemplo: ${prefix || PREFIX}exemplogatilho opcao1`,
       );
     }
 

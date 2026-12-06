@@ -1,5 +1,5 @@
-import { delay, generateWAMessageFromContent, proto } from "baileys";
 import { randomBytes } from "node:crypto";
+import { delay, proto } from "baileys";
 import { PREFIX } from "../../../config.js";
 
 const META_AI_BOT_JID = "867051314767696@bot";
@@ -19,8 +19,8 @@ const TABLE_ROWS = [
 export default {
   name: "enviar-tabela",
   description: "Exemplo de como enviar tabela em Rich Response",
-  commands: ["enviar-tabela", "tabela"],
-  usage: `${PREFIX}enviar-tabela`,
+  commands: ["enviartabela", "tabela"],
+  usage: `${PREFIX}enviartabela`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -115,8 +115,8 @@ function buildUnifiedSection(submessage) {
 }
 
 async function sendRichResponseMessage(socket, remoteJid, richResponse, quoted) {
-  const rich = applyForwardedMetaAiContext(richResponse, remoteJid);
-  const payload = proto.Message.fromObject({
+  const rich = applyForwardedMetaAiContext(richResponse, remoteJid, quoted);
+  const payload = new proto.Message({
     botForwardedMessage: {
       message: {
         richResponseMessage: rich,
@@ -124,23 +124,21 @@ async function sendRichResponseMessage(socket, remoteJid, richResponse, quoted) 
     },
     messageContextInfo: {
       messageSecret: randomBytes(32),
-      botMetadata: buildBotMetadata(["RICH_RESPONSE_TABLE"]),
+      botMetadata: buildBotMetadata([
+        proto.BotCapabilityMetadata.BotCapabilityType.RICH_RESPONSE_TABLE,
+      ]),
     },
   });
-  const waMessage = generateWAMessageFromContent(remoteJid, payload, {
-    quoted: JSON.parse(JSON.stringify(quoted)),
-  });
 
-  return socket.relayMessage(remoteJid, waMessage.message, {
-    messageId: waMessage.key.id,
-  });
+  return socket.relayMessage(remoteJid, payload);
 }
 
 function buildBotMetadata(extraCapabilities = []) {
   return {
     modelMetadata: {
-      modelType: "LLAMA_PROD",
-      premiumModelStatus: "AVAILABLE",
+      modelType: proto.BotModelMetadata.ModelType.LLAMA_PROD,
+      premiumModelStatus:
+        proto.BotModelMetadata.PremiumModelStatus.AVAILABLE,
     },
     botAgeCollectionMetadata: {},
     botResponseId: `takeshi-table-${Date.now()}-${randomBytes(6).toString("hex")}`,
@@ -150,20 +148,33 @@ function buildBotMetadata(extraCapabilities = []) {
     botInfrastructureDiagnostics: {},
     capabilityMetadata: {
       capabilities: [
-        "RICH_RESPONSE_STRUCTURED_RESPONSE",
-        "RICH_RESPONSE_UNIFIED_RESPONSE",
-        "RICH_RESPONSE_UNIFIED_TEXT_COMPONENT",
-        "SESSION_TRANSPARENCY_SYSTEM_MESSAGE",
+        proto.BotCapabilityMetadata.BotCapabilityType
+          .RICH_RESPONSE_STRUCTURED_RESPONSE,
+        proto.BotCapabilityMetadata.BotCapabilityType
+          .RICH_RESPONSE_UNIFIED_RESPONSE,
+        proto.BotCapabilityMetadata.BotCapabilityType
+          .RICH_RESPONSE_UNIFIED_TEXT_COMPONENT,
+        proto.BotCapabilityMetadata.BotCapabilityType
+          .SESSION_TRANSPARENCY_SYSTEM_MESSAGE,
         ...extraCapabilities,
       ],
     },
   };
 }
 
-function applyForwardedMetaAiContext(richResponse, remoteJid) {
+function applyForwardedMetaAiContext(richResponse, remoteJid, quoted) {
+  const quoteContext = quoted
+    ? {
+        stanzaId: quoted.key?.id,
+        participant: quoted.key?.participant || quoted.key?.remoteJid,
+        quotedMessage: quoted.message,
+      }
+    : {};
+
   return {
     ...richResponse,
     contextInfo: {
+      ...quoteContext,
       isForwarded: true,
       forwardingScore: 1,
       forwardOrigin: FORWARD_ORIGIN_META_AI,
@@ -183,5 +194,5 @@ function applyForwardedMetaAiContext(richResponse, remoteJid) {
 }
 
 function encodeUnifiedResponseData(value) {
-  return Buffer.from(JSON.stringify(value)).toString("base64");
+  return Buffer.from(JSON.stringify(value));
 }

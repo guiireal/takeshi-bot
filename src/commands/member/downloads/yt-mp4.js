@@ -6,8 +6,8 @@ import { errorLog } from "../../../utils/logger.js";
 export default {
   name: "yt-mp4",
   description: "Faço o download de áudios do YouTube pelo link!",
-  commands: ["yt-mp4", "youtube-mp4", "yt-video", "youtube-video", "mp4"],
-  usage: `${PREFIX}yt-mp4 https://www.youtube.com/watch?v=mW8o_WDL91o`,
+  commands: ["ytmp4", "youtubemp4", "ytvideo", "youtubevideo", "mp4"],
+  usage: `${PREFIX}ytmp4 https://www.youtube.com/watch?v=mW8o_WDL91o`,
   /**
    * @param {CommandHandleProps} props
    */

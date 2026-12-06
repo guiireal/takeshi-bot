@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-documento-de-url",
   description: "Exemplo de como enviar documentos a partir de URLs",
-  commands: ["enviar-documento-de-url"],
-  usage: `${PREFIX}enviar-documento-de-url`,
+  commands: ["enviardocumentodeurl"],
+  usage: `${PREFIX}enviardocumentodeurl`,
   /**
    * @param {CommandHandleProps} props
    */

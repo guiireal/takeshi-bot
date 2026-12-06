@@ -5,9 +5,9 @@
  */
 import { messageHandler } from "./messageHandler.js";
 import { onGroupParticipantsUpdate } from "./onGroupParticipantsUpdate.js";
-import { onMessagesUpsert } from "./onMesssagesUpsert.js";
+import { onMessage } from "./onMessage.js";
 
-export { messageHandler, onGroupParticipantsUpdate, onMessagesUpsert };
+export { messageHandler, onGroupParticipantsUpdate, onMessage };
 
 import { delay } from "baileys";
 import { OWNER_LID } from "../config.js";

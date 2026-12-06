@@ -3,8 +3,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "raw-message",
   description: "Obtem dados brutos da mensagem",
-  commands: ["raw-message", "raw"],
-  usage: `${PREFIX}raw-message`,
+  commands: ["rawmessage", "raw"],
+  usage: `${PREFIX}rawmessage`,
   /**
    * @param {CommandHandleProps} props
    */

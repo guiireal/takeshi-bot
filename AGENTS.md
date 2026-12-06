@@ -15,7 +15,7 @@ For installation walkthroughs and end-user tutorials, see `README.md`.
 
 ## PROJECT_OVERVIEW
 
-**Takeshi Bot** is a modular WhatsApp bot framework built on the Baileys ecosystem.
+**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.1.0.
 
 Core principles:
 
@@ -38,17 +38,37 @@ The project philosophy is simple: code for humans first.
 Main runtime flow:
 
 1. `index.js` or `src/index.js` boots the bot.
-2. `src/connection.js` opens the WhatsApp connection, loads auth state, handles pairing, and reconnects when needed.
-3. `src/loader.js` registers listeners and wraps event execution with safe error handling.
-4. `src/middlewares/onMesssagesUpsert.js` receives messages, filters stale events, handles muted users and participant events, and injects common functions.
+2. `src/connection.js` builds the Baileys socket (`makeWASocket`, `autoConnect: false`)
+ with `useSqliteAuthState` backed by Node's `node:sqlite`,
+ opens the connection, handles pairing, and registers listeners via `src/loader.js`
+ before connecting.
+3. `src/loader.js` subscribes to `client.on("message" | "call" | "group")` and wraps
+   event execution with safe error handling. It also builds the compatibility
+   `socket` object (`src/services/wa.js`) passed down to everything below.
+4. `src/middlewares/onMessage.js` receives one inbound message event at a time,
+   filters stale events, handles muted users, and injects common functions.
+   Participant add/remove is a *separate* `group` event, handled directly in
+   `src/loader.js` — it does not go through `onMessage.js`.
 5. `src/utils/dynamicCommand.js` validates prefix, permission, group state, and dispatches the selected command.
 6. `src/services/*` and `src/utils/*` provide integrations, media processing, database access, and helpers.
 
 High-value architectural notes:
 
-- the bot stores its WhatsApp auth state in `assets/auth/baileys/`
+- the bot stores its WhatsApp auth state in a SQLite file under `assets/auth/baileys/`
+ (see `src/connection.js`). A legacy multi-file session in that same folder is
+ copied once with `migrateAuthState`. A zapo session in `assets/auth/zapo/` does
+ not convert: the bot pairs again.
+- `src/services/wa.js` is a compatibility adapter: it exposes the same
+  `sendMessage` / `groupMetadata` / `groupParticipantsUpdate` / etc. shape the
+  codebase has always used, translating each call to the matching zapo
+  coordinator (`client.message`, `client.group`, `client.presence`, ...).
+  Prefer extending this adapter over reaching for `client` (`socket.client`)
+  directly in commands, so the whole codebase keeps one send-shape.
+- `src/services/interactiveMessages.js` builds native buttons/lists/carousels
+  (`interactiveMessage`/`nativeFlowMessage`) from the legacy `buttons` /
+  `interactiveButtons` / `sections` / `cards` DSL — no Baileys patch needed.
 - TIMEOUT_IN_MILLISECONDS_BY_EVENT throttles event handling to reduce spam-ban risk
-- `badMacHandler` is part of the self-healing strategy for session issues
+- `badMacHandler` is a defensive net for Signal/session-decrypt errors
 - `loadCommonFunctions.js` is the main injection layer for command helpers
 
 ## CORE_FILES
@@ -58,9 +78,11 @@ High-value architectural notes:
 | `index.js` | Root entrypoint for hosts that expect a root `index.js`. |
 | `src/index.js` | Main source entrypoint. |
 | `src/config.js` | Core runtime configuration, tokens, directories, flags, and platform settings. |
-| `src/connection.js` | WhatsApp socket setup, pairing, session persistence, reconnection logic. |
-| `src/loader.js` | Event registration and safe wrapper logic. |
-| `src/middlewares/onMesssagesUpsert.js` | Main inbound message processing pipeline. |
+| `src/connection.js` | Baileys socket, SQLite auth, pairing and reconnect. |
+| `src/loader.js` | `messages.upsert`, `call` and `group-participants.update`. |
+| `src/services/wa.js` | Send helpers the Baileys socket does not build: buttons, audio stickers, rich responses. |
+| `src/services/interactiveMessages.js` | Buttons/lists/carousel DSL → native `interactiveMessage` builder. |
+| `src/middlewares/onMessage.js` | Main inbound message processing pipeline (one event at a time). |
 | `src/middlewares/customMiddleware.js` | Official extension point for custom global logic. |
 | `src/utils/dynamicCommand.js` | Prefix validation, permission enforcement, and command dispatch. |
 | `src/utils/loadCommonFunctions.js` | Injected helper functions used by command handlers. |
@@ -69,6 +91,8 @@ High-value architectural notes:
 | `src/services/spider-x-api.js` | Spider X integration for downloads, AI, Pinterest, Brat, and related endpoints. |
 | `src/services/sticker.js` | Sticker processing and EXIF handling. |
 | `src/services/ffmpeg.js` | Media conversion and audio/video processing. |
+| `src/services/profile.js` | Profile picture download/fallback helper. |
+| `src/services/chat-theme.js` | Group chat theme/wallpaper (`CHAT_THEME_SETTING`); uploads to `/mms/chat-wallpaper-image` and publishes with `relayMessage`. |
 
 ## COMMAND_GUIDE
 
@@ -93,6 +117,7 @@ export default {
 Command authoring rules:
 
 - always use injected helpers from `handle()` before introducing new low-level logic
+- hyphens only in the command file name and its `name` field (e.g. `sticker-audio.js`, `name: "sticker-audio"`); everything users see or type is unhyphenated: `commands` aliases, `usage`, menus and messages (`stickeraudio`, `${PREFIX}antilink`). `formatCommand()` strips punctuation, so `gpt-6-luna` and `gpt6luna` are the same command: never register both
 - never manually enforce owner/admin/member permission inside the command if folder placement already defines it
 - use `src/errors/` custom errors for automatic user-facing responses
 - keep commands focused and readable
@@ -135,7 +160,7 @@ Important files:
 
 | File | Role |
 | --- | --- |
-| `config.json` | runtime values such as tokens and mutable settings |
+| `config.json` | runtime values: `spider_api_token`, `linker_api_key`, welcome/exit messages, `setup_completed`, and other mutable settings |
 | `prefix-groups.json` | custom prefixes per group |
 | `auto-responder.json` | trigger/answer entries |
 | `muted.json` | muted users by group |
@@ -177,6 +202,40 @@ innocent members. The failure mode is always conservative — when in doubt, do 
 punish. Do not punish based on undecryptable messages without a new signal that
 actually proves payment content.
 
+## ANTI_STEALTH
+
+A "mensagem invisível" é uma divulgação enviada com a chave de sessão do grupo
+retida (sender-key-withheld): o WhatsApp entrega o stanza, o membro lê, e o bot
+**não decifra nada**. Ela nunca vira evento `message`, então anti-link,
+anti-product e anti-payment jamais rodam sobre ela.
+
+A única superfície é o stanza cru: o zapo não acha handler e emite
+`debug_unhandled_stanza` com `reason = "message.decrypt_failed.skmsg"`. Isso dá
+autor e id da mensagem, mesmo sem o conteúdo. Sem patch de dependência.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/utils/stealthMessage.js` | Traduz o `debug_unhandled_stanza` em detecção (`groupJid`, `authorIds`, `messageId`, `hiddenAttribute`) e assina o evento no client. |
+| `src/utils/stealthRetry.js` | Janela de graça de 5s: se a mensagem chegar decifrada nesse intervalo (reentrega), a defesa é abortada. |
+| `src/utils/stealthDefenseState.js` | Contagem por autor em janela de 30s, dedup de reentrega, e incidente de grupo (fecha uma vez, reabre com debounce de 8s). |
+| `src/utils/antiStealthAction.js` | Orquestra a punição: fecha o grupo, remove o autor, revoga a rajada, limpa o chat, reabre. |
+
+Regras deliberadas, no mesmo espírito conservador do anti-payment:
+
+- **uma falha isolada nunca pune.** Sessão dessincronizada produz o mesmo
+  sintoma. Só a partir de `ATTACK_THRESHOLD` (3) mensagens indecifráveis do
+  mesmo autor na janela de 30s a defesa dispara
+- falha reentregue com o mesmo id conta uma vez só
+- mensagens com `decrypt-fail=hide` (classe reação/pin) não contam: não cabe
+  divulgação nelas
+- admin do grupo, dono e o próprio bot são preservados
+- grupo que já estava fechado pelos admins não é reaberto pelo bot
+- ligado por grupo com `/anti-stealth 1` (`group-restrictions.json`)
+
+O envelope da mensagem invisível é gravado no `messageEnvelopeRegistry` como
+`unreadable`, o que mantém a regra do anti-payment intacta (não corrobora
+marcação) e ainda permite detectar marcação forjada que aponte outro autor.
+
 ## SERVICES
 
 ### Spider X API
@@ -213,40 +272,25 @@ Project-level scripts:
 - `npm start`
 - `npm test`
 - `npm run test:all`
-- `npm run patch:baileys`
 
-## BAILEYS_PATCHES
+## BAILEYS_INTEGRATION
 
-`node_modules/baileys` and `node_modules/libsignal` are intentionally committed to git
-(see the negated entries in `.gitignore`), because the project ships local changes to
-the baileys build output.
+The bot runs on `baileys@7.1.0` from the npm registry. There is **no patched
+dependency** and nothing is committed under `node_modules/`.
 
-Patched files, all marked with `// Alterado por: Dev Gui` on the first line:
+Auth uses `useSqliteAuthState` with a `node:sqlite` handle, so Termux does not
+compile `better-sqlite3`. The socket is created with `autoConnect: false` and
+reconnects trivial drops itself. `loggedOut`, `forbidden`, `connectionReplaced`
+and `multideviceMismatch` destroy the socket.
 
-| File | Purpose |
-| --- | --- |
-| `lib/Socket/messages-send.js` | Adds the `biz` / `native_flow` binary nodes and normalizes `listMessage.listType`, without which WhatsApp silently drops buttons and lists. |
-| `lib/Utils/messages.js` | Builds `interactiveMessage` from `buttons`, `interactiveButtons`, `cards` and `sections`, plus the legacy `buttonsMessage` / `listMessage` fallbacks. |
-| `lib/Types/Message.d.ts` | Type declarations for the options above. Types only, no runtime effect. |
+`src/services/wa.js` only adds what `sendMessage` does not build: interactive
+buttons, lists and carousels (`relayMessage`), audio stickers, GIF dimensions
+and the rich-response stanza type. Group entry and exit arrive as
+`group-participants.update`, not as a message.
 
-The single source of truth is `scripts/patch-baileys.mjs`. It contains the Baileys
-compatibility edits directly, following the same self-contained pattern used by
-Spider Bot X. The script applies transformations anchored to code snippets instead of
-line numbers and uses sentinels to keep repeated runs idempotent.
-
-The script runs on `postinstall`, so every `npm install` / `npm ci` reapplies the
-edits. It is pure JavaScript and does not depend on the `patch` binary, which is absent
-on Termux and slim Docker images. A missing anchor or required snippet throws an error
-and stops the postinstall instead of leaving a partially compatible Baileys unnoticed.
-
-Rules:
-
-- never edit `node_modules/baileys` directly without also updating
-  `scripts/patch-baileys.mjs`
-- when bumping Baileys, run `npm install` and read the postinstall output; a failure
-  means upstream changed one of the anchored snippets
-- to fix an upstream change, update the anchor or replacement in the single script and
-  rerun `npm run patch:baileys`
+Anti-stealth stays idle. Baileys 7.1.0 does not emit the raw
+`message.decrypt_failed.skmsg` stanza with author and id. A generic decrypt
+failure is not treated as an attack.
 
 ## HOSTING_AND_PTERODACTYL
 
@@ -290,7 +334,8 @@ Agents working in this repository should follow these rules:
 - never modify `assets/auth/` manually
 - when supporting users, stay read-only unless explicitly asked to change code
 - when support needs extra context, load only the relevant sections or files
-- never expose the values of `OPENAI_API_KEY`, `LINKER_API_KEY`, or `SPIDER_API_TOKEN`
+- never expose the values of `OPENAI_API_KEY`, `LINKER_API_KEY`, `SPIDER_API_TOKEN`, or tokens stored in `database/config.json`
+- first-install wizard lives in `src/utils/setup.js` (base limpa/completa, Spider, Linker) and runs once from `src/index.js` before pairing
 
 ## SKILLS
 

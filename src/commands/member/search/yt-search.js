@@ -5,8 +5,8 @@ import { search } from "../../../services/spider-x-api.js";
 export default {
   name: "yt-search",
   description: "Consulta Google",
-  commands: ["yt-search", "youtube-search"],
-  usage: `${PREFIX}yt-search MC Hariel`,
+  commands: ["ytsearch", "youtubesearch"],
+  usage: `${PREFIX}ytsearch MC Hariel`,
   /**
    * @param {CommandHandleProps} props
    */

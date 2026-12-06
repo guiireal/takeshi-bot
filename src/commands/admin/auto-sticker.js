@@ -10,8 +10,8 @@ import { isFalse, isTrue } from "../../utils/index.js";
 export default {
   name: "auto-sticker",
   description: "Ativa/desativa o recurso de auto-figurinha no grupo.",
-  commands: ["auto-sticker", "auto-figu", "auto-fig", "auto-stick"],
-  usage: `${PREFIX}auto-sticker (1/0)`,
+  commands: ["autosticker", "autofigu", "autofig", "autostick"],
+  usage: `${PREFIX}autosticker (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

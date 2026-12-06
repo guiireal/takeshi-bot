@@ -5,8 +5,8 @@ export default {
   name: "enviar-texto",
   description:
     "Exemplo de como enviar mensagens de texto simples e com menções",
-  commands: ["enviar-texto"],
-  usage: `${PREFIX}enviar-texto`,
+  commands: ["enviartexto"],
+  usage: `${PREFIX}enviartexto`,
   /**
    * @param {CommandHandleProps} props
    */

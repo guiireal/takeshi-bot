@@ -4,8 +4,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-audio-de-arquivo",
   description: "Exemplo de como enviar um áudio através de um arquivo",
-  commands: ["enviar-audio-de-arquivo"],
-  usage: `${PREFIX}enviar-audio-de-arquivo`,
+  commands: ["enviaraudiodearquivo"],
+  usage: `${PREFIX}enviaraudiodearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

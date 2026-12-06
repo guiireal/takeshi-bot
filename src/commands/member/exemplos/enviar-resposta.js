@@ -5,8 +5,8 @@ export default {
   name: "enviar-resposta",
   description:
     "Exemplo de diferentes tipos de respostas (sucesso, erro, aviso, espera)",
-  commands: ["enviar-resposta"],
-  usage: `${PREFIX}enviar-resposta`,
+  commands: ["enviarresposta"],
+  usage: `${PREFIX}enviarresposta`,
   /**
    * @param {CommandHandleProps} props
    */

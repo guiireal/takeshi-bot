@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-sticker-de-buffer",
   description: "Exemplo de como enviar um sticker a partir de um buffer",
-  commands: ["enviar-sticker-de-buffer"],
-  usage: `${PREFIX}enviar-sticker-de-buffer`,
+  commands: ["enviarstickerdebuffer"],
+  usage: `${PREFIX}enviarstickerdebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

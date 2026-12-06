@@ -1,43 +1,37 @@
 /**
- * Script de
- * inicialização do bot.
+ * Script de inicialização do bot.
  *
- * Este script é
- * responsável por
- * iniciar a conexão
- * com o WhatsApp.
- *
- * Não é recomendado alterar
- * este arquivo,
- * a menos que você saiba
- * o que está fazendo.
+ * Sobe um socket da Baileys 7.1 e deixa a reconexão trivial com a própria
+ * biblioteca. A sessão fica no SQLite do Node, em assets/auth/baileys/.
  *
  * @author Dev Gui
  */
 import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
-  isJidBroadcast,
-  isJidNewsletter,
-  isJidStatusBroadcast,
+  migrateAuthState,
   useMultiFileAuthState,
+  useSqliteAuthState,
 } from "baileys";
-import NodeCache from "node-cache";
+import boxen from "boxen";
+import chalk from "chalk";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import { PREFIX, TEMP_DIR } from "./config.js";
 import { load } from "./loader.js";
-import { badMacHandler } from "./utils/badMacHandler.js";
+import { attachSendHelpers } from "./services/wa.js";
 import { onlyNumbers, question } from "./utils/index.js";
 import {
   bannerLog,
   errorLog,
-  infoLog,
+  getTerminalWidth,
   successLog,
   warningLog,
 } from "./utils/logger.js";
+import { openNodeSqlite } from "./utils/nodeSqliteAuth.js";
+import { installPresenceRefresh } from "./utils/presenceRefresh.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,7 +47,12 @@ const logger = pino(
 
 logger.level = "error";
 
-const msgRetryCounterCache = new NodeCache();
+const FATAL_DISCONNECT_REASONS = new Set([
+  DisconnectReason.loggedOut,
+  DisconnectReason.forbidden,
+  DisconnectReason.connectionReplaced,
+  DisconnectReason.multideviceMismatch,
+]);
 
 function formatPairingCode(code) {
   if (!code) return code;
@@ -66,149 +65,149 @@ function clearScreenWithBanner() {
   bannerLog();
 }
 
-export async function connect() {
-  const baileysFolder = path.resolve(
-    __dirname,
-    "..",
-    "assets",
-    "auth",
-    "baileys",
-  );
+function pairingBoxWidth() {
+  return Math.max(28, Math.min(getTerminalWidth() - 4, 64));
+}
 
-  const { state, saveCreds } = await useMultiFileAuthState(baileysFolder);
+function disconnectStatusCode(error) {
+  return error?.output?.statusCode ?? error?.data?.statusCode;
+}
 
-  const { version } = await fetchLatestBaileysVersion();
+async function createAuthState() {
+  const authFolder = path.resolve(__dirname, "..", "assets", "auth", "baileys");
 
-  const socket = makeWASocket({
-    version,
-    logger,
-    defaultQueryTimeoutMs: undefined,
-    retryRequestDelayMs: 5000,
-    auth: state,
-    shouldIgnoreJid: (jid) =>
-      isJidBroadcast(jid) || isJidStatusBroadcast(jid) || isJidNewsletter(jid),
-    connectTimeoutMs: 20_000,
-    keepAliveIntervalMs: 30_000,
-    maxMsgRetryCount: 5,
-    markOnlineOnConnect: true,
-    syncFullHistory: false,
-    emitOwnEvents: false,
-    msgRetryCounterCache,
-    shouldSyncHistoryMessage: () => false,
-  });
-
-  if (!socket.authState.creds.registered) {
-    clearScreenWithBanner();
-    console.log(
-      'Informe o número do bot (SP/RJ exigem 9º dígito). \nExemplo: "+5511912345678", demais estados: "+554112345678":',
-    );
-
-    const phoneNumber = await question("Número: ");
-
-    if (!phoneNumber) {
-      errorLog(
-        'Número de telefone inválido! Tente novamente com o comando "npm start".',
-      );
-
-      process.exit(1);
-    }
-
-    const code = await socket.requestPairingCode(onlyNumbers(phoneNumber));
-
-    console.log(`Código de pareamento: ${formatPairingCode(code)}`);
+  if (!fs.existsSync(authFolder)) {
+    fs.mkdirSync(authFolder, { recursive: true });
   }
 
+  const dbPath = path.join(authFolder, "state.sqlite");
+  const auth = await useSqliteAuthState({
+    dbPath,
+    database: openNodeSqlite(dbPath),
+  });
+
+  const legacyCreds = path.join(authFolder, "creds.json");
+
+  if (fs.existsSync(legacyCreds) && !auth.state.creds.registered) {
+    const fileAuth = await useMultiFileAuthState(authFolder);
+    await migrateAuthState({ from: fileAuth.state, to: auth.state });
+    await auth.saveCreds();
+    successLog("Sessão antiga em arquivos migrada para o SQLite.");
+  }
+
+  return auth;
+}
+
+async function askPhoneNumber() {
+  clearScreenWithBanner();
+  console.log(
+    boxen(
+      `${chalk.white.bold("Informe o número do bot")}\n${chalk.gray("(SP/RJ exigem 9º dígito)")}\n\n${chalk.gray("Exemplo:")} ${chalk.blue("+5511912345678")}\n${chalk.gray("Demais estados:")} ${chalk.blue("+554112345678")}`,
+      {
+        padding: 1,
+        margin: { bottom: 1 },
+        borderStyle: "round",
+        borderColor: "blue",
+        title: "📱 Pareamento",
+        titleAlignment: "center",
+        width: pairingBoxWidth(),
+      },
+    ),
+  );
+
+  const phoneNumber = await question(chalk.blue.bold("Número: "));
+
+  if (!phoneNumber) {
+    errorLog(
+      'Número de telefone inválido! Tente novamente com o comando "npm start".',
+    );
+    process.exit(1);
+  }
+
+  return onlyNumbers(phoneNumber);
+}
+
+export async function connect() {
+  const auth = await createAuthState();
+  const { version } = await fetchLatestBaileysVersion();
+  const registered = Boolean(auth.state.creds.registered);
+  const phoneNumber = registered ? null : await askPhoneNumber();
+
+  const socket = attachSendHelpers(
+    makeWASocket({
+      auth: auth.state,
+      version,
+      logger,
+      autoConnect: false,
+      markOnlineOnConnect: false,
+      syncFullHistory: false,
+      shouldSyncHistoryMessage: () => false,
+    }),
+  );
+
+  socket.ev.on("creds.update", auth.saveCreds);
+  installPresenceRefresh(socket, logger);
+
+  let pairingRequested = false;
+
   socket.ev.on("connection.update", async (update) => {
-    const { connection, lastDisconnect } = update;
+    if (update.qr && phoneNumber && !pairingRequested) {
+      pairingRequested = true;
 
-    if (connection === "close") {
-      const error = lastDisconnect?.error;
-      const statusCode = error?.output?.statusCode;
+      try {
+        const code = await socket.requestPairingCode(phoneNumber);
 
-      if (
-        error?.message?.includes("Bad MAC") ||
-        error?.toString()?.includes("Bad MAC")
-      ) {
-        errorLog("Bad MAC error na desconexão detectado");
-
-        if (badMacHandler.handleError(error, "connection.update")) {
-          if (badMacHandler.hasReachedLimit()) {
-            warningLog(
-              "Limite de erros Bad MAC atingido. Limpando arquivos de sessão problemáticos...",
-            );
-            badMacHandler.clearProblematicSessionFiles();
-            badMacHandler.resetErrorCount();
-
-            const newSocket = await connect();
-            load(newSocket);
-            return;
-          }
-        }
+        console.log(
+          boxen(
+            `${chalk.gray("Digite este código em")}\n${chalk.white("WhatsApp → Aparelhos conectados → Conectar com número de telefone")}\n\n${chalk.yellow.bold(formatPairingCode(code))}`,
+            {
+              padding: 1,
+              margin: { top: 1, bottom: 1 },
+              borderStyle: "round",
+              borderColor: "yellow",
+              title: "🔑 Código de pareamento",
+              titleAlignment: "center",
+              textAlignment: "center",
+              width: pairingBoxWidth(),
+            },
+          ),
+        );
+      } catch (error) {
+        pairingRequested = false;
+        errorLog(`Falha ao solicitar código de pareamento: ${error.message}`);
       }
 
-      if (statusCode === DisconnectReason.loggedOut) {
-        errorLog("Bot desconectado!");
-      } else {
-        switch (statusCode) {
-          case DisconnectReason.badSession:
-            warningLog("Sessão inválida!");
+      return;
+    }
 
-            const sessionError = new Error("Bad session detected");
-            if (badMacHandler.handleError(sessionError, "badSession")) {
-              if (badMacHandler.hasReachedLimit()) {
-                warningLog(
-                  "Limite de erros de sessão atingido. Limpando arquivos de sessão...",
-                );
-                badMacHandler.clearProblematicSessionFiles();
-                badMacHandler.resetErrorCount();
-              }
-            }
-            break;
-          case DisconnectReason.connectionClosed:
-            warningLog("Conexão fechada!");
-            break;
-          case DisconnectReason.connectionLost:
-            warningLog("Conexão perdida!");
-            break;
-          case DisconnectReason.connectionReplaced:
-            warningLog("Conexão substituída!");
-            break;
-          case DisconnectReason.multideviceMismatch:
-            warningLog("Dispositivo incompatível!");
-            break;
-          case DisconnectReason.forbidden:
-            warningLog("Conexão proibida!");
-            break;
-          case DisconnectReason.restartRequired:
-            infoLog('Me reinicie por favor! Digite "npm start".');
-            break;
-          case DisconnectReason.unavailableService:
-            warningLog("Serviço indisponível!");
-            break;
-        }
-
-        const newSocket = await connect();
-        load(newSocket);
-      }
-    } else if (connection === "open") {
+    if (update.connection === "open") {
       clearScreenWithBanner();
       successLog("✅ Bot iniciado com sucesso!");
       successLog("Fui conectado com sucesso!");
-      infoLog("Versão do WhatsApp Web: " + version.join("."));
       successLog(
-        `✅ Estou pronto para uso! 
-Verifique o prefixo, digitando a palavra "prefixo" no WhatsApp. 
+        `✅ Estou pronto para uso!
+Verifique o prefixo, digitando a palavra "prefixo" no WhatsApp.
 O prefixo padrão definido no config.js é ${PREFIX}`,
       );
-      badMacHandler.resetErrorCount();
-    } else if (connection === "connecting") {
-      infoLog("Conectando...");
-    } else {
-      infoLog("Atualizando conexão...");
+      return;
+    }
+
+    if (update.connection !== "close") {
+      return;
+    }
+
+    const statusCode = disconnectStatusCode(update.lastDisconnect?.error);
+
+    if (FATAL_DISCONNECT_REASONS.has(statusCode)) {
+      errorLog(
+        `Desconexão fatal (${statusCode}). Não vou tentar reconectar automaticamente.`,
+      );
+      await socket.destroy().catch(() => {});
     }
   });
 
-  socket.ev.on("creds.update", saveCreds);
+  load(socket);
+  await socket.connect();
 
   return socket;
 }

@@ -6,16 +6,16 @@ export default {
   name: "delete-auto-responder",
   description: "Remove um termo do auto-responder pelo ID",
   commands: [
-    "delete-auto-responder",
-    "delete-auto",
-    "delete-responder",
-    "del-auto",
-    "del-responder",
-    "remove-auto-responder",
-    "remove-auto",
-    "remove-responder",
+    "deleteautoresponder",
+    "deleteauto",
+    "deleteresponder",
+    "delauto",
+    "delresponder",
+    "removeautoresponder",
+    "removeauto",
+    "removeresponder",
   ],
-  usage: `${PREFIX}delete-auto-responder 1`,
+  usage: `${PREFIX}deleteautoresponder 1`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -23,9 +23,9 @@ export default {
     if (args.length !== 1) {
       throw new InvalidParameterError(`Você deve informar o ID do termo a ser removido:
 
-${prefix}remove-auto-responder 1
+${prefix}removeautoresponder 1
 
-Use ${prefix}list-auto-responder para ver todos os IDs`);
+Use ${prefix}listautoresponder para ver todos os IDs`);
     }
 
     const id = parseInt(args[0]);
@@ -33,7 +33,7 @@ Use ${prefix}list-auto-responder para ver todos os IDs`);
     if (isNaN(id) || id <= 0) {
       throw new InvalidParameterError(`O ID deve ser um número válido maior que 0.
 
-Use ${prefix}list-auto-responder para ver todos os IDs`);
+Use ${prefix}listautoresponder para ver todos os IDs`);
     }
 
     const success = removeAutoResponderItemByKey(id);

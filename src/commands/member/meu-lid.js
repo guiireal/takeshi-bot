@@ -4,8 +4,8 @@ import InvalidParameterError from "../../errors/InvalidParameterError.js";
 export default {
   name: "meu-lid",
   description: "Retorna o LID da pessoa",
-  commands: ["meu-lid", "my-lid", "lid"],
-  usage: `${PREFIX}meu-lid`,
+  commands: ["meulid", "mylid", "lid"],
+  usage: `${PREFIX}meulid`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -15,7 +15,7 @@ export default {
 
 Para pegar seu LID:
 
-${PREFIX}meu-lid
+${PREFIX}meulid
 
 Para ver o lid de outra pessoa ela tem que estar no grupo e
 você responde com o comando:

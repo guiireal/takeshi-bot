@@ -4,15 +4,21 @@
  * @author Dev Gui
  */
 import axios from "axios";
-import { delay, downloadContentFromMessage } from "baileys";
-import { writeFile } from "fs/promises";
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { promisify } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
+import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
-import { ASSETS_DIR, COMMANDS_DIR, PREFIX, TEMP_DIR } from "../config.js";
+import { delay, downloadContentFromMessage } from "baileys";
+import { getViewOnceMessage } from "./viewOnceCache.js";
+import { COMMANDS_DIR, PREFIX, TEMP_DIR } from "../config.js";
 import { errorLog } from "./logger.js";
+import { detectMimetype } from "../services/imageOptimizer.js";
+
+const runFile = promisify(execFile);
 
 export function question(message) {
   const rl = readline.createInterface({
@@ -20,7 +26,12 @@ export function question(message) {
     output: process.stdout,
   });
 
-  return new Promise((resolve) => rl.question(message, resolve));
+  return new Promise((resolve) => {
+    rl.question(message, (answer) => {
+      rl.close();
+      resolve(answer);
+    });
+  });
 }
 
 function extractInteractiveResponseId(paramsJson) {
@@ -173,7 +184,7 @@ export function isFalse(word) {
   ].includes(removeAccentsAndSpecialCharacters(word.toLowerCase()));
 }
 
-export function baileysIs(webMessage, context) {
+export function hasMessageContent(webMessage, context) {
   return !!getContent(webMessage, context);
 }
 
@@ -211,7 +222,18 @@ export function getExtensionFromMimeType(mimeType, fallback = "bin") {
 }
 
 export async function download(webMessage, fileName, context, extension) {
-  const content = getContent(webMessage, context);
+  let content = getContent(webMessage, context);
+
+  // O quote de visualização única vem sem mediaKey; usa a referência guardada
+  // quando a mensagem original chegou.
+  if (!content?.mediaKey) {
+    content =
+      getViewOnceMessage({
+        chatJid: webMessage?.key?.remoteJid,
+        id: webMessage?.message?.extendedTextMessage?.contextInfo?.stanzaId,
+        type: `${context}Message`,
+      }) || content;
+  }
 
   if (!content) {
     return null;
@@ -219,15 +241,9 @@ export async function download(webMessage, fileName, context, extension) {
 
   const stream = await downloadContentFromMessage(content, context);
 
-  let buffer = Buffer.from([]);
-
-  for await (const chunk of stream) {
-    buffer = Buffer.concat([buffer, chunk]);
-  }
-
   const filePath = path.resolve(TEMP_DIR, `${fileName}.${extension}`);
 
-  await writeFile(filePath, buffer);
+  await pipeline(stream, fs.createWriteStream(filePath));
 
   return filePath;
 }
@@ -410,43 +426,83 @@ export function getUserName(webMessage, userLid, fallback = "usuario") {
   );
 }
 
-export async function ajustAudioByBuffer(audioBuffer, isPtt = true) {
-  return new Promise((resolve, reject) => {
-    const tempPath = path.resolve(
-      TEMP_DIR,
-      getRandomName(isPtt ? "ogg" : "mp3"),
-    );
+export async function probeMp4Dimensions(video) {
+  const videoPath = path.resolve(TEMP_DIR, `${randomUUID()}.mp4`);
 
-    fs.writeFileSync(tempPath, audioBuffer);
+  try {
+    await fs.promises.writeFile(videoPath, video);
+    const { stdout } = await runFile("ffprobe", [
+      "-v", "error",
+      "-f", "mov",
+      "-select_streams", "v:0",
+      "-show_entries", "stream=width,height",
+      "-of", "json",
+      videoPath,
+    ], { timeout: 5000, windowsHide: true });
+    const { width, height } = JSON.parse(stdout).streams?.[0] ?? {};
 
-    const outputPath = path.resolve(
-      TEMP_DIR,
-      getRandomName(isPtt ? "ogg" : "mp3"),
-    );
+    if (
+      Number.isInteger(width) && width > 0 &&
+      Number.isInteger(height) && height > 0
+    ) {
+      return { width, height };
+    }
+  } catch {
+    return undefined;
+  } finally {
+    removeFileIfExists(videoPath);
+  }
+}
 
-    const command = isPtt
-      ? `ffmpeg -i "${tempPath}" -vn -c:a libopus -f ogg -b:a 48k -ac 1 -y "${outputPath}"`
-      : `ffmpeg -i "${tempPath}" -vn -c:a libmp3lame -f mp3 -ar 44100 -ac 2 -b:a 128k -y "${outputPath}"`;
+export async function hasAudioStream(videoPath) {
+  const { stdout } = await runFile("ffprobe", [
+    "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=index",
+    "-of", "csv=p=0", videoPath,
+  ], { timeout: 5000, windowsHide: true });
+  return stdout.trim().length > 0;
+}
 
-    exec(command, (error) => {
-      if (error) {
-        console.error(error);
-        reject(error);
-        return;
+export async function ajustAudioByBuffer(audioBuffer, isPtt = true, maxSeconds, bitrateKbps = 48) {
+  const mimetype =
+    isPtt || maxSeconds ? undefined : await detectMimetype(audioBuffer);
+  if (mimetype === "audio/mpeg") {
+    return { audioBuffer, mimetype };
+  }
+
+  const tempPath = path.resolve(TEMP_DIR, getRandomName("bin"));
+  const outputPath = path.resolve(TEMP_DIR, getRandomName(isPtt ? "ogg" : "mp3"));
+  try {
+    await fs.promises.writeFile(tempPath, audioBuffer);
+    if (["audio/mp4", "audio/x-m4a", "video/mp4"].includes(mimetype)) {
+      const { stdout } = await runFile("ffprobe", [
+        "-v", "error", "-show_entries", "stream=codec_name,codec_type", "-of", "json", tempPath,
+      ], { timeout: 5000, windowsHide: true }).catch(() => ({ stdout: "{}" }));
+      const { streams = [] } = JSON.parse(stdout);
+      if (streams.length === 1 && streams[0].codec_type === "audio" && streams[0].codec_name === "aac") {
+        await fs.promises.rm(tempPath, { force: true });
+        return { audioBuffer, mimetype: "audio/mp4" };
       }
+    }
 
-      try {
-        const result = {
-          oldAudioPath: tempPath,
-          audioPath: outputPath,
-          audioBuffer: fs.readFileSync(outputPath),
-        };
-        resolve(result);
-      } catch (readError) {
-        reject(readError);
-      }
-    });
-  });
+    await runFile("ffmpeg", [
+      "-i", tempPath, "-vn",
+      ...(maxSeconds ? ["-t", String(maxSeconds)] : []),
+      ...(isPtt
+        ? ["-c:a", "libopus", "-f", "ogg", "-b:a", `${bitrateKbps}k`, "-ac", "1"]
+        : ["-c:a", "libmp3lame", "-f", "mp3", "-ar", "44100", "-ac", "2", "-b:a", "128k"]),
+      "-y", outputPath,
+    ], { windowsHide: true });
+    return {
+      oldAudioPath: tempPath,
+      audioPath: outputPath,
+      audioBuffer: await fs.promises.readFile(outputPath),
+      mimetype: isPtt ? "audio/ogg; codecs=opus" : "audio/mpeg",
+    };
+  } catch (error) {
+    removeFileIfExists(tempPath);
+    removeFileIfExists(outputPath);
+    throw error;
+  }
 }
 
 export async function getImageBuffer(url, options = {}) {
@@ -492,17 +548,6 @@ export function isAtLeastMinutesInPast(timestamp, minimumMinutes = 5) {
   return diffInMinutes >= minimumMinutes;
 }
 
-export function getLastTimestampCreds() {
-  const credsJson = JSON.parse(
-    fs.readFileSync(
-      path.resolve(ASSETS_DIR, "auth", "baileys", "creds.json"),
-      "utf-8",
-    ),
-  );
-
-  return credsJson.lastAccountSyncTimestamp;
-}
-
 export function extractUserLid(data) {
   if (typeof data === "string") {
     try {
@@ -532,10 +577,6 @@ export function hasDirectMedia(webMessage, context) {
     webMessage?.message?.viewOnceMessageV2?.message?.[`${context}Message`]
   );
 }
-
-export const GROUP_PARTICIPANT_ADD = 27;
-export const GROUP_PARTICIPANT_LEAVE = 32;
-export const isAddOrLeave = [GROUP_PARTICIPANT_ADD, GROUP_PARTICIPANT_LEAVE];
 
 export const CODE_FENCE_LANGUAGES =
   "javascript|js|jsx|typescript|ts|tsx|bash|sh|shell|zsh|json|jsonc|yaml|yml|toml|xml|html|css|scss|go|golang|python|py|ruby|rb|php|java|kotlin|kt|rust|rs|c|cpp|csharp|cs|swift|dart|sql|graphql|md|markdown|diff|dockerfile|docker|powershell|ps1|cmd|bat|ini|env|text|txt|plaintext|vue|svelte|lua|r|perl|scala|nginx|makefile|proto|protobuf|nodejs|node";

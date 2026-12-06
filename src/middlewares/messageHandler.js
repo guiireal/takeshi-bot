@@ -3,12 +3,14 @@
  *
  * @author Dev Gui
  */
+import { extractMessageContent } from "baileys";
 import { BOT_LID, OWNER_LID } from "../config.js";
+import { isGemidao } from "../services/sonik.js";
 import {
   applyAntiPaymentRestriction,
   handleQuotedPaymentRestriction,
 } from "../utils/antiPaymentAction.js";
-import { handleQuotedLinkRestriction } from "../utils/quotedLinkAction.js";
+import { getAudioStickerAudio } from "../utils/audioSticker.js";
 import {
   readGroupRestrictions,
   readRestrictedMessageTypes,
@@ -17,6 +19,7 @@ import { hasGroupStatusMessage } from "../utils/groupStatusMessage.js";
 import { hasDirectMedia } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 import { hasPaymentMessage } from "../utils/paymentMessage.js";
+import { handleQuotedLinkRestriction } from "../utils/quotedLinkAction.js";
 import { isAdmin } from "./index.js";
 
 export async function messageHandler(socket, webMessage) {
@@ -35,7 +38,8 @@ export async function messageHandler(socket, webMessage) {
       return;
     }
 
-    const userLid = webMessage.key?.participant || webMessage.key?.participantAlt;
+    const userLid =
+      webMessage.key?.participant || webMessage.key?.participantAlt;
 
     if (!userLid) {
       return;
@@ -94,9 +98,13 @@ export async function messageHandler(socket, webMessage) {
       try {
         await socket.groupParticipantsUpdate(remoteJid, [userLid], "remove");
 
-        await socket.sendMessage(remoteJid, {
-          delete: webMessage.key,
-        });
+        // Status do grupo (stanza <status>) não some com revogação enviada pela
+        // zapo (testado em 18/11/2026): tentar apagar à toa parece abuso, só bane.
+        if (!webMessage.message?.groupStatusMessageV2) {
+          await socket.sendMessage(remoteJid, {
+            delete: webMessage.key,
+          });
+        }
       } catch (error) {
         errorLog(
           `Erro ao aplicar anti-status-grupo. Verifique se eu estou como admin do grupo! Detalhes: ${error.message}`,
@@ -105,17 +113,32 @@ export async function messageHandler(socket, webMessage) {
       return;
     }
 
+    // Figurinha com áudio chega sem stickerMessage (só o campo 134 desconhecido),
+    // então o hasDirectMedia abaixo não a enxerga: checa antes, pelo áudio.
+    const stickerAudio = getAudioStickerAudio(
+      extractMessageContent(webMessage.message) || webMessage.message,
+    );
+
+    // anti-sticker-audio apaga toda figurinha com áudio; o anti-gemidão só a
+    // que bater com um gemidão cadastrado (por isso só checa se o outro estiver off).
+    const deleteAudioSticker =
+      !!stickerAudio &&
+      (!!antiGroups[remoteJid]?.["anti-sticker-audio"] ||
+        (!!antiGroups[remoteJid]?.["anti-gemidao"] &&
+          (await isGemidao(stickerAudio))));
+
     const messageType = Object.keys(readRestrictedMessageTypes()).find((type) =>
       hasDirectMedia(webMessage, type),
     );
 
-    if (!messageType) {
+    if (!deleteAudioSticker && !messageType) {
       return;
     }
 
-    const isAntiActive = !!antiGroups[remoteJid]?.[`anti-${messageType}`];
-
-    if (!isAntiActive) {
+    if (
+      !deleteAudioSticker &&
+      !antiGroups[remoteJid]?.[`anti-${messageType}`]
+    ) {
       return;
     }
 

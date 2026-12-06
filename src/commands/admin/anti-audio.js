@@ -10,8 +10,8 @@ export default {
   name: "anti-audio",
   description:
     "Ativa/desativa o recurso de anti-audio no grupo, apagando a mensagem de áudio se estiver ativo.",
-  commands: ["anti-audio", "anti-audios"],
-  usage: `${PREFIX}anti-audio (1/0)`,
+  commands: ["antiaudio", "antiaudios"],
+  usage: `${PREFIX}antiaudio (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -10,15 +10,15 @@ import { InvalidParameterError } from "../../errors/index.js";
 export default {
   name: "fake-chat",
   description: "Cria uma citação falsa mencionando um usuário",
-  commands: ["fake-chat", "fq", "fake-quote", "f-quote", "fk"],
-  usage: `${PREFIX}fake-chat @usuário / texto citado / mensagem que será enviada`,
+  commands: ["fakechat", "fq", "fakequote", "fquote", "fk"],
+  usage: `${PREFIX}fakechat @usuário / texto citado / mensagem que será enviada`,
   /**
    * @param {CommandHandleProps} props
    */
   handle: async ({ remoteJid, socket, args }) => {
     if (args.length !== 3) {
       throw new InvalidParameterError(
-        `Uso incorreto do comando. Exemplo: ${PREFIX}fake-chat @usuário / texto citado / mensagem que será enviada`
+        `Uso incorreto do comando. Exemplo: ${PREFIX}fakechat @usuário / texto citado / mensagem que será enviada`
       );
     }
 

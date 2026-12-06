@@ -5,7 +5,7 @@ import { errorLog } from "../../utils/logger.js";
 export default {
   name: "promover",
   description: "Promove um usuário a administrador do grupo",
-  commands: ["promover", "promove", "promote", "add-adm"],
+  commands: ["promover", "promove", "promote", "addadm"],
   usage: `${PREFIX}promover @usuario`,
   /**
    * @param {CommandHandleProps} props

@@ -5,8 +5,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-sticker-de-arquivo",
   description: "Exemplo de como enviar um sticker a partir de um arquivo local",
-  commands: ["enviar-sticker-de-arquivo"],
-  usage: `${PREFIX}enviar-sticker-de-arquivo`,
+  commands: ["enviarstickerdearquivo"],
+  usage: `${PREFIX}enviarstickerdearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

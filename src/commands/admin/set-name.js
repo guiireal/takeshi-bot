@@ -5,8 +5,8 @@ import { errorLog } from "../../utils/logger.js";
 export default {
   name: "set-name",
   description: "Altera o nome do grupo e salva o nome antigo",
-  commands: ["set-name", "set-group-name", "mudar-nome-grupo", "nome-grupo"],
-  usage: `${PREFIX}set-name novo nome do grupo`,
+  commands: ["setname", "setgroupname", "mudarnomegrupo", "nomegrupo"],
+  usage: `${PREFIX}setname novo nome do grupo`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -10,8 +10,8 @@ import { isFalse, isTrue } from "../../utils/index.js";
 export default {
   name: "anti-link",
   description: "Ativo/desativo o recurso de anti-link no grupo.",
-  commands: ["anti-link"],
-  usage: `${PREFIX}anti-link (1/0)`,
+  commands: ["antilink"],
+  usage: `${PREFIX}antilink (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -5,15 +5,15 @@ export default {
   description:
     "Lista todos os exemplos disponíveis de envio de mensagens para desenvolvedores",
   commands: [
-    "exemplos-de-mensagens",
+    "exemplosdemensagens",
     "exemplos",
-    "help-exemplos",
-    "exemplo-de-mensagem",
-    "exemplo-de-mensagens",
-    "enviar-exemplos",
-    "enviar-exemplo",
+    "helpexemplos",
+    "exemplodemensagem",
+    "exemplodemensagens",
+    "enviarexemplos",
+    "enviarexemplo",
   ],
-  usage: `${PREFIX}exemplos-de-mensagens`,
+  usage: `${PREFIX}exemplosdemensagens`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -25,70 +25,76 @@ export default {
         "Use os comandos abaixo para ver exemplos práticos de como usar os meus comandos:\n\n" +
 
         "*🔊 ÁUDIO*\n" +
-        `• \`${prefix}enviar-audio-de-arquivo\` - Enviar áudio de arquivo local\n` +
-        `• \`${prefix}enviar-audio-de-url\` - Enviar áudio de URL\n` +
-        `• \`${prefix}enviar-audio-de-buffer\` - Enviar áudio de buffer\n\n` +
+        `• \`${prefix}enviaraudiodearquivo\` - Enviar áudio de arquivo local\n` +
+        `• \`${prefix}enviaraudiodeurl\` - Enviar áudio de URL\n` +
+        `• \`${prefix}enviaraudiodebuffer\` - Enviar áudio de buffer\n\n` +
 
         "*🖼️ IMAGEM*\n" +
-        `• \`${prefix}enviar-imagem-de-arquivo\` - Enviar imagem de arquivo local\n` +
-        `• \`${prefix}enviar-imagem-de-url\` - Enviar imagem de URL\n` +
-        `• \`${prefix}enviar-imagem-de-buffer\` - Enviar imagem de buffer\n\n` +
+        `• \`${prefix}enviarimagemdearquivo\` - Enviar imagem de arquivo local\n` +
+        `• \`${prefix}enviarimagemdeurl\` - Enviar imagem de URL\n` +
+        `• \`${prefix}enviarimagemdebuffer\` - Enviar imagem de buffer\n\n` +
+
+        "*📚 ÁLBUM*\n" +
+        `• \`${prefix}enviaralbumdearquivo\` - Enviar álbum de imagens de arquivos locais\n` +
+        `• \`${prefix}enviaralbumdeurl\` - Enviar álbum de imagens de URLs\n` +
+        `• \`${prefix}enviaralbumdebuffer\` - Enviar álbum de imagens de buffers\n\n` +
 
         "*🎬 VÍDEO*\n" +
-        `• \`${prefix}enviar-video-de-arquivo\` - Enviar vídeo de arquivo local\n` +
-        `• \`${prefix}enviar-video-de-url\` - Enviar vídeo de URL\n` +
-        `• \`${prefix}enviar-video-de-buffer\` - Enviar vídeo de buffer\n\n` +
+        `• \`${prefix}enviarvideodearquivo\` - Enviar vídeo de arquivo local\n` +
+        `• \`${prefix}enviarvideodeurl\` - Enviar vídeo de URL\n` +
+        `• \`${prefix}enviarvideodebuffer\` - Enviar vídeo de buffer\n\n` +
 
         "*🎞️ GIF*\n" +
-        `• \`${prefix}enviar-gif-de-arquivo\` - Enviar GIF de arquivo local\n` +
-        `• \`${prefix}enviar-gif-de-url\` - Enviar GIF de URL\n` +
-        `• \`${prefix}enviar-gif-de-buffer\` - Enviar GIF de buffer\n\n` +
+        `• \`${prefix}enviargifdearquivo\` - Enviar GIF de arquivo local\n` +
+        `• \`${prefix}enviargifdeurl\` - Enviar GIF de URL\n` +
+        `• \`${prefix}enviargifdebuffer\` - Enviar GIF de buffer\n\n` +
 
         "*🏷️ STICKER*\n" +
-        `• \`${prefix}enviar-sticker-de-arquivo\` - Enviar sticker de arquivo local\n` +
-        `• \`${prefix}enviar-sticker-de-url\` - Enviar sticker de URL\n` +
-        `• \`${prefix}enviar-sticker-de-buffer\` - Enviar sticker de buffer\n\n` +
+        `• \`${prefix}enviarstickerdearquivo\` - Enviar sticker de arquivo local\n` +
+        `• \`${prefix}enviarstickerdeurl\` - Enviar sticker de URL\n` +
+        `• \`${prefix}enviarstickerdebuffer\` - Enviar sticker de buffer\n\n` +
 
         "*📊 ENQUETE*\n" +
-        `• \`${prefix}enviar-enquete\` - Enviar enquetes/votações (escolha única ou múltipla)\n\n` +
+        `• \`${prefix}enviarenquete\` - Enviar enquetes/votações (escolha única ou múltipla)\n\n` +
 
         "*📍 LOCALIZAÇÃO*\n" +
-        `• \`${prefix}enviar-localizacao\` - Enviar localização\n\n` +
+        `• \`${prefix}enviarlocalizacao\` - Enviar localização\n\n` +
 
         "*📲 CONTATO*\n" +
-        `• \`${prefix}enviar-contato\` - Enviar contato\n\n` +
+        `• \`${prefix}enviarcontato\` - Enviar contato\n\n` +
 
         "*📄 DOCUMENTO*\n" +
-        `• \`${prefix}enviar-documento-de-arquivo\` - Enviar documento de arquivo local\n` +
-        `• \`${prefix}enviar-documento-de-url\` - Enviar documento de URL\n` +
-        `• \`${prefix}enviar-documento-de-buffer\` - Enviar documento de buffer\n\n` +
+        `• \`${prefix}enviardocumentodearquivo\` - Enviar documento de arquivo local\n` +
+        `• \`${prefix}enviardocumentodeurl\` - Enviar documento de URL\n` +
+        `• \`${prefix}enviardocumentodebuffer\` - Enviar documento de buffer\n\n` +
 
         "*💬 TEXTO E RESPOSTAS*\n" +
-        `• \`${prefix}enviar-texto\` - Enviar texto (com/sem menção)\n` +
-        `• \`${prefix}enviar-resposta\` - Responder mensagens (com/sem menção)\n` +
-        `• \`${prefix}enviar-reacoes\` - Enviar reações (emojis)\n` +
-        `• \`${prefix}enviar-mensagem-editada\` - Enviar mensagens editadas\n\n` +
+        `• \`${prefix}enviartexto\` - Enviar texto (com/sem menção)\n` +
+        `• \`${prefix}enviarresposta\` - Responder mensagens (com/sem menção)\n` +
+        `• \`${prefix}enviarreacoes\` - Enviar reações (emojis)\n` +
+        `• \`${prefix}enviarmensagemeditada\` - Enviar mensagens editadas\n\n` +
 
         "*📊 DADOS E METADADOS*\n" +
-        `• \`${prefix}obter-dados-grupo\` - Obter dados do grupo (nome, dono, participantes)\n` +
-        `• \`${prefix}obter-metadados-mensagem\` - Obter metadados da mensagem\n` +
-        `• \`${prefix}funcoes-grupo\` - Funções utilitárias de grupo (demonstração)\n` +
-        `• \`${prefix}raw-message\` - Obter dados brutos da mensagem\n\n` +
+        `• \`${prefix}obterdadosgrupo\` - Obter dados do grupo (nome, dono, participantes)\n` +
+        `• \`${prefix}obtermetadadosmensagem\` - Obter metadados da mensagem\n` +
+        `• \`${prefix}funcoesgrupo\` - Funções utilitárias de grupo (demonstração)\n` +
+        `• \`${prefix}rawmessage\` - Obter dados brutos da mensagem\n\n` +
 
         "*🎠 CARROSSEL (CARDS)*\n" +
-        `• \`${prefix}enviar-carrossel\` - Enviar mensagem em formato carrossel (cards)\n\n` +
+        `• \`${prefix}enviarcarrossel\` - Enviar mensagem em formato carrossel (cards)\n\n` +
 
         "*🔘 BOTÕES E LISTAS*\n" +
-        `• \`${prefix}enviar-botoes\` - Enviar mensagens com botões simples, templates e interativos\n` +
-        `• \`${prefix}enviar-lista\` - Enviar mensagem em formato de lista\n` +
-        `• \`${prefix}exemplo-gatilho <parâmetro>\` - Receber o clique de botões e listas\n\n` +
+        `• \`${prefix}enviarbotoes\` - Enviar mensagens com botões simples, templates e interativos\n` +
+        `• \`${prefix}enviarwebview\` - Abrir a Spider API no navegador ou dentro do WhatsApp\n` +
+        `• \`${prefix}enviarlista\` - Enviar mensagem em formato de lista\n` +
+        `• \`${prefix}exemplogatilho <parâmetro>\` - Receber o clique de botões e listas\n\n` +
 
         "*🧩 RICH RESPONSE*\n" +
-        `• \`${prefix}enviar-texto-colorido\` - Enviar texto destacado/colorido em rich response\n` +
-        `• \`${prefix}enviar-codigo\` - Enviar bloco de código em rich response\n` +
-        `• \`${prefix}enviar-tabela\` - Enviar tabela em rich response\n` +
-        `• \`${prefix}enviar-reels\` - Enviar reels em rich response\n` +
-        `• \`${prefix}enviar-latex\` - Enviar fórmula LaTeX em rich response\n\n` +
+        `• \`${prefix}enviartextocolorido\` - Enviar texto destacado/colorido em rich response\n` +
+        `• \`${prefix}enviarcodigo\` - Enviar bloco de código em rich response\n` +
+        `• \`${prefix}enviartabela\` - Enviar tabela em rich response\n` +
+        `• \`${prefix}enviarreels\` - Enviar reels em rich response\n` +
+        `• \`${prefix}enviarlatex\` - Enviar fórmula LaTeX em rich response\n\n` +
 
         "*🎯 COMO USAR*\n\n" +
         "1️⃣ Execute qualquer comando da lista acima\n" +

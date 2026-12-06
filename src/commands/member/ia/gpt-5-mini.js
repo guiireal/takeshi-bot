@@ -5,23 +5,26 @@ import { gpt5Mini } from "../../../services/spider-x-api.js";
 export default {
   name: "gpt-5-mini",
   description: "Use a inteligência artificial GPT-5 Mini!",
-  commands: ["gpt-5-mini", "gpt-5", "gpt"],
-  usage: `${PREFIX}gpt-5-mini qual o sentido da vida?`,
+  commands: ["gpt5mini", "gpt5"],
+  usage: `${PREFIX}gpt5mini qual o sentido da vida?`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ sendSuccessReply, sendWaitReply, args }) => {
+  handle: async ({ sendSuccessReply, sendWaitReply, args, replyText }) => {
     const text = args[0];
 
-    if (!text) {
+    if (!text && !replyText) {
       throw new InvalidParameterError(
-        "Você precisa me dizer o que eu devo responder!"
+        "Você precisa me dizer o que eu devo responder!",
       );
     }
 
     await sendWaitReply();
 
-    const responseText = await gpt5Mini(text);
+    const prompt =
+      text && replyText ? `${text}\n\nComplemento: ${replyText}` : text || replyText;
+
+    const responseText = await gpt5Mini(prompt);
 
     await sendSuccessReply(responseText);
   },

@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "obter-dados-grupo",
   description: "Exemplo de como obter informações detalhadas do grupo",
-  commands: ["obter-dados-grupo"],
-  usage: `${PREFIX}obter-dados-grupo`,
+  commands: ["obterdadosgrupo"],
+  usage: `${PREFIX}obterdadosgrupo`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -46,9 +46,13 @@ export default {
 • Membros: ${groupMetadata.participants.filter((p) => !p.admin).length}
 
 ⚙️ *Configurações:*
-• Criado em: ${new Date(groupMetadata.creation * 1000).toLocaleDateString(
-        "pt-BR"
-      )}
+• Criado em: ${
+        groupMetadata.creation
+          ? new Date(groupMetadata.creation * 1000).toLocaleDateString(
+              "pt-BR",
+            )
+          : "N/A"
+      }
 • Dono: ${groupMetadata.owner || "N/A"}
 • Apenas admins podem enviar: ${groupMetadata.announce ? "Sim" : "Não"}
 • Aprovação para entrar: ${groupMetadata.restrict ? "Sim" : "Não"}`;

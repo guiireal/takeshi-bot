@@ -6,8 +6,8 @@ export default {
   name: "obter-metadados-mensagem",
   description:
     "Exemplo avançado de como obter informações detalhadas da mensagem atual ou mensagem citada, incluindo análise de mídia, menções e metadados técnicos",
-  commands: ["obter-metadados-mensagem", "metadados", "info-msg"],
-  usage: `${PREFIX}obter-metadados-mensagem [responda uma mensagem para obter seus metadados detalhados]`,
+  commands: ["obtermetadadosmensagem", "metadados", "infomsg"],
+  usage: `${PREFIX}obtermetadadosmensagem [responda uma mensagem para obter seus metadados detalhados]`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -59,9 +59,9 @@ export default {
             replyLid,
           id: webMessage.message.extendedTextMessage.contextInfo.stanzaId,
         },
-        messageTimestamp:
+        timestampSeconds:
           webMessage.message.extendedTextMessage.contextInfo.quotedMessage
-            .messageTimestamp || webMessage.messageTimestamp,
+            .timestampSeconds || webMessage.timestampSeconds,
         pushName:
           webMessage.message.extendedTextMessage.contextInfo.pushName ||
           "Usuário",
@@ -120,7 +120,7 @@ export default {
 • Chat: \`${remoteJid}\`
 • ID da mensagem: \`${targetMessage.key?.id || "N/A"}\`
 • Timestamp: ${new Date(
-      (targetMessage.messageTimestamp || 0) * 1000
+      (targetMessage.timestampSeconds || 0) * 1000
     ).toLocaleString("pt-BR")}
 
 📱 *Contexto:*
@@ -205,7 +205,7 @@ ${mediaInfo}
 • Tipo da mensagem citada: ${getMessageType(targetMessage)}
 • Tem mídia: ${getMediaType(targetMessage) ? "Sim" : "Não"}
 • Data da mensagem citada: ${new Date(
-        (targetMessage.messageTimestamp || 0) * 1000
+        (targetMessage.timestampSeconds || 0) * 1000
       ).toLocaleString("pt-BR")}`;
 
       await sendText(replyInfo, [replyLid]);

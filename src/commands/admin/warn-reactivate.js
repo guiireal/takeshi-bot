@@ -8,7 +8,7 @@ export default {
   name: "warn-reactivate",
   description: "Reativa uma advertência inválida.",
   commands: [
-    "warn-reactivate",
+    "warnreactivate",
     "reativarwarn",
     "reativaradvertencia",
     "reativaradvt",

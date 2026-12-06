@@ -7,10 +7,10 @@ export default {
   commands: [
     "fechar",
     "fecha",
-    "fechar-grupo",
-    "fecha-grupo",
+    "fechargrupo",
+    "fechagrupo",
     "close",
-    "close-group",
+    "closegroup",
   ],
   usage: `${PREFIX}fechar`,
   /**

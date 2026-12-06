@@ -1,42 +1,35 @@
+import { delay } from "baileys";
 import { PREFIX } from "../../config.js";
 import { WarningError } from "../../errors/index.js";
-import { sendCleanChat } from "../../utils/cleanChat.js";
+import { clearChat } from "../../messages.js";
 
 export default {
-  name: "limpar-chat",
+  name: "limpar",
   description: "Limpa o histórico de mensagens do grupo.",
   commands: [
-    "limpar-chat",
-    "clean-chat",
+    "limparchat",
+    "cleanchat",
     "clean",
-    "clear-chat",
+    "clearchat",
     "clear",
     "lc",
-    "limpa-chat",
+    "limpachat",
     "limpa",
     "limpar",
   ],
-  usage: `${PREFIX}limpar-chat`,
+  usage: `${PREFIX}limparchat`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({
-    socket,
-    remoteJid,
-    isGroup,
-    sendSuccessReply,
-    sendText,
-  }) => {
+  handle: async ({ isGroup, sendText }) => {
     if (!isGroup) {
       throw new WarningError("Esse comando só pode ser usado em grupos.");
     }
 
-    await sendCleanChat({
-      socket,
-      remoteJid,
-      sendText,
-      sendSuccessReply,
-      successMessage: "Chat limpo com sucesso!",
-    });
+    await sendText(`\n\n${clearChat()}`);
+
+    await delay(2000);
+
+    await sendText("✅ Chat limpo com sucesso!");
   },
 };

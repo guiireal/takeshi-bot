@@ -9,8 +9,8 @@ import { isFalse, isTrue } from "../../utils/index.js";
 export default {
   name: "auto-responder",
   description: "Ativo/desativo o recurso de auto-responder no grupo.",
-  commands: ["auto-responder"],
-  usage: `${PREFIX}auto-responder (1/0)`,
+  commands: ["autoresponder"],
+  usage: `${PREFIX}autoresponder (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

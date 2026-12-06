@@ -5,8 +5,8 @@ import { ASSETS_DIR, PREFIX } from "../../../config.js";
 export default {
   name: "enviar-documento-de-arquivo",
   description: "Exemplo de como enviar documentos a partir de arquivos locais",
-  commands: ["enviar-documento-de-arquivo"],
-  usage: `${PREFIX}enviar-documento-de-arquivo`,
+  commands: ["enviardocumentodearquivo"],
+  usage: `${PREFIX}enviardocumentodearquivo`,
   /**
    * @param {CommandHandleProps} props
    */

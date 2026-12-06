@@ -14,7 +14,7 @@ import {
 export default {
   name: "removebg",
   description: "Remove o fundo de imagens e figurinhas.",
-  commands: ["removebg", "rmbg", "remove-bg"],
+  commands: ["removebg", "rmbg"],
   usage: `${PREFIX}removebg (marque ou responda uma imagem/figurinha)`,
   /**
    * @param {CommandHandleProps} props
@@ -81,6 +81,8 @@ export default {
 
       await sendSuccessReact();
       await sendStickerFromFile(finalStickerPath);
+    } catch (error) {
+      console.error("Erro ao processar o comando removebg:", error);
     } finally {
       removeFileIfExists(inputPath);
       removeFileIfExists(convertedImagePath);

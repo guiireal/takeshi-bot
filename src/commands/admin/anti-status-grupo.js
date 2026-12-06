@@ -11,11 +11,10 @@ export default {
   description:
     "Ativa/desativa o recurso de anti-status-grupo no grupo, removendo quem marcar status no grupo.",
   commands: [
-    "anti-status-grupo",
-    "anti-marcacao-status-grupo",
-    "anti-marcação-status-grupo",
+    "antistatusgrupo",
+    "antimarcacaostatusgrupo",
   ],
-  usage: `${PREFIX}anti-status-grupo (1/0)`,
+  usage: `${PREFIX}antistatusgrupo (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

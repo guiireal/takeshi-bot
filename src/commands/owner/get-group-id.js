@@ -4,8 +4,8 @@ import { WarningError } from "../../errors/index.js";
 export default {
   name: "get-group-id",
   description: "Retorna o ID completo de um grupo no formato JID.",
-  commands: ["get-group-id", "id-get", "id-group"],
-  usage: `${PREFIX}get-group-id`,
+  commands: ["getgroupid", "idget", "idgroup"],
+  usage: `${PREFIX}getgroupid`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -1,6 +1,21 @@
-import { GroupMetadata, proto, WAMessage, WASocket } from "baileys";
+import type { GroupMetadata, WAMessage } from "baileys";
 
 declare global {
+  type SentMessageResult = WAMessage;
+
+  type WaSocketAdapter = {
+    sendMessage: (...args: any[]) => Promise<any>;
+    relayMessage: (...args: any[]) => Promise<any>;
+    sendAudioSticker: (...args: any[]) => Promise<any>;
+    groupMetadata: (jid: string) => Promise<GroupMetadata>;
+    user?: { id?: string };
+    ev: { on: (...args: any[]) => any };
+    [key: string]: any;
+  };
+
+  type WaIncomingMessageEvent = WAMessage;
+  type WaGroupMetadata = GroupMetadata;
+
   /**
    * Parâmetros do customMiddleware disponíveis para personalização do bot.
    * Use este middleware para adicionar lógica customizada sem modificar arquivos principais.
@@ -19,14 +34,14 @@ declare global {
    */
   interface CustomMiddlewareProps {
     /**
-     * Socket do Baileys para operações avançadas.
+     * Socket de compatibilidade (services/wa.js) para operações avançadas.
      */
-    socket: WASocket;
+    socket: WaSocketAdapter;
 
     /**
      * Mensagem completa do WhatsApp.
      */
-    webMessage: WAMessage;
+    webMessage: WaIncomingMessageEvent;
 
     /**
      * Tipo do evento sendo processado.
@@ -58,6 +73,79 @@ declare global {
      * Exemplo: "12345678901234567890@lid"
      */
     data?: string;
+  }
+
+  interface InteractiveListRow {
+    title: string;
+    description?: string;
+    rowId?: string;
+    id?: string;
+  }
+
+  interface InteractiveListSection {
+    title?: string;
+    highlight_label?: string;
+    rows: InteractiveListRow[];
+  }
+
+  interface InteractiveSimpleButton {
+    buttonId?: string;
+    id?: string;
+    buttonText?: { displayText: string };
+    displayText?: string;
+    text?: string;
+  }
+
+  interface InteractiveNativeButton {
+    name: string;
+    buttonParamsJson?: string | Record<string, unknown>;
+  }
+
+  interface InteractiveCarouselCard {
+    title?: string;
+    caption?: string;
+    footer?: string;
+    image?: { url: string; mimetype?: string } | Buffer;
+    video?: { url: string; mimetype?: string } | Buffer;
+    buttons?: (InteractiveSimpleButton | InteractiveNativeButton)[];
+  }
+
+  interface SendListOptions {
+    text: string;
+    sections: InteractiveListSection[];
+    buttonText?: string;
+    title?: string;
+    subtitle?: string;
+    footer?: string;
+    mentions?: string[];
+    viewOnce?: boolean;
+    useLegacyList?: boolean;
+    quoted?: boolean;
+  }
+
+  interface SendButtonsOptions {
+    text: string;
+    buttons?: InteractiveSimpleButton[];
+    interactiveButtons?: InteractiveNativeButton[];
+    title?: string;
+    subtitle?: string;
+    footer?: string;
+    caption?: string;
+    mentions?: string[];
+    viewOnce?: boolean;
+    useLegacyButtons?: boolean;
+    quoted?: boolean;
+  }
+
+  interface SendCarouselOptions {
+    cards: InteractiveCarouselCard[];
+    text?: string;
+    title?: string;
+    subtitle?: string;
+    footer?: string;
+    mentions?: string[];
+    viewOnce?: boolean;
+    quoted?: boolean;
   }
 
   /**
@@ -150,9 +238,9 @@ declare global {
     replyText: string;
 
     /**
-     * Socket do baileys para operações avançadas.
+     * Socket de compatibilidade (services/wa.js) para operações avançadas.
      */
-    socket: WASocket;
+    socket: WaSocketAdapter;
 
     /**
      * Timestamp em que o comando foi iniciado.
@@ -176,7 +264,7 @@ declare global {
     /**
      * Informações detalhadas da mensagem do WhatsApp.
      */
-    webMessage: WAMessage;
+    webMessage: WaIncomingMessageEvent;
 
     /**
      * Exclui uma mensagem de um participante do WhatsApp.
@@ -238,7 +326,7 @@ declare global {
       filePath: string,
       asVoice: boolean,
       quoted: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um áudio a partir de um arquivo.
@@ -263,7 +351,7 @@ declare global {
       buffer: Buffer,
       asVoice: boolean,
       quoted: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um áudio a partir de uma URL.
@@ -275,12 +363,14 @@ declare global {
      * @param url URL do áudio a ser enviado
      * @param asVoice Se o áudio deve ser enviado como mensagem de voz (true ou false)
      * @param quoted Se a mensagem deve ser enviada mencionando outra mensagem (true ou false)
+     * @param beforeSend Etapa aguardada antes de enviar, em paralelo ao download do áudio
      */
     sendAudioFromURL(
       url: string,
       asVoice: boolean,
       quoted: boolean,
-    ): Promise<proto.WebMessageInfo>;
+      beforeSend?: Promise<unknown>,
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um contato para o grupo ou usuário.
@@ -308,9 +398,9 @@ declare global {
      */
     sendEditedReply(
       text: string,
-      messageToEdit: proto.WebMessageInfo,
+      messageToEdit: SentMessageResult,
       mentions?: string[],
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem de texto, opcionalmente mencionando usuários.
@@ -326,9 +416,9 @@ declare global {
      */
     sendEditedText(
       text: string,
-      messageToEdit: proto.WebMessageInfo,
+      messageToEdit: SentMessageResult,
       mentions?: string[],
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um gif a partir de um arquivo local.
@@ -347,7 +437,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um gif a partir de uma URL.
@@ -366,7 +456,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um gif a partir de um buffer.
@@ -393,7 +483,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma imagem a partir de um arquivo local.
@@ -412,7 +502,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma imagem a partir de um buffer.
@@ -437,7 +527,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma imagem a partir de uma URL.
@@ -456,7 +546,67 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
+
+    /**
+     * Envia várias imagens (buffers) agregadas em um álbum nativo do WhatsApp.
+     *
+     * Se o envio do álbum não for aceito, as imagens são enviadas
+     * separadamente como fallback.
+     *
+     * Exemplo:
+     * ```javascript
+     * await sendAlbumFromBuffer([buffer1, buffer2], "Meu álbum");
+     * ```
+     * @param buffers Buffers das imagens a serem enviadas (no máximo 10)
+     * @param caption Texto da mensagem (opcional, aplicado na primeira imagem)
+     * @param mentions Array opcional de JIDs de usuários para mencionar
+     */
+    sendAlbumFromBuffer(
+      buffers: Buffer[],
+      caption?: string,
+      mentions?: string[],
+    ): Promise<SentMessageResult | null>;
+
+    /**
+     * Envia várias imagens locais agregadas em um álbum nativo do WhatsApp.
+     *
+     * Se o envio do álbum não for aceito, as imagens são enviadas
+     * separadamente como fallback.
+     *
+     * Exemplo:
+     * ```javascript
+     * await sendAlbumFromFiles(["./assets/samples/sample-image.jpg"], "Meu álbum");
+     * ```
+     * @param files Caminhos das imagens a serem enviadas (no máximo 10)
+     * @param caption Texto da mensagem (opcional, aplicado na primeira imagem)
+     * @param mentions Array opcional de JIDs de usuários para mencionar
+     */
+    sendAlbumFromFiles(
+      files: string[],
+      caption?: string,
+      mentions?: string[],
+    ): Promise<SentMessageResult | null>;
+
+    /**
+     * Envia várias imagens agregadas em um álbum nativo do WhatsApp.
+     *
+     * Se o envio do álbum não for aceito, as imagens são enviadas
+     * separadamente como fallback.
+     *
+     * Exemplo:
+     * ```javascript
+     * await sendAlbumFromURLs(["https://exemplo.com/1.png", "https://exemplo.com/2.png"], "Meu álbum");
+     * ```
+     * @param urls URLs das imagens a serem enviadas (no máximo 10)
+     * @param caption Texto da mensagem (opcional, aplicado na primeira imagem)
+     * @param mentions Array opcional de JIDs de usuários para mencionar
+     */
+    sendAlbumFromURLs(
+      urls: string[],
+      caption?: string,
+      mentions?: string[],
+    ): Promise<SentMessageResult | null>;
 
     /**
      * Envia uma localização geográfica.
@@ -479,7 +629,7 @@ declare global {
      * ```
      * @param emoji Emoji para reagir
      */
-    sendReact(emoji: string): Promise<proto.WebMessageInfo>;
+    sendReact(emoji: string): Promise<SentMessageResult>;
 
     /**
      * Simula uma ação de digitação, enviando uma mensagem de estado.
@@ -498,22 +648,22 @@ declare global {
     /**
      * Envia uma reação de sucesso (emoji ✅) na mensagem
      */
-    sendSuccessReact(): Promise<proto.WebMessageInfo>;
+    sendSuccessReact(): Promise<SentMessageResult>;
 
     /**
      * Envia uma reação de erro (emoji ⏳) na mensagem.
      */
-    sendWaitReact(): Promise<proto.WebMessageInfo>;
+    sendWaitReact(): Promise<SentMessageResult>;
 
     /**
      * Envia uma reação de erro (emoji ⚠️) na mensagem.
      */
-    sendWarningReact(): Promise<proto.WebMessageInfo>;
+    sendWarningReact(): Promise<SentMessageResult>;
 
     /**
      * Envia uma reação de erro (emoji ❌) na mensagem.
      */
-    sendErrorReact(): Promise<proto.WebMessageInfo>;
+    sendErrorReact(): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem como resposta.
@@ -525,7 +675,7 @@ declare global {
      * @param text Texto da mensagem
      * @param mentions Array opcional de IDs de usuários para mencionar
      */
-    sendReply(text: string, mentions?: string[]): Promise<proto.WebMessageInfo>;
+    sendReply(text: string, mentions?: string[]): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem de sucesso como resposta.
@@ -540,7 +690,7 @@ declare global {
     sendSuccessReply(
       text: string,
       mentions?: string[],
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem de atenção como resposta.
@@ -555,7 +705,7 @@ declare global {
     sendWarningReply(
       text: string,
       mentions?: string[],
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem de aguarde como resposta.
@@ -570,7 +720,7 @@ declare global {
     sendWaitReply(
       text: string,
       mentions?: string[],
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem de erro como resposta.
@@ -585,7 +735,7 @@ declare global {
     sendErrorReply(
       text: string,
       mentions?: string[],
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um sticker a partir de um arquivo local.
@@ -600,7 +750,7 @@ declare global {
     sendStickerFromFile(
       path: string,
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um sticker a partir de uma URL.
@@ -615,7 +765,7 @@ declare global {
     sendStickerFromURL(
       url: string,
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um sticker a partir de um buffer.
@@ -638,7 +788,7 @@ declare global {
     sendStickerFromBuffer(
       buffer: Buffer,
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia uma mensagem de texto, opcionalmente mencionando usuários.
@@ -650,7 +800,7 @@ declare global {
      * @param text Texto da mensagem
      * @param mentions Array opcional de IDs de usuários para mencionar
      */
-    sendText(text: string, mentions?: string[]): Promise<proto.WebMessageInfo>;
+    sendText(text: string, mentions?: string[]): Promise<SentMessageResult>;
 
     /**
      * Envia um vídeo a partir de um arquivo local.
@@ -669,7 +819,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um vídeo a partir de uma URL.
@@ -688,7 +838,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um vídeo a partir de um buffer.
@@ -715,7 +865,7 @@ declare global {
       caption?: string,
       mentions?: string[],
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um documento a partir de um arquivo local.
@@ -738,7 +888,7 @@ declare global {
       mimetype?: string,
       fileName?: string,
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um documento a partir de uma URL.
@@ -757,7 +907,7 @@ declare global {
       mimetype?: string,
       fileName?: string,
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Envia um documento a partir de um buffer.
@@ -784,7 +934,7 @@ declare global {
       mimetype?: string,
       fileName?: string,
       quoted?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
 
     /**
      * Obtém metadados completos do grupo.
@@ -798,7 +948,7 @@ declare global {
      * @param jid ID do grupo (opcional, usa o grupo atual se não fornecido)
      * @returns Promise com metadados do grupo ou null se não for um grupo
      */
-    getGroupMetadata(jid?: string): Promise<GroupMetadata | null>;
+    getGroupMetadata(jid?: string): Promise<WaGroupMetadata | null>;
 
     /**
      * Obtém o nome do grupo.
@@ -876,7 +1026,13 @@ declare global {
       title: string,
       options: { optionName: string }[],
       singleChoice?: boolean,
-    ): Promise<proto.WebMessageInfo>;
+    ): Promise<SentMessageResult>;
+
+    sendList(options: SendListOptions): Promise<SentMessageResult>;
+
+    sendButtons(options: SendButtonsOptions): Promise<SentMessageResult>;
+
+    sendCarousel(options: SendCarouselOptions): Promise<SentMessageResult>;
   }
 }
 

@@ -10,8 +10,8 @@ export default {
   name: "anti-payment",
   description:
     "Ativa/desativa o recurso de anti-payment no grupo, fechando o grupo, removendo o autor e limpando o chat.",
-  commands: ["anti-payment", "anti-pagamento"],
-  usage: `${PREFIX}anti-payment (1/0)`,
+  commands: ["antipayment", "antipagamento"],
+  usage: `${PREFIX}antipayment (1/0)`,
   /**
    * @param {CommandHandleProps} props
    */

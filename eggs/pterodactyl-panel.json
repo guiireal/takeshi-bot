@@ -10,7 +10,7 @@
   "description": "Egg para executar o Takeshi Bot (WhatsApp Bot)",
   "features": null,
   "docker_images": {
-    "Nodejs 24": "ghcr.io/parkervcp/yolks:nodejs_24"
+    "Nodejs 26": "ghcr.io/parkervcp/yolks:nodejs_26"
   },
   "file_denylist": [],
   "startup": "git pull && npm install && npm start",

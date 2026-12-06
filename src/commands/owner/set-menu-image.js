@@ -8,14 +8,14 @@ export default {
   name: "set-menu-image",
   description: "Altera a imagem do menu do bot",
   commands: [
-    "set-menu-image",
-    "set-image",
-    "set-imagem-menu",
-    "set-img-menu",
-    "set-menu-imagem",
-    "set-menu-img",
+    "setmenuimage",
+    "setimage",
+    "setimagemmenu",
+    "setimgmenu",
+    "setmenuimagem",
+    "setmenuimg",
   ],
-  usage: `${PREFIX}set-menu-image (responda a uma imagem)`,
+  usage: `${PREFIX}setmenuimage (responda a uma imagem)`,
   /**
    * @param {CommandHandleProps} props
    */

@@ -4,8 +4,8 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-localizacao",
   description: "Exemplo de como enviar uma localização",
-  commands: ["enviar-localizacao"],
-  usage: `${PREFIX}enviar-localizacao`,
+  commands: ["enviarlocalizacao"],
+  usage: `${PREFIX}enviarlocalizacao`,
   /**
    * @param {CommandHandleProps} props
    */

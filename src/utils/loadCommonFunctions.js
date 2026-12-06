@@ -11,12 +11,16 @@ import fs from "node:fs";
 import { BOT_EMOJI, TIMEOUT_IN_MILLISECONDS_BY_EVENT } from "../config.js";
 import {
   ajustAudioByBuffer,
-  baileysIs,
+  hasMessageContent,
   download,
   extractDataFromMessage,
   onlyNumbers,
   removeFileWithTimeout,
 } from "./index.js";
+import {
+  detectImageMimetype,
+  detectMimetype,
+} from "../services/imageOptimizer.js";
 
 export function loadCommonFunctions({ socket, webMessage }) {
   const {
@@ -36,10 +40,10 @@ export function loadCommonFunctions({ socket, webMessage }) {
     return null;
   }
 
-  const isAudio = baileysIs(webMessage, "audio");
-  const isImage = baileysIs(webMessage, "image");
-  const isVideo = baileysIs(webMessage, "video");
-  const isSticker = baileysIs(webMessage, "sticker");
+  const isAudio = hasMessageContent(webMessage, "audio");
+  const isImage = hasMessageContent(webMessage, "image");
+  const isVideo = hasMessageContent(webMessage, "video");
+  const isSticker = hasMessageContent(webMessage, "sticker");
 
   const withRetry = async (fn, maxRetries = 3, delayMs = 1000) => {
     let lastError;
@@ -237,7 +241,7 @@ export function loadCommonFunctions({ socket, webMessage }) {
 
   const sendStickerFromFile = async (file, quoted = true) => {
     const quotedObject = quoted
-      ? { quoted: JSON.parse(JSON.stringify(webMessage)) }
+      ? { quoted: webMessage }
       : {};
     return await socket.sendMessage(
       remoteJid,
@@ -252,16 +256,28 @@ export function loadCommonFunctions({ socket, webMessage }) {
 
   const sendStickerFromURL = async (url, quoted = true) => {
     const quotedObject = quoted
-      ? { quoted: JSON.parse(JSON.stringify(webMessage)) }
+      ? { quoted: webMessage }
       : {};
 
-    return await socket.sendMessage(
-      remoteJid,
-      {
-        sticker: { url },
-      },
-      { url, ...quotedObject },
-    );
+    return await withRetry(async () => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sticker from URL: ${response.statusText}`);
+      }
+
+      const stickerBuffer = Buffer.from(await response.arrayBuffer());
+
+      return await socket.sendMessage(
+        remoteJid,
+        {
+          sticker: stickerBuffer,
+        },
+        {
+          ...quotedObject,
+        },
+      );
+    });
   };
 
   const sendImageFromFile = async (
@@ -281,10 +297,14 @@ export function loadCommonFunctions({ socket, webMessage }) {
     }
 
     return await withRetry(async () => {
+      const imageBuffer = fs.readFileSync(file);
+      const mimetype = await detectImageMimetype(imageBuffer, "image/jpeg");
+
       return await socket.sendMessage(
         remoteJid,
         {
-          image: fs.readFileSync(file),
+          image: imageBuffer,
+          mimetype,
           caption: caption ? `${BOT_EMOJI} ${caption}` : "",
           ...optionalParams,
         },
@@ -312,14 +332,26 @@ export function loadCommonFunctions({ socket, webMessage }) {
     }
 
     return await withRetry(async () => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch image from URL: ${response.statusText}`);
+      }
+
+      const imageBuffer = Buffer.from(await response.arrayBuffer());
+      const mimetype = await detectImageMimetype(imageBuffer, "image/jpeg");
+
       return await socket.sendMessage(
         remoteJid,
         {
-          image: { url },
+          image: imageBuffer,
+          mimetype,
           caption: caption ? `${BOT_EMOJI} ${caption}` : "",
           ...optionalParams,
         },
-        { url, ...quotedObject },
+        {
+          ...quotedObject,
+        },
       );
     });
   };
@@ -341,10 +373,13 @@ export function loadCommonFunctions({ socket, webMessage }) {
     }
 
     return await withRetry(async () => {
+      const mimetype = await detectImageMimetype(buffer, "image/jpeg");
+
       return await socket.sendMessage(
         remoteJid,
         {
           image: buffer,
+          mimetype,
           caption: caption ? `${BOT_EMOJI} ${caption}` : "",
           ...optionalParams,
         },
@@ -353,6 +388,125 @@ export function loadCommonFunctions({ socket, webMessage }) {
         },
       );
     });
+  };
+
+  const sendAlbumFromImages = async (images, caption = "", mentions = null) => {
+    if (!images.length) {
+      return null;
+    }
+
+    const optionalParams = mentions?.length ? { mentions } : {};
+
+    let album = null;
+
+    try {
+      album = await socket.sendMessage(remoteJid, {
+        albumMessage: { expectedImageCount: images.length },
+      });
+    } catch {
+      album = null;
+    }
+
+    // Fallback: se o cliente não aceitar a mensagem-pai do álbum, entrega as
+    // imagens separadamente.
+    if (!album) {
+      for (const image of images) {
+        await withRetry(() =>
+          socket.sendMessage(remoteJid, {
+            image: image.imageBuffer,
+            mimetype: image.mimetype,
+            caption: caption ? `${BOT_EMOJI} ${caption}` : "",
+            ...optionalParams,
+          }),
+        );
+      }
+
+      return null;
+    }
+
+    for (const [index, image] of images.entries()) {
+      await withRetry(() =>
+        socket.sendMessage(remoteJid, {
+          image: image.imageBuffer,
+          mimetype: image.mimetype,
+          caption: index === 0 && caption ? `${BOT_EMOJI} ${caption}` : "",
+          albumParentKey: album.key,
+          ...optionalParams,
+        }),
+      );
+    }
+
+    return album;
+  };
+
+  const sendAlbumFromURLs = async (urls, caption = "", mentions = null) => {
+    const albumUrls = (urls || [])
+      .filter((url) => typeof url === "string" && url.length)
+      .slice(0, 10);
+
+    if (!albumUrls.length) {
+      return null;
+    }
+
+    const images = await Promise.all(
+      albumUrls.map(async (url) => {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch image from URL: ${response.statusText}`,
+          );
+        }
+
+        const imageBuffer = Buffer.from(await response.arrayBuffer());
+        const mimetype = await detectImageMimetype(imageBuffer, "image/jpeg");
+
+        return { imageBuffer, mimetype };
+      }),
+    );
+
+    return await sendAlbumFromImages(images, caption, mentions);
+  };
+
+  const sendAlbumFromFiles = async (files, caption = "", mentions = null) => {
+    const albumFiles = (files || [])
+      .filter((file) => typeof file === "string" && file.length)
+      .slice(0, 10);
+
+    if (!albumFiles.length) {
+      return null;
+    }
+
+    const images = await Promise.all(
+      albumFiles.map(async (file) => {
+        const imageBuffer = fs.readFileSync(file);
+        const mimetype = await detectImageMimetype(imageBuffer, "image/jpeg");
+
+        return { imageBuffer, mimetype };
+      }),
+    );
+
+    return await sendAlbumFromImages(images, caption, mentions);
+  };
+
+  const sendAlbumFromBuffer = async (buffers, caption = "", mentions = null) => {
+    const albumBuffers = (Array.isArray(buffers) ? buffers : [buffers])
+      .filter((buffer) => Buffer.isBuffer(buffer))
+      .slice(0, 10);
+
+    if (!albumBuffers.length) {
+      return null;
+    }
+
+    const images = await Promise.all(
+      albumBuffers.map(async (buffer) => {
+        const mimetype = await detectImageMimetype(buffer, "image/jpeg");
+
+        return { imageBuffer: buffer, mimetype };
+      }),
+    );
+
+    return await sendAlbumFromImages(images, caption, mentions);
   };
 
   const sendVideoFromFile = async (
@@ -371,10 +525,14 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
+    const videoBuffer = fs.readFileSync(file);
+    const mimetype = await detectMimetype(videoBuffer, "video/mp4");
+
     return await socket.sendMessage(
       remoteJid,
       {
-        video: fs.readFileSync(file),
+        video: videoBuffer,
+        mimetype,
         caption: caption ? `${BOT_EMOJI} ${caption}` : "",
         ...optionalParams,
       },
@@ -399,16 +557,15 @@ export function loadCommonFunctions({ socket, webMessage }) {
       audioPath,
       audioBuffer: processedBuffer,
       oldAudioPath,
+      mimetype,
     } = await ajustAudioByBuffer(audioBuffer, asVoice);
-
-    const mimetype = asVoice ? "audio/ogg; codecs=opus" : "audio/mpeg";
 
     if (asVoice) {
       await sendRecordState();
     }
 
-    removeFileWithTimeout(audioPath);
-    removeFileWithTimeout(oldAudioPath);
+    if (audioPath) removeFileWithTimeout(audioPath);
+    if (oldAudioPath) removeFileWithTimeout(oldAudioPath);
 
     return await socket.sendMessage(
       remoteJid,
@@ -436,16 +593,15 @@ export function loadCommonFunctions({ socket, webMessage }) {
       audioPath,
       audioBuffer: processedBuffer,
       oldAudioPath,
+      mimetype,
     } = await ajustAudioByBuffer(buffer, asVoice);
-
-    const mimetype = asVoice ? "audio/ogg; codecs=opus" : "audio/mpeg";
 
     if (asVoice) {
       await sendRecordState();
     }
 
-    removeFileWithTimeout(audioPath);
-    removeFileWithTimeout(oldAudioPath);
+    if (audioPath) removeFileWithTimeout(audioPath);
+    if (oldAudioPath) removeFileWithTimeout(oldAudioPath);
 
     return await socket.sendMessage(
       remoteJid,
@@ -460,30 +616,30 @@ export function loadCommonFunctions({ socket, webMessage }) {
     );
   };
 
-  const sendAudioFromURL = async (url, asVoice = false, quoted = true) => {
+  const sendAudioFromURL = async (url, asVoice = false, quoted = true, beforeSend) => {
     const quotedObject = quoted
       ? { quoted: JSON.parse(JSON.stringify(webMessage)) }
       : {};
 
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch audio from URL: ${response.statusText}`);
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    const audioBuffer = Buffer.from(arrayBuffer);
+    const [audioBuffer] = await Promise.all([
+      fetch(url).then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Failed to fetch audio from URL: ${response.statusText}`);
+        }
+        return Buffer.from(await response.arrayBuffer());
+      }),
+      beforeSend,
+    ]);
 
     const {
       audioPath,
       audioBuffer: processedBuffer,
       oldAudioPath,
+      mimetype,
     } = await ajustAudioByBuffer(audioBuffer, asVoice);
 
-    const mimetype = asVoice ? "audio/ogg; codecs=opus" : "audio/mpeg";
-
-    removeFileWithTimeout(audioPath);
-    removeFileWithTimeout(oldAudioPath);
+    if (audioPath) removeFileWithTimeout(audioPath);
+    if (oldAudioPath) removeFileWithTimeout(oldAudioPath);
 
     if (asVoice) {
       await sendRecordState();
@@ -517,15 +673,29 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
-    return await socket.sendMessage(
-      remoteJid,
-      {
-        video: { url },
-        caption: caption ? `${BOT_EMOJI} ${caption}` : "",
-        ...optionalParams,
-      },
-      { url, ...quotedObject },
-    );
+    return await withRetry(async () => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch video from URL: ${response.statusText}`);
+      }
+
+      const videoBuffer = Buffer.from(await response.arrayBuffer());
+      const mimetype = await detectMimetype(videoBuffer, "video/mp4");
+
+      return await socket.sendMessage(
+        remoteJid,
+        {
+          video: videoBuffer,
+          mimetype,
+          caption: caption ? `${BOT_EMOJI} ${caption}` : "",
+          ...optionalParams,
+        },
+        {
+          ...quotedObject,
+        },
+      );
+    });
   };
 
   const sendGifFromFile = async (
@@ -543,10 +713,14 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
+    const videoBuffer = fs.readFileSync(file);
+    const mimetype = await detectMimetype(videoBuffer, "video/mp4");
+
     return await socket.sendMessage(
       remoteJid,
       {
-        video: fs.readFileSync(file),
+        video: videoBuffer,
+        mimetype,
         caption: caption ? `${BOT_EMOJI} ${caption}` : "",
         gifPlayback: true,
         ...optionalParams,
@@ -572,16 +746,30 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
-    return await socket.sendMessage(
-      remoteJid,
-      {
-        video: { url },
-        caption: caption ? `${BOT_EMOJI} ${caption}` : "",
-        gifPlayback: true,
-        ...optionalParams,
-      },
-      { url, ...quotedObject },
-    );
+    return await withRetry(async () => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch gif from URL: ${response.statusText}`);
+      }
+
+      const gifBuffer = Buffer.from(await response.arrayBuffer());
+      const mimetype = await detectMimetype(gifBuffer, "video/mp4");
+
+      return await socket.sendMessage(
+        remoteJid,
+        {
+          video: gifBuffer,
+          mimetype,
+          caption: caption ? `${BOT_EMOJI} ${caption}` : "",
+          gifPlayback: true,
+          ...optionalParams,
+        },
+        {
+          ...quotedObject,
+        },
+      );
+    });
   };
 
   const sendGifFromBuffer = async (
@@ -599,10 +787,13 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
+    const mimetype = await detectMimetype(buffer, "video/mp4");
+
     return await socket.sendMessage(
       remoteJid,
       {
         video: buffer,
+        mimetype,
         caption: caption ? `${BOT_EMOJI} ${caption}` : "",
         gifPlayback: true,
         ...optionalParams,
@@ -644,15 +835,28 @@ export function loadCommonFunctions({ socket, webMessage }) {
     const quotedObject = quoted
       ? { quoted: JSON.parse(JSON.stringify(webMessage)) }
       : {};
-    return await socket.sendMessage(
-      remoteJid,
-      {
-        document: { url },
-        mimetype: mimetype || "application/octet-stream",
-        fileName: fileName || "documento.pdf",
-      },
-      { url, ...quotedObject },
-    );
+
+    return await withRetry(async () => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch document from URL: ${response.statusText}`);
+      }
+
+      const documentBuffer = Buffer.from(await response.arrayBuffer());
+
+      return await socket.sendMessage(
+        remoteJid,
+        {
+          document: documentBuffer,
+          mimetype: mimetype || "application/octet-stream",
+          fileName: fileName || "documento.pdf",
+        },
+        {
+          ...quotedObject,
+        },
+      );
+    });
   };
 
   const sendDocumentFromBuffer = async (
@@ -693,10 +897,13 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
+    const mimetype = await detectMimetype(buffer, "video/mp4");
+
     return await socket.sendMessage(
       remoteJid,
       {
         video: buffer,
+        mimetype,
         caption: caption ? `${BOT_EMOJI} ${caption}` : "",
         ...optionalParams,
       },
@@ -708,7 +915,7 @@ export function loadCommonFunctions({ socket, webMessage }) {
 
   const sendStickerFromBuffer = async (buffer, quoted = true) => {
     const quotedObject = quoted
-      ? { quoted: JSON.parse(JSON.stringify(webMessage)) }
+      ? { quoted: webMessage }
       : {};
     return await socket.sendMessage(
       remoteJid,
@@ -730,6 +937,27 @@ export function loadCommonFunctions({ socket, webMessage }) {
         values: options.map((option) => option.optionName),
       },
     });
+  };
+
+  const sendInteractivePayload = async (options = {}) => {
+    const { quoted = false, ...content } = options;
+    const quotedObject = quoted
+      ? { quoted: JSON.parse(JSON.stringify(webMessage)) }
+      : {};
+
+    return await socket.sendMessage(remoteJid, content, quotedObject);
+  };
+
+  const sendList = async (options = {}) => {
+    return await sendInteractivePayload(options);
+  };
+
+  const sendButtons = async (options = {}) => {
+    return await sendInteractivePayload(options);
+  };
+
+  const sendCarousel = async (options = {}) => {
+    return await sendInteractivePayload(options);
   };
 
   const isGroup = !!remoteJid?.endsWith("@g.us");
@@ -823,9 +1051,14 @@ export function loadCommonFunctions({ socket, webMessage }) {
     getGroupName,
     getGroupOwner,
     getGroupParticipants,
+    sendAlbumFromBuffer,
+    sendAlbumFromFiles,
+    sendAlbumFromURLs,
     sendAudioFromBuffer,
     sendAudioFromFile,
     sendAudioFromURL,
+    sendButtons,
+    sendCarousel,
     sendContact,
     sendDocumentFromBuffer,
     sendDocumentFromFile,
@@ -840,6 +1073,7 @@ export function loadCommonFunctions({ socket, webMessage }) {
     sendImageFromBuffer,
     sendImageFromFile,
     sendImageFromURL,
+    sendList,
     sendLocation,
     sendPoll,
     sendReact,

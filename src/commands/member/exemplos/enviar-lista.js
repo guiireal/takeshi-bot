@@ -4,22 +4,16 @@ import { PREFIX } from "../../../config.js";
 export default {
   name: "enviar-lista",
   description: "Exemplo de como enviar mensagens em formato de lista",
-  commands: ["enviar-lista", "lista-exemplo", "enviar-list"],
-  usage: `${PREFIX}enviar-lista`,
+  commands: ["enviarlista", "listaexemplo", "enviarlist"],
+  usage: `${PREFIX}enviarlista`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({
-    socket,
-    remoteJid,
-    sendReply,
-    sendReact,
-    prefix,
-  }) => {
+  handle: async ({ sendList, sendReply, sendReact, prefix }) => {
     await sendReact("📋");
 
     const triggerCommand = (parametro) =>
-      `${prefix || PREFIX}exemplo-gatilho ${parametro}`;
+      `${prefix || PREFIX}exemplogatilho ${parametro}`;
 
     await delay(2000);
 
@@ -29,7 +23,7 @@ export default {
 
     await delay(3000);
 
-    await socket.sendMessage(remoteJid, {
+    await sendList({
       text: "Escolha uma categoria para ver exemplos",
       title: "Menu de exemplos",
       footer: "Lista de opções",
@@ -79,7 +73,7 @@ export default {
     await sendReply(`📋 *Como usar mensagens em lista:*
 
 \`\`\`
-await socket.sendMessage(remoteJid, {
+await sendList({
   text: 'Descrição da lista',
   title: 'Título da lista',
   footer: 'Rodapé',
@@ -92,7 +86,7 @@ await socket.sendMessage(remoteJid, {
         {
           title: 'Opção 1',
           description: 'Descrição da opção',
-          rowId: '${prefix || PREFIX}exemplo-gatilho imagem'
+          rowId: '${prefix || PREFIX}exemplogatilho imagem'
         }
       ]
     }
@@ -106,6 +100,6 @@ await socket.sendMessage(remoteJid, {
 • \`useLegacyList: true\` força o formato antigo \`listMessage\`
 • Cada seção pode ter várias linhas
 • Use \`rowId\` para identificar a opção escolhida
-⚠️ Importante: a baileys do Takeshi foi modificada para suportar listas!`);
+• Prefira \`sendList\` em vez de \`socket.sendMessage\` direto`);
   },
 };

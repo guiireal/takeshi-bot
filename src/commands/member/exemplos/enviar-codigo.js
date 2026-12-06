@@ -15,8 +15,8 @@ const CODE_SAMPLE = `async function responderComTempo({ sendReply }) {
 export default {
   name: "enviar-codigo",
   description: "Exemplo de como enviar código com formatação do WhatsApp",
-  commands: ["enviar-codigo", "codigo"],
-  usage: `${PREFIX}enviar-codigo`,
+  commands: ["enviarcodigo", "codigo"],
+  usage: `${PREFIX}enviarcodigo`,
   /**
    * @param {CommandHandleProps} props
    */

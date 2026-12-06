@@ -7,8 +7,8 @@ import { getBuffer } from "../../../utils/index.js";
 export default {
   name: "enviar-documento-de-buffer",
   description: "Exemplo de como enviar documentos a partir de buffers",
-  commands: ["enviar-documento-de-buffer"],
-  usage: `${PREFIX}enviar-documento-de-buffer`,
+  commands: ["enviardocumentodebuffer"],
+  usage: `${PREFIX}enviardocumentodebuffer`,
   /**
    * @param {CommandHandleProps} props
    */

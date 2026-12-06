@@ -12,7 +12,7 @@ export default {
   name: "gray",
   description:
     "Gero uma montagem que converte a imagem que você enviar para preto e branco",
-  commands: ["gray", "preto-e-branco", "pb"],
+  commands: ["gray", "pretoebranco", "pb"],
   usage: `${PREFIX}gray (marque a imagem) ou ${PREFIX}gray (responda a imagem)`,
   handle: async ({
     isImage,
