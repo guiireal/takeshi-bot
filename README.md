@@ -2,7 +2,7 @@
 
 ![Takeshi Bot](./assets/images/takeshi-bot.png)
 
-[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.0.0--rc4-blue)](https://github.com/guiireal/takeshi-bot)
+[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.0.0-blue)](https://github.com/guiireal/takeshi-bot)
 [![Tests](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml/badge.svg)](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml)
 
 > Base para bots de WhatsApp multifuncional com diversos comandos prontos.
@@ -11,16 +11,6 @@
 [![Baileys](https://img.shields.io/badge/Baileys-7.1.0-green?logo=whatsapp)](https://baileys.wiki/)
 [![FFMPEG](https://img.shields.io/badge/FFMPEG-Latest-orange?logo=ffmpeg)](https://ffmpeg.org/)
 [![Spider X API](https://img.shields.io/badge/Spider_X-API-green?logo=api)](https://api.spiderx.com.br)
-
-## 🧪 Testando a versão 9.0.0-rc3 (migração para Zapo)
-
-Estamos migrando a base do Baileys para o [Zapo](https://zapo.to/). Se quiser testar a versão release candidate (rc3) antes do lançamento oficial, clone a branch `9-beta`:
-
-```sh
-git clone -b 9-beta https://github.com/guiireal/takeshi-bot.git
-```
-
-Use por sua conta e risco, pode conter instabilidades.
 
 ## Desenvolvida do zero, no vídeo
 
@@ -99,7 +89,7 @@ cd ~/storage
 4 - Clone o repositório.
 
 ```sh
-git clone -b 9-beta https://github.com/guiireal/takeshi-bot.git
+git clone https://github.com/guiireal/takeshi-bot.git
 ```
 
 5 - Entre na pasta que foi clonada.
@@ -215,7 +205,7 @@ git --version
 ffmpeg -version
 ```
 
-O comando `node -v` deve exibir uma versão `v24.x.x`.
+O comando `node -v` deve exibir uma versão `v26.x.x`.
 
 5 - Escolha uma pasta para colocar os arquivos do bot.
 
@@ -228,7 +218,7 @@ cd $env:USERPROFILE\Desktop
 6 - Clone o repositório.
 
 ```sh
-git clone -b 9-beta https://github.com/guiireal/takeshi-bot.git
+git clone https://github.com/guiireal/takeshi-bot.git
 ```
 
 7 - Entre na pasta clonada.
@@ -335,7 +325,7 @@ npm install pm2 -g
 10 - Clone o repositório do bot onde você desejar.
 
 ```sh
-git clone -b 9-beta https://github.com/guiireal/takeshi-bot.git
+git clone https://github.com/guiireal/takeshi-bot.git
 ```
 
 11 - Entre na pasta clonada.
