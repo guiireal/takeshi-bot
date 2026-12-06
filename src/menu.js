@@ -111,7 +111,7 @@ export function menuMessage(groupJid) {
 
 ╭━━⪩ DIVERSOS ⪨━━
 ▢
-▢ • ${prefix}horoscopo (signo)
+▢ • ${prefix}horoscopo
 ▢
 ╰━━─「✨」─━━
 
