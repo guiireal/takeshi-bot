@@ -23,7 +23,6 @@ export default {
       [
         path.join(ASSETS_DIR, "samples", "sample-image.jpg"),
         path.join(ASSETS_DIR, "images", "takeshi-bot.png"),
-        path.join(ASSETS_DIR, "images", "guia-de-comandos.png"),
       ],
       "Este é um álbum de arquivos locais",
     );

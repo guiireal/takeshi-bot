@@ -628,7 +628,6 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Informações de um comando | Membro | ❌ |
 | Instagram download | Membro | ✅ |
 | Jogo Tubes (Web View) | Membro | ❌ |
-| Lista de comandos | Membro | ❌ |
 | Ping | Membro | ❌ |
 | Pinterest download | Membro | ✅ |
 | Play vídeo | Membro | ✅ |
@@ -657,8 +656,6 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | YT search | Membro | ✅ |
 
 *Para gerar links, é necessária uma chave do Linker ou um token da Spider X API.
-
-![Guia de comandos](./assets/images/guia-de-comandos.png)
 
 ### Tema do chat do grupo
 

@@ -24,7 +24,6 @@ export default {
     const localBuffers = [
       fs.readFileSync(path.join(ASSETS_DIR, "samples", "sample-image.jpg")),
       fs.readFileSync(path.join(ASSETS_DIR, "images", "takeshi-bot.png")),
-      fs.readFileSync(path.join(ASSETS_DIR, "images", "guia-de-comandos.png")),
     ];
 
     await sendAlbumFromBuffer(localBuffers, "Este é um álbum de buffers locais");
