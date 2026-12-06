@@ -94,7 +94,7 @@ Pterodactyl is excellent for running modern applications using this workflow:
 3.  **Extraction:** Use `Unarchive` and move files to the root if they are inside a subfolder.
 
 ### 7.2 Startup Configuration
-*   **Docker Image:** Ensure the image matches your language version (e.g., Node.js 22).
+*   **Docker Image:** Ensure the image matches your language version (e.g., Node.js 26).
 *   **Start Command:** Usually `npm start` or `node index.js`.
 *   **Variables:** Configure API tokens and ports here to keep your code clean.
 

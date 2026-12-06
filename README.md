@@ -74,6 +74,8 @@ _Não tem o Termux? [Clique aqui e baixe a última versão](https://www.mediafir
 pkg upgrade -y && pkg update -y && pkg install git nodejs-lts ffmpeg -y
 ```
 
+O `nodejs-lts` do Termux é o Node.js 26.
+
 2 - Habilite o acesso da pasta storage, no termux.
 
 ```sh
