@@ -642,6 +642,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Voz da Isabela | Membro | ✅ |
 | Voz do Lula | Membro | ✅ |
 | Voz do Neymar | Membro | ✅ |
+| Voz do Silvio Santos | Membro | ✅ |
 | X/Twitter download | Membro | ✅ |
 | YT MP3 | Membro | ✅ |
 | YT MP4 | Membro | ✅ |
@@ -745,6 +746,7 @@ Use o prefixo configurado no seu grupo.
 | `/vozisabela Olá, tudo bem?` | `/isabelavoz`, `/voiceisabela`, `/isabelavoice` |
 | `/vozlula Olá, tudo bem?` | `/lulavoz`, `/voicelula`, `/lulavoice` |
 | `/vozneymar Bom dia, pessoal!` | `/neymarvoz`, `/voiceneymar`, `/neymarvoice` |
+| `/vozsilviosantos Olá, tudo bem?` | `/silviosantosvoz`, `/voicesilviosantos`, `/silviosantosvoice` |
 
 ### IAs de imagem
 

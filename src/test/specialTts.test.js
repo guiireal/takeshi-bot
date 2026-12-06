@@ -35,7 +35,7 @@ beforeEach(() => {
   remoteError = null;
 });
 
-for (const [voice, word = voice] of [["lula"], ["bolsonaro"], ["capitao-nascimento", "capitao"], ["goku"], ["isabela"], ["neymar"]]) {
+for (const [voice, word = voice] of [["lula"], ["bolsonaro"], ["capitao-nascimento", "capitao"], ["goku"], ["isabela"], ["neymar"], ["silvio-santos", "silviosantos"]]) {
   const { default: command } = await import(`../commands/member/ia/voz-${voice}.js`);
 
   it(`${voice}: envia texto para a rota correta e entrega o áudio`, async () => {
