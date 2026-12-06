@@ -95,7 +95,8 @@ function createWaStore() {
 
   const sqlite = createSqliteStore({
     path: path.join(authFolder, "state.sqlite"),
-    driver: "auto",
+    // SQLite do próprio Node. No Termux não precisa compilar addon nativo.
+    driver: "node",
   });
 
   return createStore({

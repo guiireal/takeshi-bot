@@ -81,10 +81,8 @@ Não nos responsabilizamos por qualquer uso indevido deste bot. É de responsabi
 _Não tem o Termux? [Clique aqui e baixe a última versão](https://www.mediafire.com/file/wxpygdb9bcb5npb/Termux_0.118.3_Dev_Gui.apk) ou [clique aqui e baixe versão da Play Store](https://play.google.com/store/apps/details?id=com.termux) caso a versão do MediaFire anterior não funcione._
 
 ```sh
-pkg upgrade -y && pkg update -y && pkg install git nodejs-lts ffmpeg python make clang binutils -y
+pkg upgrade -y && pkg update -y && pkg install git nodejs-lts ffmpeg -y
 ```
-
-> Alguns pacotes do bot (como o `better-sqlite3`, usado pra guardar a sessão do WhatsApp) precisam ser **preparados no próprio celular** no Termux. Por isso instalamos também `python`, `make`, `clang` e `binutils`, além do Node e do FFmpeg.
 
 2 - Habilite o acesso da pasta storage, no termux.
 
@@ -116,38 +114,23 @@ cd takeshi-bot
 chmod -R 755 ./*
 ```
 
-7 - Rode este comando **uma vez**:
-
-```sh
-mkdir -p ~/.gyp
-cat > ~/.gyp/include.gypi << 'EOF'
-{
-  "variables": {
-    "android_ndk_path": ""
-  }
-}
-EOF
-```
-
-8 - Instale as dependências do projeto.
+7 - Instale as dependências do projeto.
 
 ```sh
 npm install
 ```
 
-Na primeira vez, o Termux pode demorar **vários minutos** preparando o `better-sqlite3` no celular. Aguarde até terminar.
-
-9 - Execute o bot.
+8 - Execute o bot.
 
 ```sh
 npm start
 ```
 
-10 - Insira o número de telefone e pressione `enter`.
+9 - Insira o número de telefone e pressione `enter`.
 
-11 - Informe o código que aparece no termux, no seu WhatsApp, [assista aqui, caso não encontre essa opção](https://youtu.be/6zr2NYIYIyc?t=5395).
+10 - Informe o código que aparece no termux, no seu WhatsApp, [assista aqui, caso não encontre essa opção](https://youtu.be/6zr2NYIYIyc?t=5395).
 
-12 - Aguarde 10 segundos, depois digite `CTRL + C` para parar o bot.
+11 - Aguarde 10 segundos, depois digite `CTRL + C` para parar o bot.
 
 Depois, Configure o arquivo `config.js` que está dentro da pasta `src`.
 
@@ -1158,33 +1141,6 @@ O erro abaixo acontece quando é feito o download do arquivo ZIP direto no celul
 Para resolver, siga o [tutorial de instalação via git clone](#instalação-no-termux).
 
 ![erro comum 1](./assets/images/erro-comum-1.jpg)
-
-### 🧱 `npm install` falha no Termux (better-sqlite3 / make / gyp)
-
-Se aparecer algo como `gyp ERR!`, `make failed`, `android_ndk_path` ou erro ao instalar `better-sqlite3`, siga o fluxo abaixo. Isso acontece no Termux/Android e **não é bug do Takeshi**.
-
-1. Instale o que falta no Termux:
-
-```sh
-pkg install python make clang binutils -y
-```
-
-2. Na **mesma** tela do Termux onde você vai rodar o `npm install`:
-
-```sh
-export GYP_DEFINES="android_ndk_path=''"
-```
-
-3. Limpe e instale de novo:
-
-```sh
-rm -rf node_modules
-npm install
-# se o bot estiver no /sdcard ou em Download, use:
-# npm install --no-bin-links
-```
-
-Pode demorar vários minutos. Mais detalhes: [better-sqlite3#857](https://github.com/WiseLibs/better-sqlite3/issues/857) e [termux-packages#20717](https://github.com/termux/termux-packages/issues/20717).
 
 ### 🔄 Remoção dos arquivos de sessão e conectar novamente
 
