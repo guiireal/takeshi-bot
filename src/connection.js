@@ -139,6 +139,7 @@ export async function connect() {
       version,
       logger,
       autoConnect: false,
+      emitOwnEvents: false,
       markOnlineOnConnect: false,
       syncFullHistory: false,
       shouldSyncHistoryMessage: () => false,

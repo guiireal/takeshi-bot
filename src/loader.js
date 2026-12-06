@@ -6,6 +6,11 @@
  *
  * @author Dev Gui
  */
+import {
+  isJidBroadcast,
+  isJidNewsletter,
+  isJidStatusBroadcast,
+} from "baileys";
 import { customMiddleware } from "./middlewares/customMiddleware.js";
 import { onCall } from "./middlewares/onCall.js";
 import { onGroupParticipantsUpdate } from "./middlewares/onGroupParticipantsUpdate.js";
@@ -63,6 +68,21 @@ export function load(socket) {
 
   socket.ev.on("messages.upsert", ({ messages }) => {
     for (const event of messages || []) {
+      // A zapo ignorava a mensagem do próprio bot, status, broadcast e newsletter.
+      if (event.key?.fromMe) {
+        continue;
+      }
+
+      const jid = event.key?.remoteJid ?? "";
+
+      if (
+        isJidBroadcast(jid) ||
+        isJidStatusBroadcast(jid) ||
+        isJidNewsletter(jid)
+      ) {
+        continue;
+      }
+
       const startProcess = Date.now();
 
       resolveStealthRetry(event);
