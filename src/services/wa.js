@@ -7,6 +7,7 @@
  *
  * @author Dev Gui
  */
+import { readFile } from "node:fs/promises";
 import { generateWAMessageContent, proto } from "baileys";
 import { AudioStickerUploadTooLargeError } from "../errors/index.js";
 import { rememberAudioSticker } from "../utils/audioSticker.js";
@@ -35,6 +36,18 @@ function isUploadTooLarge(error) {
   return message.includes("413");
 }
 
+async function mediaForBaileys(source) {
+  if (typeof source === "string") {
+    return readFile(source);
+  }
+
+  if (source instanceof Uint8Array && !Buffer.isBuffer(source)) {
+    return Buffer.from(source);
+  }
+
+  return source;
+}
+
 async function uploadPiece(socket, source, { type, mimetype }) {
   if (typeof socket.uploadMedia === "function") {
     try {
@@ -49,10 +62,11 @@ async function uploadPiece(socket, source, { type, mimetype }) {
   }
 
   try {
+    const media = await mediaForBaileys(source);
     const content =
       type === "ptt"
-        ? { audio: source, mimetype, ptt: true }
-        : { [type]: source, mimetype };
+        ? { audio: media, mimetype, ptt: true }
+        : { [type]: media, mimetype };
     const generated = await generateWAMessageContent(content, {
       upload: socket.waUploadToServer,
     });
