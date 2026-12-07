@@ -10,7 +10,7 @@
  */
 import { DEVELOPER_MODE } from "../config.js";
 import { badMacHandler } from "../utils/badMacHandler.js";
-import { checkIfMemberIsMuted } from "../utils/database.js";
+import { addMessageXp, checkIfMemberIsMuted, getLevelFromXp, isLevelingEnabled, setLevelingMemberName } from "../utils/database.js";
 import { dynamicCommand } from "../utils/dynamicCommand.js";
 import { isAtLeastMinutesInPast } from "../utils/index.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
@@ -51,6 +51,20 @@ export async function onMessage({ socket, event, startProcess }) {
     // Registra o envelope (id -> autor/estado) de TODA mensagem de grupo,
     // para corroborar marcações de pagamento e impedir forja (banir inocente).
     recordMessageEnvelope(webMessage, hasPaymentMessage(webMessage));
+
+    const memberId = webMessage.key?.participant || webMessage.key?.participantAlt;
+    if (memberId && isLevelingEnabled(webMessage.key.remoteJid)) {
+      setLevelingMemberName(webMessage.key.remoteJid, memberId, webMessage.pushName || webMessage.notifyName);
+      const oldXp = addMessageXp(webMessage.key.remoteJid, memberId) - 1;
+      const oldLevel = getLevelFromXp(oldXp).level;
+      const newLevel = getLevelFromXp(oldXp + 1).level;
+      if (newLevel > oldLevel) {
+        await socket.sendMessage(webMessage.key.remoteJid, {
+          text: `🎉 @${memberId.split("@")[0]} SUBIU PARA O NÍVEL ${newLevel}!`,
+          mentions: [memberId],
+        });
+      }
+    }
 
     if (webMessage?.message) {
       messageHandler(socket, webMessage);

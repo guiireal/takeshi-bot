@@ -28,6 +28,72 @@ const ONLY_ADMINS_FILE = "only-admins";
 const PREFIX_GROUPS_FILE = "prefix-groups";
 const RESTRICTED_MESSAGES_FILE = "restricted-messages";
 const WELCOME_GROUPS_FILE = "welcome-groups";
+const LEVELING_FILE = "leveling";
+export const LEVEL_XP_BASE = 100;
+export function getLevelFromXp(xp) {
+  let level = 0;
+  let remainingXp = Number(xp) || 0;
+  let neededXp = LEVEL_XP_BASE;
+  while (remainingXp >= neededXp) {
+    remainingXp -= neededXp;
+    level += 1;
+    neededXp = Math.ceil(neededXp * 1.5);
+  }
+  return { level, currentXp: remainingXp, neededXp };
+}
+
+export function isLevelingEnabled(groupId) {
+  const settings = readJSON(LEVELING_FILE, {});
+  return settings[groupId]?.enabled === true;
+}
+
+export function setLevelingEnabled(groupId, enabled) {
+  const settings = readJSON(LEVELING_FILE, {});
+  settings[groupId] ||= { enabled: false, members: {} };
+  settings[groupId].enabled = enabled;
+  writeJSON(LEVELING_FILE, settings, {});
+}
+
+export function addMessageXp(groupId, memberId) {
+  const settings = readJSON(LEVELING_FILE, {});
+  settings[groupId] ||= { enabled: false, members: {} };
+  const members = settings[groupId].members ||= {};
+  const currentXp = typeof members[memberId] === "object" && members[memberId] !== null
+    ? Number(members[memberId].xp) || 0
+    : Number(members[memberId]) || 0;
+  members[memberId] = currentXp + 1;
+  writeJSON(LEVELING_FILE, settings, {});
+  return members[memberId];
+}
+
+export function getMemberXp(groupId, memberId) {
+  const value = readJSON(LEVELING_FILE, {})[groupId]?.members?.[memberId] || 0;
+  return typeof value === "object" && value !== null ? Number(value.xp) || 0 : Number(value) || 0;
+}
+
+export function getLevelingMemberName(groupId, memberId) {
+  const value = readJSON(LEVELING_FILE, {})[groupId]?.members?.[memberId];
+  return typeof value === "object" && value !== null ? value.name || null : null;
+}
+
+export function setLevelingMemberName(groupId, memberId, name) {
+  if (!name || !memberId) return;
+  const settings = readJSON(LEVELING_FILE, {});
+  const members = settings[groupId]?.members;
+  if (!members || typeof members[memberId] !== "number") return;
+  members[memberId] = { xp: members[memberId], name };
+  writeJSON(LEVELING_FILE, settings, {});
+}
+
+export function getLevelingRank(groupId, limit = 10) {
+  return Object.entries(readJSON(LEVELING_FILE, {})[groupId]?.members || {})
+    .map(([memberId, value]) => {
+      const xp = typeof value === "object" && value !== null ? value.xp : value;
+      return { memberId, xp: Number(xp) || 0, level: getLevelFromXp(xp).level };
+    })
+    .sort((a, b) => b.xp - a.xp)
+    .slice(0, limit);
+}
 
 function createIfNotExists(fullPath, formatIfNotExists = []) {
   if (!fs.existsSync(fullPath)) {
