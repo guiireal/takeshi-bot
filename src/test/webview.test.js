@@ -7,10 +7,12 @@ import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
 
 test("Exemplo de Web View preserva a ordem dos botões e o site da Spider API", async () => {
   const sent = [];
+  const sentOptions = [];
   const socket = createSocketAdapter({
     message: {
-      async send(jid, payload) {
+      async send(jid, payload, options) {
         sent.push(payload);
+        sentOptions.push(options);
         return { id: "test-message", ack: 1 };
       },
     },
@@ -39,5 +41,6 @@ test("Exemplo de Web View preserva a ordem dos botões e o site da Spider API", 
     in_app_webview: true,
     full_screen: true,
   });
+  assert.equal(sentOptions[0].additionalNodes[0].tag, "biz");
   assert.equal(sent[1].emoji, "✅");
 });

@@ -31,6 +31,40 @@ function withRichResponseType(message, options = {}) {
   };
 }
 
+// A zapo punha esse nó sozinha; a Baileys não, e sem ele o WhatsApp não
+// executa botões native_flow (open_webview, cta_url etc.).
+function withNativeFlowNode(jid, message, options = {}) {
+  const inner = message.viewOnceMessageV2?.message || message;
+
+  if (!inner.interactiveMessage) {
+    return options;
+  }
+
+  // Marca o remetente como bot de empresa; os forks só mandam em conversa privada.
+  const botNode = jid.endsWith("@g.us")
+    ? []
+    : [{ tag: "bot", attrs: { biz_bot: "1" } }];
+
+  return {
+    ...options,
+    additionalNodes: [
+      ...(options.additionalNodes || []),
+      ...botNode,
+      {
+        tag: "biz",
+        attrs: {},
+        content: [
+          {
+            tag: "interactive",
+            attrs: { type: "native_flow", v: "1" },
+            content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }],
+          },
+        ],
+      },
+    ],
+  };
+}
+
 function isUploadTooLarge(error) {
   const message = String(error?.message || error || "");
   return message.includes("413");
@@ -98,7 +132,11 @@ export function attachSendHelpers(socket) {
     const interactive = await buildInteractiveContent(socket, content);
 
     if (interactive) {
-      const id = await socket.relayMessage(jid, interactive, options);
+      const id = await socket.relayMessage(
+        jid,
+        interactive,
+        withNativeFlowNode(jid, interactive, options),
+      );
       return typeof id === "object" && id?.key
         ? id
         : { key: { remoteJid: jid, fromMe: true, id } };
