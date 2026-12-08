@@ -315,6 +315,29 @@ describe("Utility Functions", () => {
       const content = utils.getContent(webMessage, "sticker");
       assert.strictEqual(content, stickerData);
     });
+
+    it("should get media quoted inside a disappearing view-once message", () => {
+      const imageData = { viewOnce: true };
+      const webMessage = {
+        message: {
+          ephemeralMessage: {
+            message: {
+              extendedTextMessage: {
+                contextInfo: {
+                  quotedMessage: {
+                    viewOnceMessageV2Extension: {
+                      message: { imageMessage: imageData },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      };
+
+      assert.strictEqual(utils.getContent(webMessage, "image"), imageData);
+    });
   });
 
   describe("getRandomNumber", () => {

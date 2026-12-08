@@ -19,36 +19,67 @@ import { badMacHandler } from "./utils/badMacHandler.js";
 import { errorLog, infoLog } from "./utils/logger.js";
 import { rememberAudioSticker } from "./utils/audioSticker.js";
 import { resolveStealthRetry } from "./utils/stealthRetry.js";
-import { rememberViewOnceMessage } from "./utils/viewOnceCache.js";
+import {
+  attachViewOncePending,
+  hasMediaLocation,
+  hasUsableMediaKey,
+  rememberViewOnceMessage,
+  viewOnceFromEvent,
+} from "./utils/viewOnceCache.js";
 
-function logViewOnceProbe(event) {
-  const message = event.message;
-  const wrapped =
-    message?.viewOnceMessage?.message ||
-    message?.viewOnceMessageV2?.message ||
-    message?.viewOnceMessageV2Extension?.message;
-  const content = wrapped ?? message;
-  const type = [
-    "imageMessage",
-    "videoMessage",
-    "audioMessage",
-    "extendedTextMessage",
-  ].find((key) => content?.[key]);
+function captureViewOnce(socket, event) {
+  const found = viewOnceFromEvent(event);
 
-  if (!type || !(wrapped || content[type].viewOnce)) {
+  if (!found) {
+    // A Baileys só marca key.isViewOnce e não entrega o corpo. O celular
+    // ainda tem a mídia: pede o reenvio para o cache do revelar.
+    if (event.key?.isViewOnce && typeof socket?.requestPlaceholderResend === "function") {
+      socket.requestPlaceholderResend(event.key, { key: event.key }).catch((error) => {
+        errorLog(`[VISU-UNICA] pedido de reenvio falhou: ${error.message}`);
+      });
+    }
+
     return;
   }
 
-  const originalContent = content[type];
+  const { type, content } = found;
+
   rememberViewOnceMessage({
     chatJid: event.key?.remoteJid,
     id: event.key?.id,
     type,
-    content: originalContent,
+    content,
+    messageKey: event.key,
   });
   infoLog(
-    `[VISU-UNICA] recebida tipo=${type} mediaKey=${originalContent.mediaKey ? "sim" : "nao"} directPath=${originalContent.directPath ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
+    `[VISU-UNICA] recebida tipo=${type} mediaKey=${content.mediaKey ? "sim" : "nao"} directPath=${content.directPath ? "sim" : "nao"} url=${content.url ? "sim" : "nao"} chat=${event.key?.remoteJid}`,
   );
+
+  if (
+    type === "extendedTextMessage" ||
+    hasMediaLocation(content) ||
+    !hasUsableMediaKey(content) ||
+    typeof socket?.updateMediaMessage !== "function"
+  ) {
+    return;
+  }
+
+  const pending = socket
+    .updateMediaMessage({ key: event.key, message: event.message })
+    .then(() => {
+      infoLog(
+        `[VISU-UNICA] mídia recuperada tipo=${type} directPath=${content.directPath ? "sim" : "nao"}`,
+      );
+    })
+    .catch((error) => {
+      errorLog(`[VISU-UNICA] não consegui recuperar a mídia: ${error.message}`);
+    });
+
+  attachViewOncePending({
+    chatJid: event.key?.remoteJid,
+    id: event.key?.id,
+    pending,
+  });
 }
 
 export function load(socket) {
@@ -86,7 +117,7 @@ export function load(socket) {
       const startProcess = Date.now();
 
       resolveStealthRetry(event);
-      logViewOnceProbe(event);
+      captureViewOnce(socket, event);
       rememberAudioSticker(event.key?.remoteJid, event.key?.id, event.message);
 
       safeEventHandler(

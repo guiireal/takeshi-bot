@@ -13,7 +13,14 @@ import readline from "node:readline";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { delay, downloadContentFromMessage } from "baileys";
-import { getViewOnceMessage } from "./viewOnceCache.js";
+import {
+  getReadyViewOnceMessage,
+  getViewOnceMessage,
+  getViewOnceMessageKey,
+  hasMediaLocation,
+  hasUsableMediaKey,
+  unwrapMessageContent,
+} from "./viewOnceCache.js";
 import { COMMANDS_DIR, PREFIX, TEMP_DIR } from "../config.js";
 import { errorLog } from "./logger.js";
 import { detectMimetype } from "../services/imageOptimizer.js";
@@ -189,18 +196,13 @@ export function hasMessageContent(webMessage, context) {
 }
 
 export function getContent(webMessage, context) {
-  return (
-    webMessage?.message?.[`${context}Message`] ||
-    webMessage?.message?.extendedTextMessage?.contextInfo?.quotedMessage?.[
-      `${context}Message`
-    ] ||
-    webMessage?.message?.viewOnceMessage?.message?.[`${context}Message`] ||
-    webMessage?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-      ?.viewOnceMessage?.message?.[`${context}Message`] ||
-    webMessage?.message?.viewOnceMessageV2?.message?.[`${context}Message`] ||
-    webMessage?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-      ?.viewOnceMessageV2?.message?.[`${context}Message`]
-  );
+  const field = `${context}Message`;
+  const root = unwrapMessageContent(webMessage?.message).message;
+  const quoted = unwrapMessageContent(
+    root?.extendedTextMessage?.contextInfo?.quotedMessage,
+  ).message;
+
+  return root?.[field] || quoted?.[field];
 }
 
 export function getExtensionFromMimeType(mimeType, fallback = "bin") {
@@ -221,25 +223,119 @@ export function getExtensionFromMimeType(mimeType, fallback = "bin") {
   return extensionsByMimeType[normalizedMimeType] || fallback;
 }
 
-export async function download(webMessage, fileName, context, extension) {
+function quotedContextInfo(webMessage) {
+  return unwrapMessageContent(webMessage?.message).message?.extendedTextMessage
+    ?.contextInfo;
+}
+
+function quotedMessageKey(webMessage, contextInfo) {
+  if (!contextInfo?.stanzaId) {
+    return webMessage?.key;
+  }
+
+  return {
+    remoteJid: contextInfo.remoteJid || webMessage?.key?.remoteJid,
+    id: contextInfo.stanzaId,
+    fromMe: false,
+    participant: contextInfo.participant,
+  };
+}
+
+// O servidor manda visualização única só como "indisponível" para sessão Web.
+// O celular reenvia o corpo se a gente pedir; a resposta cai no cache.
+async function recoverWithheldViewOnce(socket, webMessage, contextInfo, cachedRef) {
+  if (
+    !contextInfo?.stanzaId ||
+    typeof socket?.requestPlaceholderResend !== "function"
+  ) {
+    return getViewOnceMessage(cachedRef);
+  }
+
+  const messageKey = quotedMessageKey(webMessage, contextInfo);
+  const request = socket
+    .requestPlaceholderResend(messageKey, { key: messageKey })
+    .catch(() => {});
+  const deadline = Date.now() + 12000;
+
+  while (Date.now() < deadline) {
+    const cached = getViewOnceMessage(cachedRef);
+
+    if (cached && (hasMediaLocation(cached) || hasUsableMediaKey(cached))) {
+      return cached;
+    }
+
+    await delay(200);
+  }
+
+  await request;
+  return getViewOnceMessage(cachedRef);
+}
+
+export async function download(webMessage, fileName, context, extension, socket) {
+  const type = `${context}Message`;
+  const contextInfo = quotedContextInfo(webMessage);
+  const cachedRef = {
+    chatJid: webMessage?.key?.remoteJid,
+    id: contextInfo?.stanzaId,
+    type,
+  };
   let content = getContent(webMessage, context);
 
-  // O quote de visualização única vem sem mediaKey; usa a referência guardada
-  // quando a mensagem original chegou.
-  if (!content?.mediaKey) {
-    content =
-      getViewOnceMessage({
-        chatJid: webMessage?.key?.remoteJid,
-        id: webMessage?.message?.extendedTextMessage?.contextInfo?.stanzaId,
-        type: `${context}Message`,
-      }) || content;
+  // A citação de visualização única perde a URL (e às vezes fica só com
+  // mediaKey). A original guardada é a que dá para baixar.
+  if (!hasMediaLocation(content) && !hasUsableMediaKey(content)) {
+    const cached = await getReadyViewOnceMessage(cachedRef);
+
+    if (cached && (hasMediaLocation(cached) || hasUsableMediaKey(cached))) {
+      content = cached;
+    } else {
+      const recovered = await recoverWithheldViewOnce(
+        socket,
+        webMessage,
+        contextInfo,
+        cachedRef,
+      );
+
+      if (recovered) {
+        content = recovered;
+      }
+    }
+  } else if (!hasMediaLocation(content)) {
+    const cached = await getReadyViewOnceMessage(cachedRef);
+
+    if (cached && (hasMediaLocation(cached) || hasUsableMediaKey(cached))) {
+      content = cached;
+    }
   }
 
   if (!content) {
     return null;
   }
 
-  const stream = await downloadContentFromMessage(content, context);
+  // A Baileys não traz url/directPath na visualização única. O reupload
+  // pede o caminho ao aparelho de quem enviou.
+  if (
+    !hasMediaLocation(content) &&
+    hasUsableMediaKey(content) &&
+    typeof socket?.updateMediaMessage === "function"
+  ) {
+    const key = getViewOnceMessageKey(cachedRef) ||
+      quotedMessageKey(webMessage, contextInfo);
+    const updated = await socket.updateMediaMessage({
+      key,
+      message: { [type]: content },
+    });
+
+    content = updated?.message?.[type] || content;
+  }
+
+  if (!hasMediaLocation(content)) {
+    return null;
+  }
+
+  const fetchMedia =
+    socket?.downloadContentFromMessage || downloadContentFromMessage;
+  const stream = await fetchMedia(content, context);
 
   const filePath = path.resolve(TEMP_DIR, `${fileName}.${extension}`);
 

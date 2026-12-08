@@ -117,6 +117,15 @@ test("reposts audio as a normal audio file and removes the temporary download", 
   assert.equal(exec.mock.callCount(), 0);
 });
 
+test("warns when the quoted image cannot be downloaded", async () => {
+  const props = propsFor({ imageMessage: { viewOnce: true } });
+  props.isImage = true;
+  props.downloadImage = async () => null;
+  await assert.rejects(command.handle(props), WarningError);
+  assert.equal(props.sendImageFromFile.mock.callCount(), 0);
+  assert.equal(exec.mock.callCount(), 0);
+});
+
 test("warns when audio is unavailable without sending or reacting with success", async () => {
   const props = propsFor({ audioMessage: { viewOnce: true } });
   props.isAudio = true;

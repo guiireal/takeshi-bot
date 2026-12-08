@@ -7,6 +7,7 @@
  * @author Dev Gui
  */
 import makeWASocket, {
+  Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
   migrateAuthState,
@@ -137,6 +138,9 @@ export async function connect() {
     makeWASocket({
       auth: auth.state,
       version,
+      // WhatsApp não entrega visualização única para aparelho Web.
+      // Android recebe a mídia. Sessão já pareada como Web precisa parear de novo.
+      browser: Browsers.android("Chrome"),
       logger,
       autoConnect: false,
       emitOwnEvents: false,

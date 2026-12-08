@@ -8,7 +8,10 @@ import {
   WarningError,
 } from "../../errors/index.js";
 import { getRandomName } from "../../utils/index.js";
-import { getViewOnceMessage } from "../../utils/viewOnceCache.js";
+import {
+  getViewOnceMessage,
+  unwrapMessageContent,
+} from "../../utils/viewOnceCache.js";
 
 export default {
   name: "revelar",
@@ -34,13 +37,11 @@ export default {
     sendReply,
   }) => {
     if (!isImage && !isVideo && !isAudio) {
-      const contextInfo = webMessage?.message?.extendedTextMessage?.contextInfo;
-      const quotedMessage = contextInfo?.quotedMessage;
+      const contextInfo = unwrapMessageContent(webMessage?.message).message
+        ?.extendedTextMessage?.contextInfo;
       const content =
-        quotedMessage?.viewOnceMessage?.message ||
-        quotedMessage?.viewOnceMessageV2?.message ||
-        quotedMessage?.viewOnceMessageV2Extension?.message ||
-        quotedMessage;
+        unwrapMessageContent(contextInfo?.quotedMessage).message ||
+        contextInfo?.quotedMessage;
       const text =
         content?.conversation ||
         content?.extendedTextMessage?.text ||
@@ -86,7 +87,7 @@ export default {
 
         if (!inputPath) {
           throw new WarningError(
-            "Não consegui obter o áudio. Responda diretamente à mensagem original e tente novamente."
+            "Não consegui obter o áudio. O WhatsApp não entregou essa visualização única para o aparelho conectado."
           );
         }
 
@@ -94,6 +95,12 @@ export default {
         await sendSuccessReact();
       } else if (isImage) {
         inputPath = await downloadImage(webMessage, "input");
+
+        if (!inputPath) {
+          throw new WarningError(
+            "Não consegui obter a imagem. O WhatsApp não entregou essa visualização única para o aparelho conectado.",
+          );
+        }
 
         await new Promise((resolve, reject) => {
           exec(
@@ -112,6 +119,12 @@ export default {
         await sendSuccessReact();
       } else if (isVideo) {
         inputPath = await downloadVideo(webMessage, "input");
+
+        if (!inputPath) {
+          throw new WarningError(
+            "Não consegui obter o vídeo. O WhatsApp não entregou essa visualização única para o aparelho conectado.",
+          );
+        }
 
         await new Promise((resolve, reject) => {
           exec(
