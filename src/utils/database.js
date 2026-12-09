@@ -23,6 +23,7 @@ const CONFIG_FILE = "config";
 const EXIT_GROUPS_FILE = "exit-groups";
 const GROUP_RESTRICTIONS_FILE = "group-restrictions";
 const INACTIVE_GROUPS_FILE = "inactive-groups";
+const LEVELING_FILE = "leveling";
 const MUTE_FILE = "muted";
 const ONLY_ADMINS_FILE = "only-admins";
 const PREFIX_GROUPS_FILE = "prefix-groups";
@@ -606,3 +607,71 @@ export function getExitMessage() {
   return config.exit_message || DEFAULT_EXIT_MESSAGE;
 }
 
+const LEVEL_XP_BASE = 100;
+
+/**
+ * Nível a partir do XP total: o nível 1 pede 100 XP e cada próximo
+ * pede 50% a mais que o anterior.
+ */
+export function getLevelFromXp(xp) {
+  let level = 0;
+  let currentXp = Number(xp) || 0;
+  let neededXp = LEVEL_XP_BASE;
+
+  while (currentXp >= neededXp) {
+    currentXp -= neededXp;
+    level += 1;
+    neededXp = Math.ceil(neededXp * 1.5);
+  }
+
+  return { level, currentXp, neededXp };
+}
+
+export function isLevelingEnabled(groupId) {
+  return readJSON(LEVELING_FILE, {})[groupId]?.enabled === true;
+}
+
+export function setLevelingEnabled(groupId, enabled) {
+  const leveling = readJSON(LEVELING_FILE, {});
+  leveling[groupId] ||= { enabled: false, members: {} };
+  leveling[groupId].enabled = enabled;
+  writeJSON(LEVELING_FILE, leveling, {});
+}
+
+/**
+ * Soma 1 XP ao membro se os níveis estiverem ligados no grupo.
+ * Retorna o XP novo, ou null quando está desligado.
+ */
+export function addMessageXp(groupId, memberId, name) {
+  const leveling = readJSON(LEVELING_FILE, {});
+  const group = leveling[groupId];
+
+  if (!group?.enabled) {
+    return null;
+  }
+
+  group.members ||= {};
+  const member = group.members[memberId] || { xp: 0 };
+  member.xp = (Number(member.xp) || 0) + 1;
+  if (name) member.name = name;
+  group.members[memberId] = member;
+  writeJSON(LEVELING_FILE, leveling, {});
+
+  return member.xp;
+}
+
+export function getMemberXp(groupId, memberId) {
+  return Number(readJSON(LEVELING_FILE, {})[groupId]?.members?.[memberId]?.xp) || 0;
+}
+
+export function getLevelingRank(groupId, limit = 10) {
+  return Object.entries(readJSON(LEVELING_FILE, {})[groupId]?.members || {})
+    .map(([memberId, { xp, name }]) => ({
+      memberId,
+      name,
+      xp: Number(xp) || 0,
+      level: getLevelFromXp(xp).level,
+    }))
+    .sort((a, b) => b.xp - a.xp)
+    .slice(0, limit);
+}

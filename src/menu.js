@@ -43,9 +43,11 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}fakechat
 ▢ • ${prefix}gerarlink
 ▢ • ${prefix}info
+▢ • ${prefix}level
 ▢ • ${prefix}meulid
 ▢ • ${prefix}perfil
 ▢ • ${prefix}ping
+▢ • ${prefix}rank
 ▢ • ${prefix}rawmessage
 ▢ • ${prefix}rename
 ▢ • ${prefix}removebg
@@ -194,6 +196,7 @@ export function adminMenuMessage(groupJid) {
 ▢ • ${prefix}hidetag
 ▢ • ${prefix}legendabv
 ▢ • ${prefix}legendasaiu
+▢ • ${prefix}leveling (1/0)
 ▢ • ${prefix}limparchat
 ▢ • ${prefix}linkgrupo
 ▢ • ${prefix}listautoresponder

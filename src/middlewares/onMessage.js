@@ -18,6 +18,7 @@ import { errorLog, infoLog } from "../utils/logger.js";
 import { recordMessageEnvelope } from "../utils/messageEnvelopeRegistry.js";
 import { hasPaymentMessage } from "../utils/paymentMessage.js";
 import { handleAfkReferences } from "./afkHandler.js";
+import { handleLeveling } from "./levelingHandler.js";
 import { customMiddleware } from "./customMiddleware.js";
 import { messageHandler } from "./messageHandler.js";
 
@@ -100,6 +101,11 @@ export async function onMessage({ socket, event, startProcess }) {
     });
 
     await handleAfkReferences({ webMessage, commonFunctions });
+
+    // Falha no XP nunca impede o comando de rodar.
+    await handleLeveling({ webMessage, commonFunctions }).catch((error) =>
+      errorLog(`Erro ao somar XP: ${error.message}`),
+    );
 
     await dynamicCommand(commonFunctions, startProcess);
   } catch (error) {
