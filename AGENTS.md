@@ -15,7 +15,7 @@ For installation walkthroughs and end-user tutorials, see `README.md`.
 
 ## PROJECT_OVERVIEW
 
-**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.1.0.
+**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.2.0.
 
 Core principles:
 
@@ -67,6 +67,10 @@ High-value architectural notes:
 - `src/services/interactiveMessages.js` builds native buttons/lists/carousels
   (`interactiveMessage`/`nativeFlowMessage`) from the legacy `buttons` /
   `interactiveButtons` / `sections` / `cards` DSL — no Baileys patch needed.
+  `wa.js` relays them with the `<biz>` node from Baileys' `getBizNodeForMessage`
+  (native_flow forced to `mixed`, plus `biz_bot` in private chats). The native
+  Baileys 7.2 keys (`interactive`, `list`, `replyButtons`, `template`) are not
+  part of that DSL and go straight to `sendMessage`, which adds `<biz>` itself.
 - TIMEOUT_IN_MILLISECONDS_BY_EVENT throttles event handling to reduce spam-ban risk
 - `badMacHandler` is a defensive net for Signal/session-decrypt errors
 - `loadCommonFunctions.js` is the main injection layer for command helpers
@@ -275,8 +279,11 @@ Project-level scripts:
 
 ## BAILEYS_INTEGRATION
 
-The bot runs on `baileys@7.1.0` from the npm registry. There is **no patched
-dependency** and nothing is committed under `node_modules/`.
+The bot runs on `baileys@7.2.0` from the npm registry. There is **no patched
+dependency** and nothing is committed under `node_modules/`. Since 7.2.0 the
+protobuf comes from `protococktail` and already knows the audio sticker
+(fields 134/26) and `CHAT_THEME_SETTING`, so the old `protoExtensions.js` was
+removed: do not re-add encoder patches.
 
 Auth uses `useSqliteAuthState` with a `node:sqlite` handle, so Termux does not
 compile `better-sqlite3`. The socket is created with `autoConnect: false` and
@@ -285,10 +292,14 @@ and `multideviceMismatch` destroy the socket.
 
 `src/services/wa.js` only adds what `sendMessage` does not build: interactive
 buttons, lists and carousels (`relayMessage`), audio stickers, GIF dimensions
-and the rich-response stanza type. Group entry and exit arrive as
+and the rich-response stanza type. Audio stickers carry what iOS and WhatsApp
+Web need: `ptt: false` on the sticker audio, `seconds` and a 64-bar `waveform`
+(ffmpeg, `getAudioInfo`), WebP `width`/`height`/`isAnimated`, `stickerSentTs`,
+the sticker also in the top-level field, `messageContextInfo.messageSecret`
+and a generated message id. Group entry and exit arrive as
 `group-participants.update`, not as a message.
 
-Anti-stealth stays idle. Baileys 7.1.0 does not emit the raw
+Anti-stealth stays idle. Baileys 7.2.0 does not emit the raw
 `message.decrypt_failed.skmsg` stanza with author and id. A generic decrypt
 failure is not treated as an attack.
 

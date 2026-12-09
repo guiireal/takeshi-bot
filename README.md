@@ -2,13 +2,13 @@
 
 ![Takeshi Bot](./assets/images/takeshi-bot.png)
 
-[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.0.0-blue)](https://github.com/guiireal/takeshi-bot)
+[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.1.0-blue)](https://github.com/guiireal/takeshi-bot)
 [![Tests](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml/badge.svg)](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml)
 
 > Base para bots de WhatsApp multifuncional com diversos comandos prontos.
 
 [![Node.js](https://img.shields.io/badge/Node.js-26-green?logo=node.js)](https://nodejs.org/en)
-[![Baileys](https://img.shields.io/badge/Baileys-7.1.0-green?logo=whatsapp)](https://baileys.wiki/)
+[![Baileys](https://img.shields.io/badge/Baileys-7.2.0-green?logo=whatsapp)](https://baileys.wiki/)
 [![FFMPEG](https://img.shields.io/badge/FFMPEG-Latest-orange?logo=ffmpeg)](https://ffmpeg.org/)
 [![Spider X API](https://img.shields.io/badge/Spider_X-API-green?logo=api)](https://api.spiderx.com.br)
 
@@ -570,6 +570,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Definir mensagem de boas vindas | Admin | ❌ |
 | Definir mensagem de saída | Admin | ❌ |
 | Ligar/desligar boas vindas | Admin | ❌ |
+| Ligar/desligar níveis e ranking | Admin | ❌ |
 | Ligar/desligar saída de grupo | Admin | ❌ |
 | Limpar chat | Admin | ❌ |
 | Marcar ausência (AFK) | Admin | ❌ |
@@ -620,6 +621,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Informações de um comando | Membro | ❌ |
 | Instagram download | Membro | ✅ |
 | Jogo Tubes (Web View) | Membro | ❌ |
+| Nível e ranking do grupo | Membro | ❌ |
 | Ping | Membro | ❌ |
 | Pinterest download | Membro | ✅ |
 | Play vídeo | Membro | ✅ |
@@ -669,7 +671,9 @@ Use `/stickeraudio` ou `/audiosticker` com o prefixo do seu grupo:
 
 - Envie uma imagem com a legenda `/stickeraudio Evidências` para buscar pelo nome ou `/stickeraudio https://youtu.be/mW8o_WDL91o` para usar o áudio desse vídeo. Os mesmos comandos funcionam ao responder a uma figurinha e usam até 30 segundos da música.
 - Para usar um áudio já enviado no WhatsApp, responda a ele com a imagem e apenas `/stickeraudio` na legenda. Sem nome ou link, a imagem precisa responder a um áudio.
-- Envie ou responda a um vídeo com som de até 10 segundos usando `/stickeraudio` para criar uma figurinha animada com o áudio do vídeo.
+- Envie ou responda a um vídeo com som usando `/stickeraudio` para criar uma figurinha animada com o áudio do vídeo. Vídeos com mais de 10 segundos são cortados: ficam os primeiros 10.
+
+A figurinha com áudio toca no Android, no iPhone e no WhatsApp Web.
 
 Somente a busca ou o download de músicas do YouTube requer a Spider X API. Os demais modos não precisam da API. Áudios e vídeos de visualização única não são aceitos neste comando.
 
@@ -677,12 +681,14 @@ Somente a busca ou o download de músicas do YouTube requer a Spider X API. Os d
 
 Apaga figurinhas com áudio cujo som bate com um gemidão cadastrado. As outras figurinhas com áudio continuam (para apagar todas, use `/anti-sticker-audio 1`).
 
-1. Instale o [sonik](https://github.com/Irithell/sonik) **v0.2.4** e o `fpcalc` **1.6 ou mais novo** (Chromaprint). O `ffmpeg` o bot já usa. O bot procura os dois primeiro na pasta `bin/` dele e depois no PATH do sistema.
+1. Instale o [sonik](https://github.com/Irithell/sonik) **v0.3.3** e o `fpcalc` **1.6 ou mais novo** (Chromaprint). O `ffmpeg` o bot já usa. O bot procura os dois primeiro na pasta `bin/` dele e depois no PATH do sistema.
+
+   Use os binários **`-managed`** da release: neles o `sonik update` não acessa a internet, então o binário só muda quando você trocar o arquivo. A v0.3.3 foi recompilada a partir do código-fonte e bateu byte a byte com esses binários.
 
    **Windows**
 
    - No terminal: `winget install AcoustID.Chromaprint` (instala o `fpcalc`).
-   - Baixe o `sonik-windows-amd64.exe` da [release v0.2.4](https://github.com/Irithell/sonik/releases/tag/v0.2.4), renomeie para `sonik.exe` e coloque na pasta `bin/` do bot (crie a pasta se não existir).
+   - Baixe o `sonik-windows-amd64-managed.exe` da [release v0.3.3](https://github.com/Irithell/sonik/releases/tag/v0.3.3), renomeie para `sonik.exe` e coloque na pasta `bin/` do bot (crie a pasta se não existir).
    - Feche e abra o terminal antes de iniciar o bot.
 
    **Termux**
@@ -693,7 +699,7 @@ Apaga figurinhas com áudio cujo som bate com um gemidão cadastrado. As outras 
    sonik version
    ```
 
-   O pacote já traz o `fpcalc` 1.6.2. O `sonik version` deve mostrar `v0.2.4`; se um `pkg upgrade` futuro trouxer outra versão, ela não foi conferida.
+   O pacote já traz o `fpcalc` 1.6.2 e é compilado do código-fonte em modo `managed`. O `sonik version` deve mostrar `v0.3.3`. Para atualizar, use `pkg upgrade sonik`.
 
    **VPS (Debian/Ubuntu)**
 
@@ -705,24 +711,33 @@ Apaga figurinhas com áudio cujo som bate com um gemidão cadastrado. As outras 
    curl -fsSLO $C/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz
    tar xzf chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz
    sudo mv chromaprint-fpcalc-1.6.2-linux-x86_64/fpcalc /usr/local/bin/
-   S=https://github.com/Irithell/sonik/releases/download/v0.2.4
-   curl -fsSLo sonik $S/sonik-linux-amd64
+   S=https://github.com/Irithell/sonik/releases/download/v0.3.3
+   curl -fsSLo sonik $S/sonik-linux-amd64-managed
    sha256sum sonik
    chmod +x sonik && sudo mv sonik /usr/local/bin/
    ```
 
-   O `sha256sum` deve mostrar `48a6a11964200a923e865255b5f72173abb895a5ae3366eaf89f8f726d072a1e` (amd64) ou `9f71360d9fb10c45abe49e9669dd95df97d354a102581cc39016d0bdebbf45c6` (arm64). Não use o `fpcalc` do `apt` (`libchromaprint-tools`): até a versão 1.5 ele falha com `Error decoding audio frame (End of file)`.
+   O `sha256sum` deve mostrar `c917a511b53183e0f894880906b9b59e13a9702f627176c8a80a79649d60e404` (amd64) ou `ff06fea6d3f25a0d6ada556dbe0fc768ea87463c0298b12af8a7dd66ccc18263` (arm64). Não use o `fpcalc` do `apt` (`libchromaprint-tools`): até a versão 1.5 ele falha com `Error decoding audio frame (End of file)`.
 
    **Hosts (Pterodactyl e similares, sem acesso root)**
 
-   - No seu computador, baixe o [`sonik-linux-amd64`](https://github.com/Irithell/sonik/releases/download/v0.2.4/sonik-linux-amd64) e o [`chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz`](https://github.com/acoustid/chromaprint/releases/download/v1.6.2/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz). Extraia o `.tar.gz` (o Windows 10+ abre com `tar -xzf` no terminal ou com o 7-Zip).
-   - Renomeie o `sonik-linux-amd64` para `sonik` (sem extensão) e envie ele e o `fpcalc` para a pasta `bin/` do bot, pelo gerenciador de arquivos do painel ou por SFTP.
+   - No seu computador, baixe o [`sonik-linux-amd64-managed`](https://github.com/Irithell/sonik/releases/download/v0.3.3/sonik-linux-amd64-managed) e o [`chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz`](https://github.com/acoustid/chromaprint/releases/download/v1.6.2/chromaprint-fpcalc-1.6.2-linux-x86_64.tar.gz). Extraia o `.tar.gz` (o Windows 10+ abre com `tar -xzf` no terminal ou com o 7-Zip).
+   - Renomeie o `sonik-linux-amd64-managed` para `sonik` (sem extensão) e envie ele e o `fpcalc` para a pasta `bin/` do bot, pelo gerenciador de arquivos do painel ou por SFTP.
    - Reinicie o bot. Ele mesmo dá a permissão de execução aos dois arquivos.
 
-   Em qualquer ambiente, não rode `sonik update`: a v0.2.4 foi conferida contra o código-fonte, versões novas não.
+   **Já usava a v0.2.4?** Troque só o binário `sonik` (o `fpcalc` continua valendo). A v0.2.4 continua funcionando, mas a v0.3.3 informa quanto do áudio bateu (`coverage`) e o bot usa isso para não apagar uma figurinha que só tem um trecho curto parecido.
 2. Um admin liga no grupo com `/anti-gemidao 1`.
 
 Os gemidões conhecidos já vêm em `assets/sonik/gemidao.json` (só as impressões digitais, não o áudio) e chegam pelas atualizações do bot. O bot reconhece o mesmo áudio (cortado, comprimido ou com tom alterado), não qualquer áudio parecido. Admins e o dono não são afetados, como nos outros anti.
+
+### Níveis e ranking
+
+Com `/leveling 1`, um admin liga os níveis no grupo. Cada membro ganha 1 XP por mensagem, no máximo uma vez a cada 30 segundos (flood não sobe ninguém). O nível 1 pede 100 XP e cada nível seguinte pede 50% a mais. O bot avisa no grupo quando alguém sobe de nível.
+
+- `/level`: seu nível e quanto falta para o próximo.
+- `/rank`: os 10 membros com mais XP, pelo nome (sem mostrar o número de ninguém).
+
+Os dados ficam em `database/leveling.json`. Baseado na contribuição de [JohnEdwardMS](https://github.com/JohnEdwardMS).
 
 ### Revelar mensagens
 
@@ -1118,6 +1133,8 @@ export async function customMiddleware({ type, commonFunctions }) {
 ## Atualizar o bot
 
 Execute `bash update.sh`
+
+O script mescla a versão oficial com as suas alterações: comandos que você criou ou editou continuam no lugar. Se o mesmo trecho de um arquivo foi mudado por você e pelo bot oficial, ele pergunta o que fazer; ao aceitar a versão oficial, suas alterações ficam guardadas em um branch `backup-antes-da-atualizacao-...`. Quando as dependências mudam (como nesta versão, que sobe a Baileys para a 7.2.0), ele já roda o `npm install`.
 
 ## Testes
 

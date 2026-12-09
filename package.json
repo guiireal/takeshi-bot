@@ -1,6 +1,6 @@
 {
   "name": "takeshi-bot",
-  "version": "9.0.0",
+  "version": "9.1.0",
   "description": "Um bot de WhatsApp multifunções.",
   "main": "index.js",
   "type": "module",
@@ -18,7 +18,7 @@
   "dependencies": {
     "@cacheable/node-cache": "^3.0.0",
     "axios": "^1.14.0",
-    "baileys": "7.1.0",
+    "baileys": "7.2.0",
     "boxen": "^8.0.1",
     "chalk": "^6.0.0",
     "correios-brasil": "^3.0.6",
