@@ -4,7 +4,7 @@
  *
  * Precisa de `sonik`, `ffmpeg` e `fpcalc` 1.6+ no PATH ou, para `sonik` e `fpcalc`,
  * na pasta bin/ do bot (ver README, seção Anti-gemidão).
- * Versão verificada contra o código-fonte: v0.2.4 (não rode `sonik update`).
+ * Versão verificada contra o código-fonte: v0.3.3, build "managed" (o `sonik update` não acessa a rede).
  *
  * @author Dev Gui
  */
@@ -23,6 +23,11 @@ export const GEMIDAO_STORE = path.join(ASSETS_DIR, "sonik", "gemidao.json");
 // shortcut: chute sem calibração (o sonik dá ~0.6 entre áudios diferentes e ~0.95 no mesmo);
 // rodar `sonik calibrate` com figurinhas reais e ajustar.
 const GEMIDAO_MIN_SIMILARITY = 0.8;
+
+// sonik 0.3+: fração do áudio mais curto que o alinhamento cobriu. Abaixo disso
+// a nota alta vem de um trecho pequeno. A 0.2.4 não manda o campo e segue só pela nota.
+// shortcut: chute sem calibração; ajustar com `sonik calibrate` se aparecer falso positivo.
+const GEMIDAO_MIN_COVERAGE = 0.5;
 
 /**
  * Binário na pasta bin/ do bot (hosts sem acesso root), ou undefined para usar o do PATH.
@@ -100,7 +105,8 @@ export async function isGemidao(audio) {
 
     return (
       data.top_match?.label === GEMIDAO_LABEL &&
-      data.top_match.similarity >= GEMIDAO_MIN_SIMILARITY
+      data.top_match.similarity >= GEMIDAO_MIN_SIMILARITY &&
+      (data.top_match.coverage ?? 1) >= GEMIDAO_MIN_COVERAGE
     );
   } catch (error) {
     errorLog(`Erro ao verificar gemidão: ${error.message}`);
