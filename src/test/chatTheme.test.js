@@ -98,8 +98,8 @@ it("faz upload da imagem e publica no grupo como chat_theme", async () => {
   );
   assert.equal(calls.publish.groupJid, "123@g.us");
   assert.equal(calls.publish.options.additionalAttributes.type, "media");
-  assert.equal(calls.publish.options.additionalAttributes.mediatype, "chat_theme");
-  assert.equal(calls.publish.options.additionalAttributes["decrypt-fail"], "hide");
+  assert.equal(calls.publish.options.encAttributes.mediatype, "chat_theme");
+  assert.equal(calls.publish.options.encAttributes["decrypt-fail"], "hide");
   const setting = calls.publish.message.protocolMessage.chatThemeSetting;
   assert.equal(setting.colorSchemeId, "Pink");
   assert.equal(setting.customImage.directPath, "/v/t62/abc");
