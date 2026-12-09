@@ -2,7 +2,7 @@
 
 # Script de atualização automática do bot
 # Autor: Dev Gui
-# Versão: 1.0.0
+# Versão: 1.1.0
 # Compatível com: VPS, WSL2 e Termux
 
 set -e 
@@ -34,6 +34,11 @@ else
     TEMP_DIR="/tmp"
 fi
 
+# Termux e VPS novos não têm identidade no Git, e sem ela o commit falha.
+GIT_ID=()
+git config user.name > /dev/null 2>&1 || GIT_ID+=(-c user.name="Takeshi Bot")
+git config user.email > /dev/null 2>&1 || GIT_ID+=(-c user.email="takeshi-bot@localhost")
+
 print_color() {
     local color=$1
     local message=$2
@@ -51,7 +56,8 @@ print_header() {
 ask_yes_no() {
     local question=$1
     while true; do
-        read -p "$(echo -e "${YELLOW}${question} (s/n): ${NC}")" yn
+        # Sem entrada (EOF), responde "não" em vez de perguntar para sempre.
+        read -p "$(echo -e "${YELLOW}${question} (s/n): ${NC}")" yn || return 1
         case $yn in
             [SsYy]* ) return 0;;
             [NnNn]* ) return 1;;
@@ -220,51 +226,58 @@ show_file_differences() {
     fi
 }
 
+commit_local_changes() {
+    # Suas alterações viram um commit: o merge mescla as duas versões em vez de recusar.
+    if ! git diff-index --quiet HEAD --; then
+        git add -u
+        git "${GIT_ID[@]}" commit -q -m "💾 Alterações locais antes da atualização" --no-verify
+        LOCAL_COMMIT=yes
+        print_color $GREEN "💾 Suas alterações locais foram salvas em um commit antes de mesclar."
+    fi
+}
+
+undo_local_commit() {
+    # Sem atualizar, as alterações voltam a ficar como estavam, fora de commit.
+    if [ "${LOCAL_COMMIT:-}" = "yes" ]; then
+        git reset -q HEAD~1
+    fi
+}
+
 apply_updates() {
     source .update_backup_info
     
     print_color $BLUE "🔄 Aplicando atualizações..."
     
-    git config pull.rebase false 2>/dev/null || true
+    commit_local_changes
+    local before_update=$(git rev-parse HEAD)
     
-    local merge_strategy="ort"
-    if ! git merge -s ort --help &> /dev/null; then
-        merge_strategy="recursive"
-        print_color $YELLOW "ℹ️  Usando estratégia 'recursive' (versão antiga do Git)"
-    fi
-    
-    print_color $YELLOW "🔧 Usando estratégia de merge '$merge_strategy' para mesclar alterações..."
-    
-    if git merge -X $merge_strategy $remote_branch --no-commit --no-ff 2>/dev/null; then
+    if git "${GIT_ID[@]}" merge "$remote_branch" --no-commit --no-ff > /dev/null 2>&1; then
         print_color $GREEN "✅ Merge automático realizado com sucesso!"
         
-        if [[ "${delete_files:-no}" == "yes" ]]; then
-            git diff --name-only HEAD..$remote_branch --diff-filter=D | while read file; do
-                if [ -f "$file" ]; then
-                    rm "$file"
-                    git add "$file"
-                    print_color $GREEN "  🗑️ Arquivo deletado: $file"
-                fi
+        if [[ "${delete_files:-yes}" == "no" ]]; then
+            git diff --name-only "$before_update" "$remote_branch" --diff-filter=D | while read file; do
+                git checkout "$before_update" -- "$file" 2>/dev/null && print_color $BLUE "  📌 Mantido: $file"
             done
         fi
         
-        git commit -m "🤖 Atualização automática via script update.sh" 2>/dev/null || {
+        git "${GIT_ID[@]}" commit -q -m "🤖 Atualização automática via script update.sh" --no-verify 2>/dev/null || {
             print_color $YELLOW "ℹ️ Nenhuma alteração para commit (já estava atualizado)"
         }
         
     else
         print_color $RED "❌ Não foi possível fazer merge automático!"
         
+        local conflicted=$(git diff --name-only --diff-filter=U)
         git merge --abort 2>/dev/null || true
         
-        print_color $YELLOW "🔍 Verificando arquivos com conflito..."
-        
-        local conflicted=$(git diff --name-only HEAD $remote_branch)
-        
-        print_color $RED "⚠️  Os seguintes arquivos têm conflitos que precisam ser resolvidos manualmente:"
-        echo "$conflicted" | while read file; do
-            print_color $RED "  ⚠️  $file"
-        done
+        if [ -z "$conflicted" ]; then
+            print_color $YELLOW "⚠️  O Git recusou a mesclagem. Geralmente é um arquivo seu com o mesmo nome de um arquivo novo do bot oficial."
+        else
+            print_color $RED "⚠️  Os seguintes arquivos foram alterados por você e pelo bot oficial no mesmo trecho:"
+            echo "$conflicted" | while read file; do
+                print_color $RED "  ⚠️  $file"
+            done
+        fi
         
         echo
         print_color $YELLOW "💡 O que fazer agora:"
@@ -274,7 +287,7 @@ apply_updates() {
         echo
         
         echo "Escolha uma opção:"
-        echo "1) Aceitar tudo do bot oficial (CUIDADO: vai sobrescrever suas alterações!)"
+        echo "1) Aceitar tudo do bot oficial (suas alterações ficam guardadas em um branch de backup)"
         echo "2) Manter tudo local (não vai atualizar)"
         echo "3) Cancelar e resolver manualmente"
         
@@ -282,29 +295,47 @@ apply_updates() {
         
         case $choice in
             1)
-                print_color $YELLOW "⚠️  ATENÇÃO: Suas alterações locais serão PERDIDAS!"
+                local backup_branch="backup-antes-da-atualizacao-$(date +%Y%m%d_%H%M%S)"
+                print_color $YELLOW "⚠️  Os arquivos do bot oficial vão substituir os seus."
                 if ask_yes_no "Tem CERTEZA que quer continuar?"; then
-                    git reset --hard $remote_branch
+                    git branch "$backup_branch" HEAD
+                    git reset --hard "$remote_branch"
                     print_color $GREEN "✅ Repositório atualizado com versão remota!"
+                    print_color $BLUE "📦 Suas alterações continuam no branch: $backup_branch"
+                    print_color $BLUE "   Para ver um arquivo antigo: git show $backup_branch:caminho/do/arquivo"
                 else
+                    undo_local_commit
                     print_color $BLUE "ℹ️ Operação cancelada."
                     return 1
                 fi
                 ;;
             2)
+                undo_local_commit
                 print_color $BLUE "ℹ️ Mantendo alterações locais. Repositório não foi atualizado."
                 return 1
                 ;;
             3)
+                undo_local_commit
                 print_color $BLUE "ℹ️ Operação cancelada. Resolva os conflitos manualmente."
                 print_color $YELLOW "💡 Use: git merge $remote_branch"
                 return 1
                 ;;
             *)
+                undo_local_commit
                 print_color $RED "❌ Opção inválida!"
                 return 1
                 ;;
         esac
+    fi
+    
+    # Dependência nova (ex.: versão da Baileys) sem npm install derruba o bot na partida.
+    if ! git diff --quiet "$before_update" HEAD -- package.json package-lock.json 2>/dev/null; then
+        print_color $BLUE "📦 As dependências mudaram. Rodando npm install..."
+        if npm install; then
+            print_color $GREEN "✅ Dependências atualizadas!"
+        else
+            print_color $RED "❌ O npm install falhou. Rode 'npm install' manualmente antes de iniciar o bot."
+        fi
     fi
 }
 
@@ -375,7 +406,7 @@ main() {
         echo
     fi
     
-    if git diff --quiet HEAD $remote_branch 2>/dev/null; then
+    if git merge-base --is-ancestor $remote_branch HEAD 2>/dev/null; then
         print_color $GREEN "✅ Seu bot já está ATUALIZADO!"
         print_color $BLUE "ℹ️  Não há nada para baixar."
         cleanup
@@ -385,9 +416,7 @@ main() {
     show_file_differences
     
     if ask_yes_no "🚀 Deseja APLICAR todas essas atualizações?"; then
-        apply_updates
-        
-        if [ $? -eq 0 ]; then
+        if apply_updates; then
             print_color $GREEN "✅ ATUALIZAÇÃO CONCLUÍDA COM SUCESSO!"
             
             local new_version=$(get_version "package.json")
@@ -397,12 +426,7 @@ main() {
             
             print_color $YELLOW "💡 PRÓXIMOS PASSOS:"
             print_color $YELLOW "  1. Verifique se tudo está funcionando corretamente"
-            if [ "$ENV_TYPE" = "termux" ]; then
-                print_color $YELLOW "  2. Execute 'npm install' se houver novas dependências"
-            else
-                print_color $YELLOW "  2. Execute 'npm install' se houver novas dependências"
-            fi
-            print_color $YELLOW "  3. Reinicie o bot se necessário"
+            print_color $YELLOW "  2. Reinicie o bot"
             
             if [ -f .update_backup_info ]; then
                 source .update_backup_info
