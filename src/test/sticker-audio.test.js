@@ -216,12 +216,36 @@ test("mantém o aviso de extração de áudio quando o vídeo está inválido", 
   assert.equal(existsSync(videoPath), false);
 });
 
-test("rejeita vídeo longo ou de visualização única antes do download", async () => {
-  for (const video of [{ seconds: 11 }, { seconds: 1, viewOnce: true }]) {
-    const { props } = propsFor({ videoMessage: video });
-    await assert.rejects(command.handle(props), InvalidParameterError);
-    assert.equal(props.downloadVideo.mock.callCount(), 0);
-  }
+test("rejeita vídeo de visualização única antes do download", async () => {
+  const { props } = propsFor({ videoMessage: { seconds: 1, viewOnce: true } });
+  await assert.rejects(command.handle(props), InvalidParameterError);
+  assert.equal(props.downloadVideo.mock.callCount(), 0);
+});
+
+test("corta vídeo longo nos primeiros 10 segundos", async () => {
+  const { props, videoPath } = propsFor({ videoMessage: { seconds: 12 } });
+  props.downloadVideo.mock.mockImplementation(async () => {
+    await runFile("ffmpeg", [
+      "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=4:duration=12",
+      "-f", "lavfi", "-i", "sine=frequency=440:duration=12",
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "4", "-c:a", "aac", "-shortest", videoPath,
+    ], { windowsHide: true });
+    return videoPath;
+  });
+  props.socket.sendAudioSticker = mock.fn(async (jid, sticker, audio) => {
+    const audioPath = path.join(directory, "voice-long.ogg");
+    await writeFile(audioPath, audio);
+    const { stdout } = await runFile("ffprobe", [
+      "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audioPath,
+    ], { windowsHide: true });
+    assert.ok(Math.abs(Number(stdout) - 10) < 0.6, stdout);
+  });
+
+  await command.handle(props);
+
+  assert.equal(props.socket.sendAudioSticker.mock.callCount(), 1);
+  assert.equal(existsSync(videoPath), false);
+  assert.equal(existsSync(`${videoPath}.trim.mp4`), false);
 });
 
 test("remove vídeo e figurinha quando o envio falha", async () => {

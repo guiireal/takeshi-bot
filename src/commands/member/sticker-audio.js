@@ -1,4 +1,6 @@
-import { readFile, stat } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { readFile, rename, stat } from "node:fs/promises";
+import { promisify } from "node:util";
 import { BOT_EMOJI, BOT_NAME, PREFIX } from "../../config.js";
 import { AudioStickerUploadTooLargeError, InvalidParameterError, WarningError } from "../../errors/index.js";
 import { download, play } from "../../services/spider-x-api.js";
@@ -18,6 +20,21 @@ import stickerCommand from "./sticker.js";
 
 const ANIMATED_STICKER_MAX_BYTES = 990_000;
 const ANIMATED_STICKER_RETRY_MAX_BYTES = 499_000;
+const MAX_VIDEO_SECONDS = 10;
+const runFile = promisify(execFile);
+
+// Vídeo longo não é recusado: fica só com os primeiros segundos.
+async function trimVideo(videoPath) {
+  const trimmedPath = `${videoPath}.trim.mp4`;
+  try {
+    await runFile("ffmpeg", [
+      "-y", "-i", videoPath, "-t", String(MAX_VIDEO_SECONDS), "-c", "copy", trimmedPath,
+    ], { windowsHide: true });
+    await rename(trimmedPath, videoPath);
+  } finally {
+    removeFileIfExists(trimmedPath);
+  }
+}
 
 async function createVoiceBuffer(source, maxSeconds, bitrateKbps) {
   const { audioBuffer, audioPath, oldAudioPath } = await ajustAudioByBuffer(
@@ -42,7 +59,7 @@ export default {
     "strickeraudio", "strikeraudio",
   ],
   usage: `Envie uma imagem com a legenda ${PREFIX}stickeraudio Evidências ou ${PREFIX}stickeraudio https://youtu.be/mW8o_WDL91o. Os mesmos comandos funcionam ao responder a uma figurinha.
-Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Também dá para enviar ou responder a um vídeo de até 10 segundos.`,
+Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Também dá para enviar ou responder a um vídeo: só os primeiros 10 segundos são usados.`,
   handle: async (params) => {
     const {
       socket, remoteJid, webMessage, userLid, fullArgs,
@@ -129,16 +146,15 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
         throw new InvalidParameterError("Envie um vídeo sem visualização única.");
       }
 
-      if (!video.seconds || video.seconds > 10) {
-        throw new InvalidParameterError("Envie um vídeo de até 10 segundos.");
-      }
-
       await sendWaitReact();
       let videoPath;
       const stickerPaths = [];
 
       try {
         videoPath = await downloadVideo(webMessage, getRandomName());
+        if (!video.seconds || video.seconds > MAX_VIDEO_SECONDS) {
+          await trimVideo(videoPath);
+        }
         const videoBuffer = await readFile(videoPath);
         let audioBuffer;
         try {
@@ -147,6 +163,11 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
           if (await hasAudioStream(videoPath).catch(() => undefined) === false) {
             return await stickerCommand.handle({
               ...params,
+              // O vídeo já foi cortado; a figurinha comum recusaria pela duração original.
+              webMessage: {
+                ...webMessage,
+                message: { videoMessage: { ...video, seconds: Math.min(video.seconds || 1, MAX_VIDEO_SECONDS) } },
+              },
               isImage: false,
               isVideo: true,
               sendWaitReact: async () => {},
