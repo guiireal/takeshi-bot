@@ -9,12 +9,12 @@ import {
   setGroupChatTheme,
 } from "../services/chat-theme.js";
 
-it("normaliza nomes de tema e aceita hex/ARGB", () => {
+it("normaliza nomes de tema e recusa cor em hex", () => {
   assert.equal(resolveChatTheme("royal blue"), "Royal-Blue");
   assert.equal(resolveChatTheme("pink@tonal"), "Pink@Tonal");
   assert.equal(resolveChatTheme("sky-blue@minimal"), "Sky-Blue@Minimal");
-  assert.equal(resolveChatTheme("ff0000"), "#FF0000");
-  assert.equal(resolveChatTheme("#80ff0000"), "#80FF0000");
+  assert.equal(resolveChatTheme("ff0000"), null);
+  assert.equal(resolveChatTheme("#80ff0000"), null);
   assert.equal(resolveChatTheme("Default@Tonal"), null);
   assert.equal(resolveChatTheme("tema inventado"), null);
 });

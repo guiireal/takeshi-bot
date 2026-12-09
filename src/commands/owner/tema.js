@@ -17,8 +17,7 @@ export default {
   usage: `${PREFIX}tema Royal-Blue (ou envie/responda uma imagem)
 
 Temas: ${CHAT_THEMES.join(", ")}.
-Quase todos também têm a versão @Tonal (ex.: Pink@Tonal).
-Também aceita cor em hex/ARGB: #RRGGBB ou #AARRGGBB.`,
+Quase todos também têm a versão @Tonal (ex.: Pink@Tonal).`,
   /**
    * @param {CommandHandleProps} props
    */
@@ -41,7 +40,7 @@ Também aceita cor em hex/ARGB: #RRGGBB ou #AARRGGBB.`,
 
     if (!input && !isImage) {
       throw new InvalidParameterError(
-        `Informe o tema ou envie/responda uma imagem.\n\nExemplo: ${PREFIX}tema Royal-Blue\n\n*Temas*\n${THEME_LIST}\n\nQuase todos também têm a versão @Tonal (ex.: Pink@Tonal) e você pode usar uma cor em hex (#RRGGBB ou #AARRGGBB).`,
+        `Informe o tema ou envie/responda uma imagem.\n\nExemplo: ${PREFIX}tema Royal-Blue\n\n*Temas*\n${THEME_LIST}\n\nQuase todos também têm a versão @Tonal (ex.: Pink@Tonal).`,
       );
     }
 
@@ -49,7 +48,7 @@ Também aceita cor em hex/ARGB: #RRGGBB ou #AARRGGBB.`,
 
     if (input && !theme) {
       throw new InvalidParameterError(
-        `Tema "${input}" não encontrado.\n\n*Temas*\n${THEME_LIST}\n\nQuase todos também têm a versão @Tonal (ex.: Pink@Tonal) e você pode usar uma cor em hex (#RRGGBB ou #AARRGGBB).`,
+        `Tema "${input}" não encontrado.\n\n*Temas*\n${THEME_LIST}\n\nQuase todos também têm a versão @Tonal (ex.: Pink@Tonal).`,
       );
     }
 

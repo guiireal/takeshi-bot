@@ -658,7 +658,6 @@ Somente o dono do bot ou o dono do grupo podem usar `/tema` (aliases: `/temachat
 
 - `/tema Royal-Blue` aplica um tema padrão do WhatsApp.
 - Envie ou responda uma imagem com `/tema` para usá-la como papel de parede. Também dá para combinar: `/tema Pink` na legenda da imagem.
-- `/tema #FF0000` ou `/tema #80FF0000` usa uma cor em hex ou ARGB.
 - Sem argumentos e sem imagem, o bot lista os temas disponíveis.
 
 Temas: `Brown`, `Charcoal-Green`, `Cream`, `Dark-Cerulean`, `Default`, `Default-Blue@Minimal`, `Default-Mono@Minimal`, `Dune-Mono`, `Emerald`, `Lemon`, `Lime`, `Merino-Teal`, `Pearl-Indigo`, `Pearl-Indigo@Minimal`, `Persian-Plum`, `Pink`, `Red`, `Royal-Blue`, `Sky-Blue@Minimal`, `Sunrise-Orange`, `Sunset-Orange`, `Tyrian-Purple`, `Warm-Yellow` e `WhatsApp-Green`. Quase todos também têm a versão `@Tonal` (ex.: `Pink@Tonal`). Fora os temas padrão, alguns são de teste beta do WhatsApp e podem não aparecer em todos os aparelhos.

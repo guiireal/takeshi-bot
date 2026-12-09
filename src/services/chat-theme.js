@@ -46,18 +46,11 @@ const TONAL_THEMES = CHAT_THEMES.filter(
 const ALL_THEMES = [...CHAT_THEMES, ...TONAL_THEMES];
 
 /**
- * Normaliza o nome do tema (sem diferenciar maiúsculas, espaço vira hífen)
- * ou aceita cor em hex/ARGB (#RRGGBB ou #AARRGGBB).
+ * Normaliza o nome do tema (sem diferenciar maiúsculas, espaço vira hífen).
  * @returns {string|null}
  */
 export function resolveChatTheme(input) {
-  const value = String(input || "").trim();
-
-  if (/^#?([0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) {
-    return value.startsWith("#") ? value.toUpperCase() : `#${value.toUpperCase()}`;
-  }
-
-  const normalized = value.replace(/\s+/g, "-").toLowerCase();
+  const normalized = String(input || "").trim().replace(/\s+/g, "-").toLowerCase();
 
   return ALL_THEMES.find((theme) => theme.toLowerCase() === normalized) ?? null;
 }
