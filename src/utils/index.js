@@ -601,6 +601,34 @@ export async function ajustAudioByBuffer(audioBuffer, isPtt = true, maxSeconds, 
   }
 }
 
+// Duração e waveform (64 barras de 0 a 100) que o iOS e o WhatsApp Web exigem na figurinha com áudio.
+export async function getAudioInfo(audioBuffer) {
+  const inputPath = path.resolve(TEMP_DIR, getRandomName("bin"));
+  try {
+    await fs.promises.writeFile(inputPath, audioBuffer);
+    const { stdout } = await runFile("ffmpeg", [
+      "-v", "error", "-i", inputPath, "-ac", "1", "-ar", "8000", "-f", "f32le", "-",
+    ], { encoding: "buffer", maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    const total = Math.floor(stdout.length / 4);
+    if (!total) return {};
+    const blockSize = Math.max(1, Math.floor(total / 64));
+    const bars = Array.from({ length: 64 }, (_, bar) => {
+      let sum = 0;
+      for (let i = bar * blockSize; i < Math.min((bar + 1) * blockSize, total); i++) {
+        sum += Math.abs(stdout.readFloatLE(i * 4));
+      }
+      return sum / blockSize;
+    });
+    const loudest = Math.max(...bars) || 1;
+    return {
+      seconds: Math.max(1, Math.round(total / 8000)),
+      waveform: new Uint8Array(bars.map((value) => Math.floor((value / loudest) * 100))),
+    };
+  } finally {
+    removeFileIfExists(inputPath);
+  }
+}
+
 export async function getImageBuffer(url, options = {}) {
   try {
     const defaultOptions = {

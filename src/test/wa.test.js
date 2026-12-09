@@ -1,10 +1,16 @@
 import assert from "node:assert";
-import { mkdir, readFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
 import { describe, it } from "node:test";
 import { proto } from "baileys";
 import { TEMP_DIR } from "../config.js";
 import { createSocketAdapter } from "../services/wa.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
+
+const runFile = promisify(execFile);
 
 function createClientSpy() {
   const calls = [];
@@ -78,11 +84,78 @@ describe("WhatsApp compatibility adapter", () => {
     // Campo 134 (tag b2 08) com a figurinha e o áudio no campo 26 (tag d2 01).
     assert.ok(bytes.includes(Buffer.from([0xb2, 0x08])));
     assert.ok(bytes.includes(Buffer.from([0xd2, 0x01])));
-    assert.strictEqual(decoded.stickerMessage.audioMessage.ptt, true);
+    // iOS/Web: áudio da figurinha (ptt: false), hora do envio e messageSecret.
+    assert.strictEqual(decoded.stickerMessage.audioMessage.ptt, false);
     assert.strictEqual(
       decoded.audioStickerMessage.message.stickerMessage.audioMessage.ptt,
-      true,
+      false,
     );
+    assert.ok(Number(decoded.stickerMessage.stickerSentTs) > 0);
+    assert.strictEqual(decoded.messageContextInfo.messageSecret.length, 32);
+    assert.ok(calls[0][2].messageId);
+  });
+
+  it("lê dimensões do WebP e duração/waveform do áudio da figurinha", async () => {
+    await mkdir(TEMP_DIR, { recursive: true });
+    const { client, calls } = createClientSpy();
+    client.message.upload = async (source, options) => ({ mimetype: options.mimetype });
+    const socket = createSocketAdapter(client);
+    const dir = await mkdtemp(path.join(tmpdir(), "takeshi-wa-"));
+    try {
+      const stickerPath = path.join(dir, "s.webp");
+      const audioPath = path.join(dir, "a.ogg");
+      await runFile("ffmpeg", ["-f", "lavfi", "-i", "color=red:size=64x48", "-frames:v", "1", stickerPath], { windowsHide: true });
+      await runFile("ffmpeg", ["-f", "lavfi", "-i", "sine=duration=3", "-c:a", "libopus", audioPath], { windowsHide: true });
+
+      await socket.sendAudioSticker("5511999999999@s.whatsapp.net", stickerPath, await readFile(audioPath));
+
+      const { stickerMessage } = calls[0][1];
+      assert.strictEqual(stickerMessage.width, 64);
+      assert.strictEqual(stickerMessage.height, 48);
+      assert.strictEqual(stickerMessage.isAnimated, false);
+      assert.strictEqual(stickerMessage.audioMessage.seconds, 3);
+      assert.strictEqual(stickerMessage.audioMessage.waveform.length, 64);
+      assert.ok(Math.max(...stickerMessage.audioMessage.waveform) === 100);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("põe o nó biz de lista na lista legada", async () => {
+    const { client, calls } = createClientSpy();
+    const socket = createSocketAdapter(client);
+
+    await socket.sendMessage("5511999999999@s.whatsapp.net", {
+      text: "Escolha",
+      buttonText: "Abrir",
+      useLegacyList: true,
+      sections: [{ title: "A", rows: [{ title: "Um", rowId: "1" }] }],
+    });
+
+    const [biz] = calls[0][2].additionalNodes;
+    assert.strictEqual(biz.tag, "biz");
+    assert.strictEqual(biz.content[0].tag, "list");
+    assert.strictEqual(calls[0][2].additionalNodes.length, 1);
+  });
+
+  it("marca native_flow como mixed e biz_bot só no privado", async () => {
+    const { client, calls } = createClientSpy();
+    const socket = createSocketAdapter(client);
+    const content = {
+      text: "Oi",
+      interactiveButtons: [
+        { name: "cta_url", buttonParamsJson: JSON.stringify({ display_text: "Site", url: "https://a.b" }) },
+        { name: "open_webview", buttonParamsJson: "{}" },
+      ],
+    };
+
+    await socket.sendMessage("5511999999999@s.whatsapp.net", content);
+    await socket.sendMessage("123@g.us", content);
+
+    const [privateNodes, groupNodes] = calls.map((call) => call[2].additionalNodes);
+    assert.deepStrictEqual(privateNodes.map((node) => node.tag), ["bot", "biz"]);
+    assert.deepStrictEqual(groupNodes.map((node) => node.tag), ["biz"]);
+    assert.deepStrictEqual(groupNodes[0].content[0].content[0].attrs, { v: "9", name: "mixed" });
   });
 
   it("sends the original MP4 dimensions for GIF playback", async () => {

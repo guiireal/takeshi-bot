@@ -1,7 +1,7 @@
 /**
  * Script de inicialização do bot.
  *
- * Sobe um socket da Baileys 7.1 e deixa a reconexão trivial com a própria
+ * Sobe um socket da Baileys 7.2 e deixa a reconexão trivial com a própria
  * biblioteca. A sessão fica no SQLite do Node, em assets/auth/baileys/.
  *
  * @author Dev Gui

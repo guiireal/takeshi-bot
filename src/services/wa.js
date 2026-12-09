@@ -7,15 +7,19 @@
  *
  * @author Dev Gui
  */
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { generateWAMessageContent, proto } from "baileys";
+import {
+  generateMessageIDV2,
+  generateWAMessageContent,
+  getBizNodeForMessage,
+  proto,
+} from "baileys";
+import webp from "node-webpmux";
 import { AudioStickerUploadTooLargeError } from "../errors/index.js";
 import { rememberAudioSticker } from "../utils/audioSticker.js";
-import { probeMp4Dimensions } from "../utils/index.js";
-import { installProtoExtensions } from "../utils/protoExtensions.js";
+import { getAudioInfo, probeMp4Dimensions } from "../utils/index.js";
 import { buildInteractiveContent } from "./interactiveMessages.js";
-
-installProtoExtensions();
 
 function withRichResponseType(message, options = {}) {
   if (!message?.botForwardedMessage?.message?.richResponseMessage) {
@@ -31,38 +35,43 @@ function withRichResponseType(message, options = {}) {
   };
 }
 
-// A zapo punha esse nó sozinha; a Baileys não, e sem ele o WhatsApp não
-// executa botões native_flow (open_webview, cta_url etc.).
-function withNativeFlowNode(jid, message, options = {}) {
-  const inner = message.viewOnceMessageV2?.message || message;
+// O relayMessage não põe o nó <biz>; sem ele o WhatsApp descarta lista e
+// botões e não executa native_flow (open_webview, cta_url etc.).
+function withBizNode(jid, message, options = {}) {
+  const bizNode = getBizNodeForMessage(message);
 
-  if (!inner.interactiveMessage) {
+  if (!bizNode) {
     return options;
   }
 
+  const flow = bizNode.content[0]?.content?.[0];
+  const isNativeFlow = flow?.tag === "native_flow";
+
+  if (isNativeFlow) {
+    // "mixed" aceita qualquer combinação (cta_url + open_webview); o nome do 1º botão não.
+    flow.attrs = { v: "9", name: "mixed" };
+  }
+
   // Marca o remetente como bot de empresa; os forks só mandam em conversa privada.
-  const botNode = jid.endsWith("@g.us")
-    ? []
-    : [{ tag: "bot", attrs: { biz_bot: "1" } }];
+  const botNode = isNativeFlow && !jid.endsWith("@g.us")
+    ? [{ tag: "bot", attrs: { biz_bot: "1" } }]
+    : [];
 
   return {
     ...options,
-    additionalNodes: [
-      ...(options.additionalNodes || []),
-      ...botNode,
-      {
-        tag: "biz",
-        attrs: {},
-        content: [
-          {
-            tag: "interactive",
-            attrs: { type: "native_flow", v: "1" },
-            content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }],
-          },
-        ],
-      },
-    ],
+    additionalNodes: [...(options.additionalNodes || []), ...botNode, bizNode],
   };
+}
+
+// Dimensões e animação que o iOS/Web leem da figurinha; se falhar, envia sem elas.
+async function stickerInfo(source) {
+  try {
+    const image = new webp.Image();
+    await image.load(typeof source === "string" ? source : Buffer.from(source));
+    return { width: image.width, height: image.height, isAnimated: image.hasAnim };
+  } catch {
+    return {};
+  }
 }
 
 function isUploadTooLarge(error) {
@@ -135,7 +144,7 @@ export function attachSendHelpers(socket) {
       const id = await socket.relayMessage(
         jid,
         interactive,
-        withNativeFlowNode(jid, interactive, options),
+        withBizNode(jid, interactive, options),
       );
       return typeof id === "object" && id?.key
         ? id
@@ -164,28 +173,45 @@ export function attachSendHelpers(socket) {
     let audioMessage = audio;
 
     if (audio instanceof Uint8Array || typeof audio === "string") {
-      audioMessage = await uploadPiece(socket, audio, {
-        type: "ptt",
-        mimetype: "audio/ogg; codecs=opus",
-      });
+      audioMessage = {
+        ...(await uploadPiece(socket, audio, {
+          type: "ptt",
+          mimetype: "audio/ogg; codecs=opus",
+        })),
+        ...(await getAudioInfo(await mediaForBaileys(audio)).catch(() => ({}))),
+      };
     }
 
+    const isFile = typeof sticker === "string" || sticker instanceof Uint8Array;
+    // iOS e Web só tocam com o áudio marcado como da figurinha (ptt: false),
+    // os indicadores de tipo e a hora do envio.
     const stickerMessage = {
-      ...(typeof sticker === "string" || sticker instanceof Uint8Array
-        ? await uploadPiece(socket, sticker, {
-            type: "sticker",
-            mimetype: "image/webp",
-          })
+      isAvatar: false,
+      isAiSticker: false,
+      isLottie: false,
+      ...(isFile
+        ? {
+            ...(await uploadPiece(socket, sticker, {
+              type: "sticker",
+              mimetype: "image/webp",
+            })),
+            ...(await stickerInfo(sticker)),
+          }
         : sticker),
+      stickerSentTs: Date.now(),
       contextInfo: undefined,
-      audioMessage,
+      audioMessage: { ...audioMessage, ptt: false },
     };
+    // O Web precisa da figurinha no campo principal e do messageSecret; o
+    // envelope 134 é o que Android e iPhone leem.
     const message = {
       stickerMessage,
       audioStickerMessage: { message: { stickerMessage } },
+      messageContextInfo: { messageSecret: randomBytes(32) },
     };
-    const sent = await socket.relayMessage(jid, message);
-    const id = typeof sent === "object" ? sent?.key?.id || sent?.id : sent;
+    const messageId = generateMessageIDV2(socket.user?.id);
+    const sent = await socket.relayMessage(jid, message, { messageId });
+    const id = (typeof sent === "object" ? sent?.key?.id || sent?.id : sent) || messageId;
 
     rememberAudioSticker(jid, id, message);
 

@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 
 /**
  * Adaptador do `node:sqlite` para o pedaço da API do `better-sqlite3` que
- * `useSqliteAuthState` chama. A Baileys 7.1.0 guarda a sessão nesse formato,
+ * `useSqliteAuthState` chama. A Baileys 7.2.0 guarda a sessão nesse formato,
  * e o Node 26 já traz o SQLite: no Termux ninguém compila addon nativo.
  *
  * @param {string} dbPath
