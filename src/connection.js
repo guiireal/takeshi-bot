@@ -138,9 +138,10 @@ export async function connect() {
     makeWASocket({
       auth: auth.state,
       version,
-      // WhatsApp não entrega visualização única para aparelho Web.
-      // Android recebe a mídia. Sessão já pareada como Web precisa parear de novo.
-      browser: Browsers.android("Chrome"),
+      // WhatsApp não entrega visualização única para aparelho Web, só para Android.
+      // Mas o código de pareamento como Android leva bad-request: pareia como Web
+      // e loga como Android a partir do próximo start.
+      browser: registered ? Browsers.android("Chrome") : Browsers.macOS("Chrome"),
       logger,
       autoConnect: false,
       emitOwnEvents: false,
