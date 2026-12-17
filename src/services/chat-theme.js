@@ -175,7 +175,7 @@ export async function setGroupChatTheme({
 
   return socket.relayMessage(groupJid, message, {
     additionalAttributes: { type: "media" },
-    // mediatype/decrypt-fail vão no <enc>, senão o WhatsApp ignora o tema (patches/baileys+7.2.0.patch).
+    // mediatype/decrypt-fail vão no <enc>, senão o WhatsApp ignora o tema (patches/baileys+7.2.4.patch).
     encAttributes: { mediatype: "chat_theme", "decrypt-fail": "hide" },
   });
 }

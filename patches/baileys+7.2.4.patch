@@ -1,0 +1,24 @@
+diff --git a/node_modules/baileys/lib/Socket/messages-send.js b/node_modules/baileys/lib/Socket/messages-send.js
+index b382ec4..e93b20b 100644
+--- a/node_modules/baileys/lib/Socket/messages-send.js
++++ b/node_modules/baileys/lib/Socket/messages-send.js
+@@ -724,7 +724,7 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
+             }
+         });
+     };
+-    const relayMessageInternal = async (jid, message, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, statusJidList, groupStatus, newsletterSubscriberOnly, newsletterMutation, newsletterMessage, newsletterReactionServerId, newsletterReactionTargetId, groupDirectReceivers, awaitServerAck, encMediaType }) => {
++    const relayMessageInternal = async (jid, message, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, statusJidList, groupStatus, newsletterSubscriberOnly, newsletterMutation, newsletterMessage, newsletterReactionServerId, newsletterReactionTargetId, groupDirectReceivers, awaitServerAck, encMediaType, encAttributes }) => {
+         const meId = assertMeId(authState.creds);
+         const meLid = authState.creds.me?.lid;
+         const isRetryResend = Boolean(participant?.jid);
+@@ -933,6 +933,10 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
+             if (shouldHideDecryptFail(message)) {
+                 extraAttrs['decrypt-fail'] = 'hide';
+             }
++            // takeshi patch: attrs do <enc> que a Baileys não deriva do conteúdo (ex.: chat_theme)
++            if (encAttributes) {
++                Object.assign(extraAttrs, encAttributes);
++            }
+             if (isGroupOrStatus && !isRetryResend) {
+                 const [groupData, senderKeyMap] = await Promise.all([
+                     (async () => {
