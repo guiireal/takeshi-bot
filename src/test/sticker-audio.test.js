@@ -435,3 +435,21 @@ test("rejeita links inválidos ou de outro site antes de chamar a API", async ()
   assert.equal(download.mock.callCount(), 0);
   assert.equal(play.mock.callCount(), 0);
 });
+
+test("o áudio da figurinha nunca começa antes do zero, senão o Android não toca", async () => {
+  const { ajustAudioByBuffer, removeFileIfExists } = await import("../utils/index.js");
+  const wav = path.join(directory, "negative.wav");
+  const source = path.join(directory, "negative.mkv");
+  // Mesmo efeito do HE-AAC de vídeos do WhatsApp: o áudio começa alguns instantes antes do zero.
+  await runFile("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=3:sample_rate=44100", wav]);
+  await runFile("ffmpeg", ["-v", "error", "-y", "-itsoffset", "-0.0005", "-i", wav, "-c", "copy", "-avoid_negative_ts", "disabled", source]);
+
+  const { audioPath, oldAudioPath } = await ajustAudioByBuffer(await readFile(source));
+  try {
+    const { stdout } = await runFile("ffprobe", ["-v", "error", "-show_entries", "format=start_time", "-of", "csv=p=0", audioPath]);
+    assert.ok(Number(stdout) >= 0, `start_time ${stdout.trim()}`);
+  } finally {
+    removeFileIfExists(audioPath);
+    removeFileIfExists(oldAudioPath);
+  }
+});
