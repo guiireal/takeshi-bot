@@ -119,15 +119,12 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
           botName: `${BOT_EMOJI} ${BOT_NAME}`,
         });
 
-        let stickerAudio = audio;
-
-        if (!audio.ptt) {
-          audioPath = await downloadAudio(
-            { ...webMessage, message: quoted },
-            getRandomName(),
-          );
-          stickerAudio = await createVoiceBuffer(await readFile(audioPath));
-        }
+        audioPath = await downloadAudio(
+          { ...webMessage, message: quoted },
+          getRandomName(),
+        );
+        // O som da figurinha vai até 30 s; acima disso a Baileys recusa.
+        const stickerAudio = await createVoiceBuffer(await readFile(audioPath), 30);
 
         await sendSticker(stickerPath, stickerAudio);
       } finally {

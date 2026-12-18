@@ -7,9 +7,10 @@
  *
  * @author Dev Gui
  */
-import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { buffer } from "node:stream/consumers";
 import {
+  downloadContentFromMessage,
   generateMessageIDV2,
   generateWAMessageContent,
   getBizNodeForMessage,
@@ -63,68 +64,28 @@ function withBizNode(jid, message, options = {}) {
   };
 }
 
-// Dimensões e animação que o iOS/Web leem da figurinha; se falhar, envia sem elas.
-async function stickerInfo(source) {
+// Dimensões que o iOS/Web leem da figurinha e a Baileys não preenche; se falhar, envia sem elas.
+async function stickerSize(media) {
   try {
     const image = new webp.Image();
-    await image.load(typeof source === "string" ? source : Buffer.from(source));
-    return { width: image.width, height: image.height, isAnimated: image.hasAnim };
+    await image.load(media);
+    return { width: image.width, height: image.height };
   } catch {
     return {};
   }
 }
 
-function isUploadTooLarge(error) {
-  const message = String(error?.message || error || "");
-  return message.includes("413");
-}
-
-async function mediaForBaileys(source) {
+// O envio nativo só aceita arquivo ou buffer; figurinha/áudio citados vêm como mensagem já enviada.
+async function mediaBuffer(source, type) {
   if (typeof source === "string") {
     return readFile(source);
   }
 
-  if (source instanceof Uint8Array && !Buffer.isBuffer(source)) {
+  if (source instanceof Uint8Array) {
     return Buffer.from(source);
   }
 
-  return source;
-}
-
-async function uploadPiece(socket, source, { type, mimetype }) {
-  if (typeof socket.uploadMedia === "function") {
-    try {
-      const uploaded = await socket.uploadMedia(source, { type, mimetype });
-      return type === "ptt" ? { ...uploaded, ptt: true } : uploaded;
-    } catch (error) {
-      if (isUploadTooLarge(error)) {
-        throw new AudioStickerUploadTooLargeError(type);
-      }
-      throw error;
-    }
-  }
-
-  try {
-    const media = await mediaForBaileys(source);
-    const content =
-      type === "ptt"
-        ? { audio: media, mimetype, ptt: true }
-        : { [type]: media, mimetype };
-    const generated = await generateWAMessageContent(content, {
-      upload: socket.waUploadToServer,
-    });
-
-    if (type === "ptt") {
-      return { ...generated.audioMessage, ptt: true };
-    }
-
-    return generated[`${type}Message`] || generated.stickerMessage;
-  } catch (error) {
-    if (isUploadTooLarge(error)) {
-      throw new AudioStickerUploadTooLargeError(type);
-    }
-    throw error;
-  }
+  return buffer(await downloadContentFromMessage(source, type));
 }
 
 /**
@@ -170,44 +131,55 @@ export function attachSendHelpers(socket) {
   };
 
   socket.sendAudioSticker = async (jid, sticker, audio) => {
-    let audioMessage = audio;
-
-    if (audio instanceof Uint8Array || typeof audio === "string") {
-      audioMessage = {
-        ...(await uploadPiece(socket, audio, {
-          type: "ptt",
-          mimetype: "audio/ogg; codecs=opus",
-        })),
-        ...(await getAudioInfo(await mediaForBaileys(audio)).catch(() => ({}))),
-      };
+    const [stickerMedia, sound] = await Promise.all([
+      mediaBuffer(sticker, "sticker"),
+      mediaBuffer(audio, "audio"),
+    ]);
+    // A Baileys sobe as duas mídias juntas; guarda qual upload falhou para o
+    // sticker-audio reduzir só ela.
+    let failedMedia;
+    const upload = async (filePath, options) => {
+      try {
+        return await socket.waUploadToServer(filePath, options);
+      } catch (error) {
+        failedMedia ??= options.mediaType === "audio" ? "ptt" : "sticker";
+        throw error;
+      }
+    };
+    let content;
+    try {
+      content = await generateWAMessageContent({ sticker: stickerMedia, sound }, { upload, jid });
+    } catch (error) {
+      const message = String(error?.message || error || "");
+      if (message.includes("larger than 1 MB")) {
+        throw new AudioStickerUploadTooLargeError("ptt");
+      }
+      if (failedMedia && message.includes("413")) {
+        throw new AudioStickerUploadTooLargeError(failedMedia);
+      }
+      throw error;
     }
 
-    const isFile = typeof sticker === "string" || sticker instanceof Uint8Array;
-    // iOS e Web só tocam com o áudio marcado como da figurinha (ptt: false),
-    // os indicadores de tipo e a hora do envio.
-    const stickerMessage = {
+    // A Baileys monta e sobe a figurinha com áudio (wrapper 134, isAnimated,
+    // messageSecret). iOS e Web só tocam com o áudio marcado como da figurinha
+    // (ptt: false), duração, waveform, a hora do envio e os indicadores de tipo.
+    const { stickerMessage } = content.audioStickerMessage.message;
+    Object.assign(stickerMessage, {
+      stickerSentTs: Date.now(),
       isAvatar: false,
       isAiSticker: false,
       isLottie: false,
-      ...(isFile
-        ? {
-            ...(await uploadPiece(socket, sticker, {
-              type: "sticker",
-              mimetype: "image/webp",
-            })),
-            ...(await stickerInfo(sticker)),
-          }
-        : sticker),
-      stickerSentTs: Date.now(),
-      contextInfo: undefined,
-      audioMessage: { ...audioMessage, ptt: false },
-    };
-    // O Web precisa da figurinha no campo principal e do messageSecret; o
-    // envelope 134 é o que Android e iPhone leem.
+      ...(await stickerSize(stickerMedia)),
+    });
+    Object.assign(stickerMessage.audioMessage, {
+      ptt: false,
+      ...(await getAudioInfo(sound).catch(() => ({}))),
+    });
+    // O Web precisa da figurinha também no campo principal; Android e iPhone leem o 134.
     const message = {
       stickerMessage,
-      audioStickerMessage: { message: { stickerMessage } },
-      messageContextInfo: { messageSecret: randomBytes(32) },
+      audioStickerMessage: content.audioStickerMessage,
+      messageContextInfo: content.messageContextInfo,
     };
     const messageId = generateMessageIDV2(socket.user?.id);
     const sent = await socket.relayMessage(jid, message, { messageId });
@@ -238,6 +210,7 @@ export function createSocketAdapter(client) {
 
   return attachSendHelpers({
     uploadMedia: client?.message?.upload,
+    waUploadToServer: client?.waUploadToServer,
     async sendMessage(jid, content, options) {
       const result = await client.message.send(
         jid,

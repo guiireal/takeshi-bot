@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { describe, it } from "node:test";
 import { generateWAMessageContent, proto } from "baileys";
 import { TEMP_DIR } from "../config.js";
+import { AudioStickerUploadTooLargeError } from "../errors/index.js";
 import { createSocketAdapter } from "../services/wa.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
 
@@ -61,67 +62,84 @@ describe("WhatsApp compatibility adapter", () => {
     }
   });
 
-  it("preserves the audio sticker wrapper and nested voice note on the wire", async () => {
-    const { client, calls } = createClientSpy();
-    const uploads = [];
-    client.message.upload = async (source, options) => {
-      uploads.push([source, options]);
-      return { mimetype: options.mimetype };
+  // Figurinha e áudio de verdade: a Baileys valida o som (Ogg Opus, até 30 s) antes de subir.
+  async function audioStickerFiles(dir, { audioSeconds = 3 } = {}) {
+    const stickerPath = path.join(dir, "s.webp");
+    const audioPath = path.join(dir, "a.ogg");
+    await runFile("ffmpeg", ["-f", "lavfi", "-i", "color=red:size=64x48", "-frames:v", "1", stickerPath], { windowsHide: true });
+    await runFile("ffmpeg", ["-f", "lavfi", "-i", `sine=duration=${audioSeconds}`, "-c:a", "libopus", audioPath], { windowsHide: true });
+    return { stickerPath, audio: await readFile(audioPath) };
+  }
+
+  function fakeUpload(uploads, reject = () => false) {
+    return async (filePath, { mediaType }) => {
+      uploads.push(mediaType);
+      if (reject(mediaType)) throw new Error("media upload failed with status 413");
+      return { mediaUrl: `https://mmg.invalid/${mediaType}`, directPath: `/${mediaType}` };
     };
-    const socket = createSocketAdapter(client);
-    const jid = "5511999999999@s.whatsapp.net";
-    const sample = Buffer.from("OggS");
-    const result = await socket.sendAudioSticker(jid, "sticker.webp", sample);
+  }
 
-    assert.deepStrictEqual(uploads, [
-      [sample, { type: "ptt", mimetype: "audio/ogg; codecs=opus" }],
-      ["sticker.webp", { type: "sticker", mimetype: "image/webp" }],
-    ]);
-    assert.strictEqual(result.key.id, "message-id");
-    assert.strictEqual(calls.length, 1);
-
-    const { Message } = proto;
-    const bytes = Buffer.from(Message.encode(calls[0][1]).finish());
-    const decoded = Message.decode(bytes);
-    // Campo 134 (tag b2 08) com a figurinha e o áudio no campo 26 (tag d2 01).
-    assert.ok(bytes.includes(Buffer.from([0xb2, 0x08])));
-    assert.ok(bytes.includes(Buffer.from([0xd2, 0x01])));
-    // iOS/Web: áudio da figurinha (ptt: false), hora do envio e messageSecret.
-    assert.strictEqual(decoded.stickerMessage.audioMessage.ptt, false);
-    assert.strictEqual(
-      decoded.audioStickerMessage.message.stickerMessage.audioMessage.ptt,
-      false,
-    );
-    assert.ok(Number(decoded.stickerMessage.stickerSentTs) > 0);
-    assert.strictEqual(decoded.messageContextInfo.messageSecret.length, 32);
-    assert.ok(calls[0][2].messageId);
-  });
-
-  it("lê dimensões do WebP e duração/waveform do áudio da figurinha", async () => {
+  it("monta a figurinha com áudio pela Baileys e completa o que iOS e Web exigem", async () => {
     await mkdir(TEMP_DIR, { recursive: true });
     const { client, calls } = createClientSpy();
-    client.message.upload = async (source, options) => ({ mimetype: options.mimetype });
+    const uploads = [];
+    client.waUploadToServer = fakeUpload(uploads);
     const socket = createSocketAdapter(client);
     const dir = await mkdtemp(path.join(tmpdir(), "takeshi-wa-"));
     try {
-      const stickerPath = path.join(dir, "s.webp");
-      const audioPath = path.join(dir, "a.ogg");
-      await runFile("ffmpeg", ["-f", "lavfi", "-i", "color=red:size=64x48", "-frames:v", "1", stickerPath], { windowsHide: true });
-      await runFile("ffmpeg", ["-f", "lavfi", "-i", "sine=duration=3", "-c:a", "libopus", audioPath], { windowsHide: true });
+      const { stickerPath, audio } = await audioStickerFiles(dir);
+      const result = await socket.sendAudioSticker("5511999999999@s.whatsapp.net", stickerPath, audio);
 
-      await socket.sendAudioSticker("5511999999999@s.whatsapp.net", stickerPath, await readFile(audioPath));
+      assert.deepStrictEqual(uploads.sort(), ["audio", "sticker"]);
+      assert.strictEqual(result.key.id, "message-id");
+      assert.strictEqual(calls.length, 1);
+      assert.ok(calls[0][2].messageId);
 
-      const { stickerMessage } = calls[0][1];
-      assert.strictEqual(stickerMessage.width, 64);
-      assert.strictEqual(stickerMessage.height, 48);
-      assert.strictEqual(stickerMessage.isAnimated, false);
-      assert.strictEqual(stickerMessage.audioMessage.seconds, 3);
-      assert.strictEqual(stickerMessage.audioMessage.waveform.length, 64);
-      assert.ok(Math.max(...stickerMessage.audioMessage.waveform) === 100);
+      const { Message } = proto;
+      const bytes = Buffer.from(Message.encode(calls[0][1]).finish());
+      const decoded = Message.decode(bytes);
+      // Campo 134 (tag b2 08) com a figurinha e o áudio no campo 26 (tag d2 01).
+      assert.ok(bytes.includes(Buffer.from([0xb2, 0x08])));
+      assert.ok(bytes.includes(Buffer.from([0xd2, 0x01])));
+      for (const stickerMessage of [decoded.stickerMessage, decoded.audioStickerMessage.message.stickerMessage]) {
+        assert.strictEqual(stickerMessage.directPath, "/sticker");
+        assert.strictEqual(stickerMessage.width, 64);
+        assert.strictEqual(stickerMessage.height, 48);
+        assert.strictEqual(stickerMessage.isAnimated, false);
+        assert.ok(Number(stickerMessage.stickerSentTs) > 0);
+        // iOS/Web: áudio da figurinha (ptt: false), duração e waveform.
+        assert.strictEqual(stickerMessage.audioMessage.directPath, "/audio");
+        assert.strictEqual(stickerMessage.audioMessage.ptt, false);
+        assert.strictEqual(stickerMessage.audioMessage.seconds, 3);
+        assert.strictEqual(stickerMessage.audioMessage.waveform.length, 64);
+        assert.strictEqual(Math.max(...stickerMessage.audioMessage.waveform), 100);
+      }
+      assert.strictEqual(decoded.messageContextInfo.messageSecret.length, 32);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  for (const media of ["sticker", "audio"]) {
+    it(`diz que foi ${media === "audio" ? "o áudio" : "a figurinha"} que o upload recusou com 413`, async () => {
+      await mkdir(TEMP_DIR, { recursive: true });
+      const { client, calls } = createClientSpy();
+      client.waUploadToServer = fakeUpload([], (type) => type === media);
+      const socket = createSocketAdapter(client);
+      const dir = await mkdtemp(path.join(tmpdir(), "takeshi-wa-"));
+      try {
+        const { stickerPath, audio } = await audioStickerFiles(dir);
+        await assert.rejects(
+          socket.sendAudioSticker("5511999999999@s.whatsapp.net", stickerPath, audio),
+          (error) => error instanceof AudioStickerUploadTooLargeError
+            && error.media === (media === "audio" ? "ptt" : "sticker"),
+        );
+        assert.strictEqual(calls.length, 0);
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    });
+  }
 
   it("põe o nó biz de lista na lista legada", async () => {
     const { client, calls } = createClientSpy();

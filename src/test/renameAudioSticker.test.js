@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, beforeEach, mock, test } from "node:test";
 import { promisify } from "node:util";
 import { proto } from "baileys";
+import { TEMP_DIR } from "../config.js";
 import command from "../commands/member/rename.js";
 import { createSocketAdapter } from "../services/wa.js";
 import {
@@ -19,7 +20,6 @@ import { __clearViewOnceCache } from "../utils/viewOnceCache.js";
 const runFile = promisify(execFile);
 const chatJid = "rename-audio@g.us";
 const sticker = { mimetype: "image/webp", directPath: "/sticker", mediaKey: new Uint8Array(32) };
-const voice = { ptt: true, directPath: "/voice", mediaKey: new Uint8Array(32) };
 const roundTrip = (message) => proto.Message.decode(proto.Message.encode(message).finish());
 const quote = (stanzaId) => ({
   extendedTextMessage: { contextInfo: { stanzaId, quotedMessage: { stickerMessage: sticker } } },
@@ -33,20 +33,32 @@ function fakeClient() {
     sent,
     client: {
       message: {
-        upload: async (_source, { mimetype }) => ({ directPath: "/uploaded", mimetype, mediaKey: new Uint8Array(32) }),
         send: async (_jid, message) => {
           sent.push(message);
           return { id: `SENT_${sent.length}` };
         },
       },
+      waUploadToServer: async (_filePath, { mediaType }) => ({
+        mediaUrl: "https://mmg.invalid/media",
+        directPath: mediaType === "audio" ? "/voice" : "/sticker",
+      }),
     },
   };
+}
+
+// A Baileys sobe a figurinha e o áudio de verdade, então o envio usa arquivos reais.
+async function sendRealAudioSticker(client) {
+  return createSocketAdapter(client).sendAudioSticker(
+    chatJid,
+    path.join(directory, "sticker.webp"),
+    await readFile(path.join(directory, "voice.ogg")),
+  );
 }
 
 // Figurinha com áudio montada pelo próprio sendAudioSticker, como chega pelo WhatsApp.
 async function audioStickerMessage() {
   const { client, sent } = fakeClient();
-  await createSocketAdapter(client).sendAudioSticker(chatJid, sticker, voice);
+  await sendRealAudioSticker(client);
   return roundTrip(sent[0]);
 }
 
@@ -56,6 +68,11 @@ before(async () => {
     "-f", "lavfi", "-i", "color=blue:size=64x64", "-frames:v", "1",
     path.join(directory, "sticker.webp"),
   ], { windowsHide: true });
+  await runFile("ffmpeg", [
+    "-f", "lavfi", "-i", "sine=duration=1", "-c:a", "libopus",
+    path.join(directory, "voice.ogg"),
+  ], { windowsHide: true });
+  await mkdir(TEMP_DIR, { recursive: true });
 });
 
 beforeEach(() => __clearViewOnceCache());
@@ -84,7 +101,7 @@ test("acha o áudio pelo id quando a citação vem sem ele, só no mesmo chat", 
 
 test("guarda o áudio da figurinha que o próprio bot envia", async () => {
   const { client } = fakeClient();
-  const sent = await createSocketAdapter(client).sendAudioSticker(chatJid, sticker, voice);
+  const sent = await sendRealAudioSticker(client);
 
   assert.equal(getQuotedAudioSticker({ message: quote(sent.key.id) }, chatJid)?.directPath, "/voice");
 });

@@ -152,26 +152,17 @@ test("tenta até 990 KB e reduz os quadros se o upload recusar o tamanho", async
 
 test("reduz a mídia recusada com 413 e envia a figurinha uma única vez", async () => {
   const { props, videoPath } = propsFor({ videoMessage: { seconds: 1 } });
-  const stickers = [];
-  const audios = [];
+  // A Baileys sobe as duas mídias juntas (já cifradas); o servidor recusa cada uma
+  // até ela ficar menor que a primeira versão enviada, como um limite de tamanho.
+  const uploads = { sticker: [], audio: [] };
   const send = mock.fn(async () => ({ id: "sent" }));
   props.socket = createSocketAdapter({
-    message: {
-      upload: async (source, { type, mimetype }) => {
-        if (type === "ptt") {
-          audios.push(source.length);
-          if (audios.length === 1) throw new Error("media upload failed with status 413");
-        } else {
-          const image = new webp.Image();
-          await image.load(source);
-          assert.equal(image.width, image.height);
-          assert.equal(image.hasAlpha, false);
-          stickers.push({ path: source, size: (await stat(source)).size });
-          if (stickers.length === 1) throw new Error("media upload failed with status 413");
-        }
-        return { directPath: "/uploaded", mimetype };
-      },
-      send,
+    message: { send },
+    waUploadToServer: async (filePath, { mediaType }) => {
+      const size = (await stat(filePath)).size;
+      uploads[mediaType].push(size);
+      if (size >= uploads[mediaType][0]) throw new Error("media upload failed with status 413");
+      return { mediaUrl: "https://mmg.invalid/media", directPath: "/uploaded" };
     },
   });
 
@@ -179,11 +170,9 @@ test("reduz a mídia recusada com 413 e envia a figurinha uma única vez", async
 
   assert.equal(send.mock.callCount(), 1);
   assert.equal(props.sendSuccessReact.mock.callCount(), 1);
-  assert.equal(stickers.length, 2);
-  assert.ok(stickers[1].size < stickers[0].size);
-  assert.ok(audios[1] < audios[0]);
-  assert.equal(audios[2], audios[1]);
-  assert.ok(stickers.every(({ path }) => !existsSync(path)));
+  // Cada mídia recusada é reduzida uma vez; a outra segue igual.
+  assert.ok(uploads.sticker.at(-1) < uploads.sticker[0]);
+  assert.ok(uploads.audio.at(-1) < uploads.audio[0]);
   assert.equal(existsSync(videoPath), false);
 });
 
@@ -377,7 +366,14 @@ for (const [search, quoted] of [
       caption: `${PREFIX}stickeraudio ${search}`.trimEnd(),
       contextInfo: quoted ? { quotedMessage: { audioMessage } } : undefined,
     } });
-    props.downloadAudio = mock.fn(async () => { throw new Error("Não deve baixar a resposta"); });
+    // Sem busca, baixa o áudio respondido, até nota de voz, para cortar em 30 s.
+    props.downloadAudio = mock.fn(async (message) => {
+      if (search) throw new Error("Não deve baixar a resposta");
+      assert.equal(message.message.audioMessage, audioMessage);
+      const audioPath = path.join(directory, `quoted-${sequence++}.mp3`);
+      await copyFile(path.join(directory, "music.mp3"), audioPath);
+      return audioPath;
+    });
     const imagePath = path.join(directory, `image-${quoted}.png`);
     props.downloadImage = async () => {
       await copyFile(path.join(directory, "image.png"), imagePath);
@@ -390,10 +386,6 @@ for (const [search, quoted] of [
       await image.load(sticker);
       assert.equal(image.width, 512);
       assert.equal(image.frames, undefined);
-      if (!search) {
-        assert.equal(audio, audioMessage);
-        return;
-      }
       const audioPath = path.join(directory, `music-${quoted}.ogg`);
       await writeFile(audioPath, audio);
       const { stdout } = await runFile("ffprobe", [
@@ -413,7 +405,7 @@ for (const [search, quoted] of [
       assert.equal(download.mock.callCount(), 0);
       assert.deepEqual(play.mock.calls.map(({ arguments: args }) => args), search ? [["audio", search]] : []);
     }
-    assert.equal(props.downloadAudio.mock.callCount(), 0);
+    assert.equal(props.downloadAudio.mock.callCount(), search ? 0 : 1);
     assert.equal(props.socket.sendAudioSticker.mock.callCount(), 1);
     assert.equal(existsSync(imagePath), false);
     assert.equal(existsSync(stickerPath), false);
