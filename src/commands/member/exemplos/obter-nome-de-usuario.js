@@ -1,3 +1,4 @@
+import { jidNormalizedUser } from "baileys";
 import { PREFIX } from "../../../config.js";
 
 export default {
@@ -38,9 +39,14 @@ export default {
     }
 
     // Da conta para o @usuario: aceita vários JIDs/LIDs de uma vez.
+    // O bot também passa por aqui: o getUsername() da Baileys 7.2.4 falha lendo a resposta como JSON.
     const target = replyLid || userLid;
-    const [result] = await socket.fetchUsernames(target);
-    const { username: botUsername } = await socket.getUsername();
+    const botJid = jidNormalizedUser(socket.user?.lid || socket.user?.id);
+    const [[result], [bot]] = await Promise.all([
+      socket.fetchUsernames(target),
+      socket.fetchUsernames(botJid),
+    ]);
+    const botUsername = bot?.username;
 
     await sendReply(
       "🔎 *Nome de usuário*\n\n" +
@@ -48,8 +54,7 @@ export default {
         `Bot: ${botUsername ? `*@${botUsername}*` : "não tem"}\n\n` +
         "*Funções usadas:*\n" +
         "• `socket.fetchUsernames(...jids)` - nome de usuário de uma ou mais contas\n" +
-        "• `socket.resolveUsername(nome)` - conta (LID) por trás de um nome de usuário\n" +
-        "• `socket.getUsername()` - nome de usuário do próprio bot\n\n" +
+        "• `socket.resolveUsername(nome)` - conta (LID) por trás de um nome de usuário\n\n" +
         `💡 *Dica:* use \`${PREFIX}obternomedeusuario nome\` para procurar a conta de um nome de usuário.`,
     );
   },
