@@ -16,7 +16,7 @@ Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, sendErrorReply, sendSuccessReply, sendText }) => {
+  handle: async ({ args, sendErrorReply, sendSuccessReply, socket, remoteJid }) => {
     if (args.length !== 2) {
       return await sendErrorReply(
         `Formato incorreto. Use: ${PREFIX}agendarmensagem mensagem / tempo
@@ -50,10 +50,13 @@ Use:\n• 10s para 10 segundos\n• 5m para 5 minutos\n• 2h para 2 horas`
       );
     }
 
-    await sendSuccessReply(`⌚ Mensagem agendada para daqui a ${rawTime}...`);
+    // Agendamento nativo: o WhatsApp guarda e publica na hora, mesmo se o bot reiniciar.
+    await socket.sendMessage(
+      remoteJid,
+      { text: `⏰ *Mensagem agendada:*\n\n${message}` },
+      { scheduledTimestamp: new Date(Date.now() + timeInMs) },
+    );
 
-    setTimeout(async () => {
-      await sendText(`⏰ *Mensagem agendada:*\n\n${message}`);
-    }, timeInMs);
+    await sendSuccessReply(`⌚ Mensagem agendada para daqui a ${rawTime}...`);
   },
 };
