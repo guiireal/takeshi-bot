@@ -11,31 +11,28 @@ export default {
    * @param {CommandHandleProps} props
    */
   handle: async ({ sendReply, sendReact, socket, remoteJid }) => {
-    await sendReact("⏰");
-
-    await delay(3000);
-
-    await sendReply(
-      "Vou agendar uma mensagem para daqui a 1 minuto. Ela aparece como agendada e o próprio WhatsApp publica na hora, mesmo se o bot estiver desligado.",
-    );
-
-    const inOneMinute = new Date(Date.now() + 60_000);
-
+    // Agenda antes de responder, como o /agendar: logo depois de uma resposta, o WhatsApp recusou com 400.
     await socket.sendMessage(
       remoteJid,
       { text: "⏰ Esta mensagem foi agendada 1 minuto atrás!" },
-      { scheduledTimestamp: inOneMinute },
+      { scheduledTimestamp: new Date(Date.now() + 60_000) },
+    );
+
+    await sendReact("⏰");
+
+    await sendReply(
+      "Agendei uma mensagem para daqui a 1 minuto. Ela aparece como agendada e o próprio WhatsApp publica na hora, mesmo se o bot estiver desligado.",
     );
 
     await delay(3000);
-
-    await sendReply("Agora vou agendar outra para daqui a 2 minutos e cancelar em seguida.");
 
     const toCancel = await socket.sendMessage(
       remoteJid,
       { text: "Você não deveria ver esta mensagem 👀" },
       { scheduledTimestamp: new Date(Date.now() + 120_000) },
     );
+
+    await sendReply("Agendei outra para daqui a 2 minutos e vou cancelar em seguida.");
 
     await delay(3000);
 
