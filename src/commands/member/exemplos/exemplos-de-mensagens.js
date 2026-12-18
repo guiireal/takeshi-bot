@@ -52,7 +52,8 @@ export default {
         "*🏷️ STICKER*\n" +
         `• \`${prefix}enviarstickerdearquivo\` - Enviar sticker de arquivo local\n` +
         `• \`${prefix}enviarstickerdeurl\` - Enviar sticker de URL\n` +
-        `• \`${prefix}enviarstickerdebuffer\` - Enviar sticker de buffer\n\n` +
+        `• \`${prefix}enviarstickerdebuffer\` - Enviar sticker de buffer\n` +
+        `• \`${prefix}enviarpacotedefigurinhas\` - Enviar pacote de figurinhas\n\n` +
 
         "*📊 ENQUETE*\n" +
         `• \`${prefix}enviarenquete\` - Enviar enquetes/votações (escolha única ou múltipla)\n\n` +
@@ -72,11 +73,13 @@ export default {
         `• \`${prefix}enviartexto\` - Enviar texto (com/sem menção)\n` +
         `• \`${prefix}enviarresposta\` - Responder mensagens (com/sem menção)\n` +
         `• \`${prefix}enviarreacoes\` - Enviar reações (emojis)\n` +
-        `• \`${prefix}enviarmensagemeditada\` - Enviar mensagens editadas\n\n` +
+        `• \`${prefix}enviarmensagemeditada\` - Enviar mensagens editadas\n` +
+        `• \`${prefix}enviarmensagemagendada\` - Agendar e cancelar mensagens\n\n` +
 
         "*📊 DADOS E METADADOS*\n" +
         `• \`${prefix}obterdadosgrupo\` - Obter dados do grupo (nome, dono, participantes)\n` +
         `• \`${prefix}obtermetadadosmensagem\` - Obter metadados da mensagem\n` +
+        `• \`${prefix}obternomedeusuario\` - Consultar nome de usuário (@username)\n` +
         `• \`${prefix}funcoesgrupo\` - Funções utilitárias de grupo (demonstração)\n` +
         `• \`${prefix}rawmessage\` - Obter dados brutos da mensagem\n\n` +
 
