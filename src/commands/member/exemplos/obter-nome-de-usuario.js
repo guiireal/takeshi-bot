@@ -17,6 +17,7 @@ export default {
     fullArgs,
     replyLid,
     userLid,
+    webMessage,
   }) => {
     await sendReact("🔎");
 
@@ -38,21 +39,31 @@ export default {
       return;
     }
 
+    // O WhatsApp manda o @ de quem enviou junto com a mensagem: participantUsername no grupo,
+    // remoteJidUsername no privado (nas mensagens do próprio bot ali é o @ do destinatário).
+    const { key } = webMessage;
+    const senderUsername = replyLid
+      ? undefined
+      : key.participantUsername || (key.fromMe ? undefined : key.remoteJidUsername);
+
     // Da conta para o @usuario: aceita vários JIDs/LIDs de uma vez.
     // O bot também passa por aqui: o getUsername() da Baileys 7.2.4 falha lendo a resposta como JSON.
-    const target = replyLid || userLid;
+    const target = replyLid || userLid || key.remoteJid;
     const botJid = jidNormalizedUser(socket.user?.lid || socket.user?.id);
     const [[result], [bot]] = await Promise.all([
-      socket.fetchUsernames(target),
+      senderUsername ? [{ username: senderUsername }] : socket.fetchUsernames(target),
       socket.fetchUsernames(botJid),
     ]);
     const botUsername = bot?.username;
+    // null não prova que a pessoa não tem @: o WhatsApp pode simplesmente não informar.
+    const show = (username) => (username ? `*@${username}*` : "o WhatsApp não informou");
 
     await sendReply(
       "🔎 *Nome de usuário*\n\n" +
-        `${replyLid ? "Pessoa respondida" : "Você"}: ${result?.username ? `*@${result.username}*` : "não tem"}\n` +
-        `Bot: ${botUsername ? `*@${botUsername}*` : "não tem"}\n\n` +
+        `${replyLid ? "Pessoa respondida" : "Você"}: ${show(result?.username)}\n` +
+        `Bot: ${show(botUsername)}\n\n` +
         "*Funções usadas:*\n" +
+        "• `webMessage.key.participantUsername` - @ de quem mandou a mensagem no grupo (no privado: `remoteJidUsername`)\n" +
         "• `socket.fetchUsernames(...jids)` - nome de usuário de uma ou mais contas\n" +
         "• `socket.resolveUsername(nome)` - conta (LID) por trás de um nome de usuário\n\n" +
         `💡 *Dica:* use \`${PREFIX}obternomedeusuario nome\` para procurar a conta de um nome de usuário.`,
