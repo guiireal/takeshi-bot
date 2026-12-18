@@ -233,6 +233,10 @@ test("corta vídeo longo nos primeiros 10 segundos", async () => {
     return videoPath;
   });
   props.socket.sendAudioSticker = mock.fn(async (jid, sticker, audio) => {
+    const image = new webp.Image();
+    await image.load(sticker);
+    const animationMs = image.frames.reduce((total, frame) => total + frame.delay, 0);
+    assert.ok(animationMs < 10_000, `animação de ${animationMs} ms congela no WhatsApp`);
     const audioPath = path.join(directory, "voice-long.ogg");
     await writeFile(audioPath, audio);
     const { stdout } = await runFile("ffprobe", [

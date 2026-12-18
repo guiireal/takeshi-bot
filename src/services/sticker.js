@@ -122,7 +122,7 @@ export async function processAnimatedSticker(inputPath, metadata) {
 export async function processAnimatedGifToSticker(
   inputPath,
   metadata,
-  { fps = 15, size = 350, outputSize = size } = {},
+  { fps = 15, size = 350, outputSize = size, seconds } = {},
 ) {
   return new Promise((resolve, reject) => {
     const tempOutputPath = path.resolve(TEMP_DIR, getRandomName("webp"));
@@ -130,7 +130,8 @@ export async function processAnimatedGifToSticker(
     const filter = outputSize === size
       ? `scale=${size}:${size},fps=${fps}`
       : `fps=${fps},scale=${size}:${size},scale=${outputSize}:${outputSize}`;
-    const cmd = `ffmpeg -y -i "${inputPath}" -vf "${filter}" -c:v libwebp -loop 0 -quality 8 -compression_level 6 -method 6 -preset picture -an -f webp "${tempOutputPath}"`;
+    const duration = seconds ? `-t ${seconds} ` : "";
+    const cmd = `ffmpeg -y -i "${inputPath}" -vf "${filter}" ${duration}-c:v libwebp -loop 0 -quality 8 -compression_level 6 -method 6 -preset picture -an -f webp "${tempOutputPath}"`;
 
     exec(cmd, async (error, _, stderr) => {
       try {
