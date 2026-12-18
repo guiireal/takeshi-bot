@@ -4,7 +4,7 @@
  *
  * @author Dev Gui
  */
-import { PREFIX } from "../../config.js";
+import { BOT_EMOJI, PREFIX } from "../../config.js";
 
 export default {
   name: "agendar-mensagem",
@@ -16,12 +16,18 @@ Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`,
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ args, sendErrorReply, sendSuccessReply, socket, remoteJid }) => {
+  handle: async ({
+    args,
+    sendErrorReply,
+    sendSuccessReply,
+    socket,
+    remoteJid,
+  }) => {
     if (args.length !== 2) {
       return await sendErrorReply(
         `Formato incorreto. Use: ${PREFIX}agendarmensagem mensagem / tempo
         
-Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`
+Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`,
       );
     }
 
@@ -40,20 +46,20 @@ Exemplo: ${PREFIX}agendarmensagem Reunião amanhã / 10m`
     } else {
       return await sendErrorReply(
         `Formato de tempo inválido.
-Use:\n• 10s para 10 segundos\n• 5m para 5 minutos\n• 2h para 2 horas`
+Use:\n• 10s para 10 segundos\n• 5m para 5 minutos\n• 2h para 2 horas`,
       );
     }
 
     if (!message || message.trim() === "" || isNaN(timeInMs) || timeInMs <= 0) {
       return await sendErrorReply(
-        "Mensagem inválida ou tempo não especificado corretamente."
+        "Mensagem inválida ou tempo não especificado corretamente.",
       );
     }
 
     // Agendamento nativo: o WhatsApp guarda e publica na hora, mesmo se o bot reiniciar.
     await socket.sendMessage(
       remoteJid,
-      { text: `⏰ *Mensagem agendada:*\n\n${message}` },
+      { text: `${BOT_EMOJI} ⏰ *Mensagem agendada:*\n\n${message}` },
       { scheduledTimestamp: new Date(Date.now() + timeInMs) },
     );
 
