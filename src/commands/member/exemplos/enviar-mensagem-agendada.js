@@ -1,5 +1,5 @@
 import { delay } from "baileys";
-import { PREFIX } from "../../../config.js";
+import { BOT_EMOJI, PREFIX } from "../../../config.js";
 
 export default {
   name: "enviar-mensagem-agendada",
@@ -14,7 +14,7 @@ export default {
     // Agenda antes de responder, como o /agendar: logo depois de uma resposta, o WhatsApp recusou com 400.
     await socket.sendMessage(
       remoteJid,
-      { text: "⏰ Esta mensagem foi agendada 1 minuto atrás!" },
+      { text: `${BOT_EMOJI} ⏰ Esta mensagem foi agendada 1 minuto atrás!` },
       { scheduledTimestamp: new Date(Date.now() + 60_000) },
     );
 
