@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { describe, it } from "node:test";
-import { proto } from "baileys";
+import { generateWAMessageContent, proto } from "baileys";
 import { TEMP_DIR } from "../config.js";
 import { createSocketAdapter } from "../services/wa.js";
 import { loadCommonFunctions } from "../utils/loadCommonFunctions.js";
@@ -42,7 +42,10 @@ describe("WhatsApp compatibility adapter", () => {
     await sendAlbumFromBuffer(Array(5).fill(image), "Resultados do Pinterest");
 
     assert.strictEqual(calls.length, 6);
-    assert.strictEqual(calls[0][1].albumMessage.expectedImageCount, 5);
+    assert.deepStrictEqual(calls[0][1], { album: { expectedImageCount: 5 } });
+    // A mensagem-pai precisa passar pela Baileys; um formato que ela recusa fazia o álbum sair solto.
+    const parent = await generateWAMessageContent(calls[0][1], { jid });
+    assert.strictEqual(parent.albumMessage.expectedImageCount, 5);
     assert.equal(calls[0][2]?.additionalAttributes, undefined);
     for (const [index, [destination, content]] of calls.slice(1).entries()) {
       assert.strictEqual(destination, jid);
@@ -51,10 +54,9 @@ describe("WhatsApp compatibility adapter", () => {
         content.caption.endsWith("Resultados do Pinterest"),
         index === 0,
       );
-      assert.deepStrictEqual(content.albumParentKey, {
-        remoteJid: jid,
-        fromMe: true,
-        id: "message-id",
+      assert.deepStrictEqual(content.association, {
+        type: "MEDIA_ALBUM",
+        parent: { remoteJid: jid, fromMe: true, id: "message-id" },
       });
     }
   });
