@@ -63,8 +63,9 @@ export function successLog(message) {
   console.log("\x1b[32m[TAKESHI BOT | SUCCESS]\x1b[0m", message);
 }
 
-export function errorLog(message) {
-  console.log("\x1b[31m[TAKESHI BOT | ERROR]\x1b[0m", message);
+// Os detalhes (ex.: o erro) saem junto: é onde fica o código, como o output.statusCode da Baileys.
+export function errorLog(message, ...details) {
+  console.log("\x1b[31m[TAKESHI BOT | ERROR]\x1b[0m", message, ...details);
 }
 
 export function warningLog(message) {

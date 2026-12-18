@@ -104,6 +104,17 @@ describe("Logger Functions", () => {
       assert.strictEqual(consoleLogMock.mock.calls.length, 1);
     });
 
+    it("mostra o erro passado depois da mensagem, com o código", () => {
+      const error = Object.assign(new Error("Server rejected the message"), {
+        output: { statusCode: 479 },
+      });
+      logger.errorLog("Erro ao executar comando", error);
+
+      const args = consoleLogMock.mock.calls[0].arguments;
+      assert.strictEqual(args[1], "Erro ao executar comando");
+      assert.strictEqual(args[2].output.statusCode, 479);
+    });
+
     it("should accept multiple data types", () => {
       logger.errorLog("String de erro");
       logger.errorLog({ error: "Objeto de erro" });
