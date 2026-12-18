@@ -21,8 +21,8 @@ import stickerCommand from "./sticker.js";
 const ANIMATED_STICKER_MAX_BYTES = 990_000;
 const ANIMATED_STICKER_RETRY_MAX_BYTES = 499_000;
 const MAX_VIDEO_SECONDS = 10;
-// Figurinha animada com 10 s cravados chegou congelada no WhatsApp; com 9 s,
-// o último quadro não leva a animação a 10 s em nenhum fps dos perfis (≥ 1).
+// O WhatsApp aceita figurinha animada de até 10 s; com 9 s, o último quadro
+// não leva a animação a 10 s em nenhum fps dos perfis (≥ 1).
 const MAX_ANIMATION_SECONDS = 9;
 const runFile = promisify(execFile);
 
@@ -192,7 +192,12 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
           stickerPaths.push(stickerPath);
           return stickerPath;
         };
+        // Baixa o fps aos poucos: cair direto pra 4 fps deixa a figurinha travada.
         const fallbackProfiles = [
+          { fps: 12 },
+          { fps: 10 },
+          { fps: 8 },
+          { fps: 6 },
           { fps: 4 },
           { fps: 1.8 },
           { fps: 6, size: 216, outputSize: 512 },

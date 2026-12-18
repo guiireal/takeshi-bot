@@ -146,7 +146,8 @@ test("tenta até 990 KB e reduz os quadros se o upload recusar o tamanho", async
   assert.ok(attempts[1].size <= 499_000);
   assert.equal(attempts[1].audio, attempts[0].audio);
   assert.equal(attempts[1].width, attempts[0].width);
-  assert.equal(attempts[1].delay, 250);
+  // Menos quadros, mas sem cair direto pra 4 fps (250 ms), que fica travado.
+  assert.ok(attempts[1].delay > attempts[0].delay && attempts[1].delay < 250, attempts[1].delay);
 });
 
 test("reduz a mídia recusada com 413 e envia a figurinha uma única vez", async () => {
