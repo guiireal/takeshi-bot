@@ -127,6 +127,20 @@ export function attachSendHelpers(socket) {
       }
     }
 
+    // A Baileys só gera as ondas da nota de voz com o pacote opcional
+    // audio-decode; sem ele a nota chega sem waveform. O ffmpeg já gera.
+    if (
+      payload.audio instanceof Uint8Array &&
+      payload.ptt &&
+      !payload.waveform
+    ) {
+      const { waveform } = await getAudioInfo(payload.audio).catch(() => ({}));
+
+      if (waveform) {
+        payload = { ...payload, waveform };
+      }
+    }
+
     return sendMessage(jid, payload, options);
   };
 

@@ -141,6 +141,33 @@ describe("WhatsApp compatibility adapter", () => {
     });
   }
 
+  it("manda a nota de voz com as ondas do áudio", async () => {
+    await mkdir(TEMP_DIR, { recursive: true });
+    const { client, calls } = createClientSpy();
+    const socket = createSocketAdapter(client);
+    const dir = await mkdtemp(path.join(tmpdir(), "takeshi-wa-"));
+    try {
+      const { audio } = await audioStickerFiles(dir);
+      await socket.sendMessage("5511999999999@s.whatsapp.net", {
+        audio,
+        mimetype: "audio/ogg; codecs=opus",
+        ptt: true,
+      });
+
+      const [[, content]] = calls;
+      assert.strictEqual(content.waveform.length, 64);
+      assert.strictEqual(Math.max(...content.waveform), 100);
+      // A Baileys usa a waveform pronta em vez de tentar o audio-decode, que não está instalado.
+      const message = await generateWAMessageContent(content, {
+        upload: async () => ({ mediaUrl: "https://mmg.invalid/audio", directPath: "/audio" }),
+      });
+      assert.deepStrictEqual([...message.audioMessage.waveform], [...content.waveform]);
+      assert.strictEqual(message.audioMessage.ptt, true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("põe o nó biz de lista na lista legada", async () => {
     const { client, calls } = createClientSpy();
     const socket = createSocketAdapter(client);
