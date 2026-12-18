@@ -600,10 +600,13 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Canvas RIP | Membro | ✅ |
 | Claude Haiku 5.5 | Membro | ✅ |
 | Comandos de diversão/brincadeiras | Membro |❌ |
+| Consultar nome de usuário (@username) | Membro | ❌ |
 | Deepseek V4 Flash | Membro | ✅ |
 | DeepSeek V4.1 Flash | Membro | ✅ |
 | Envio de botões | Membro | ❌ |
 | Envio de listas | Membro | ❌ |
+| Envio de mensagem agendada | Membro | ❌ |
+| Envio de pacote de figurinhas | Membro | ❌ |
 | Espelhar imagem | Membro | ❌ |
 | Facebook download | Membro | ✅ |
 | Fake chat | Membro | ❌ |
