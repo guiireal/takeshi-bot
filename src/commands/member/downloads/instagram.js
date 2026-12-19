@@ -72,14 +72,20 @@ export default {
 
       if (imageUrls.length > 1) {
         for (let index = 0; index < imageUrls.length; index += ALBUM_SIZE) {
-          await sendAlbumFromURLs(imageUrls.slice(index, index + ALBUM_SIZE));
+          await sendAlbumFromURLs(
+            imageUrls.slice(index, index + ALBUM_SIZE),
+            index === 0 ? "Aqui está!" : "",
+          );
         }
       } else if (imageUrls.length === 1) {
-        await sendImageFromURL(imageUrls[0]);
+        await sendImageFromURL(imageUrls[0], "Aqui está!");
       }
 
       for (const videoUrl of videoUrls) {
-        await sendVideoFromURL(videoUrl);
+        await sendVideoFromURL(
+          videoUrl,
+          imageUrls.length ? "" : "Aqui está!",
+        );
       }
     } catch (error) {
       errorLog(JSON.stringify(error, null, 2));
