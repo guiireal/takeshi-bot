@@ -3,6 +3,8 @@ import { InvalidParameterError, WarningError } from "../../../errors/index.js";
 import { download } from "../../../services/spider-x-api.js";
 import { errorLog } from "../../../utils/logger.js";
 
+const ALBUM_SIZE = 10;
+
 function isInstagramImage(data) {
   if (data.media_type === "image") {
     return true;
@@ -15,6 +17,14 @@ function isInstagramImage(data) {
   return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(String(data.url || ""));
 }
 
+function instagramItems(data) {
+  if (Array.isArray(data.items) && data.items.length > 0) {
+    return data.items.filter((item) => item?.url);
+  }
+
+  return [{ url: data.url, media_type: data.media_type }];
+}
+
 export default {
   name: "instagram",
   description: "Faço o download de fotos, vídeos e reels do Instagram",
@@ -24,6 +34,7 @@ export default {
    * @param {CommandHandleProps} props
    */
   handle: async ({
+    sendAlbumFromURLs,
     sendImageFromURL,
     sendVideoFromURL,
     fullArgs,
@@ -51,14 +62,25 @@ export default {
         return;
       }
 
+      const items = instagramItems(data);
+      const imageUrls = items.filter(isInstagramImage).map((item) => item.url);
+      const videoUrls = items
+        .filter((item) => !isInstagramImage(item))
+        .map((item) => item.url);
+
       await sendSuccessReact();
 
-      if (isInstagramImage(data)) {
-        await sendImageFromURL(data.url);
-        return;
+      if (imageUrls.length > 1) {
+        for (let index = 0; index < imageUrls.length; index += ALBUM_SIZE) {
+          await sendAlbumFromURLs(imageUrls.slice(index, index + ALBUM_SIZE));
+        }
+      } else if (imageUrls.length === 1) {
+        await sendImageFromURL(imageUrls[0]);
       }
 
-      await sendVideoFromURL(data.url);
+      for (const videoUrl of videoUrls) {
+        await sendVideoFromURL(videoUrl);
+      }
     } catch (error) {
       errorLog(JSON.stringify(error, null, 2));
       await sendErrorReply(error.message);
