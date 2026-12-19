@@ -172,7 +172,7 @@ As principais hosts já oferecem o Takeshi como **bot padrão**, não sendo nece
 
 | TED Host | Cebolinha Host | Lumina Cloud |
 |----------|----------------|--------------|
-| [Grupo oficial](https://chat.whatsapp.com/I4EpMkbeaxCI4z4gQ3Pdif) | [Grupo oficial](https://chat.whatsapp.com/CCf2Pw9guan12orwGg0TqC?mode=gi_t) | [Grupo oficial](https://chat.whatsapp.com/DRfvf9SfekaAAFCIR8lGbj) |
+| [Grupo oficial](https://chat.whatsapp.com/LfxKI4JLx2t5RlGqAiIW3j?s=cl&p=a&iam=2) | [Grupo oficial](https://chat.whatsapp.com/CCf2Pw9guan12orwGg0TqC?mode=gi_t) | [Grupo oficial](https://chat.whatsapp.com/DRfvf9SfekaAAFCIR8lGbj) |
 | [![TED Host](./assets/images/ted-host.png)](https://loja.tedhost.com.br/) | [![Cebolinha Host](./assets/images/cebolinha-host.jpeg)]( https://dash.cebolinhahost.com) | [![Lumina Cloud](./assets/images/lumina-logo.png)](https://loja.luminacloud.space/) |
 
 | Raikken Host | LordeHost | Jexa for Developers |
