@@ -3,15 +3,28 @@ import { InvalidParameterError, WarningError } from "../../../errors/index.js";
 import { download } from "../../../services/spider-x-api.js";
 import { errorLog } from "../../../utils/logger.js";
 
+function isInstagramImage(data) {
+  if (data.media_type === "image") {
+    return true;
+  }
+
+  if (data.media_type === "video") {
+    return false;
+  }
+
+  return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(String(data.url || ""));
+}
+
 export default {
   name: "instagram",
-  description: "Faço o download de vídeos/reels do Instagram",
+  description: "Faço o download de fotos, vídeos e reels do Instagram",
   commands: ["instagram", "ig", "inst", "insta"],
   usage: `${PREFIX}instagram https://www.instagram.com/reel/DTNwF0dDj1z`,
   /**
    * @param {CommandHandleProps} props
    */
   handle: async ({
+    sendImageFromURL,
     sendVideoFromURL,
     fullArgs,
     sendWaitReact,
@@ -39,6 +52,11 @@ export default {
       }
 
       await sendSuccessReact();
+
+      if (isInstagramImage(data)) {
+        await sendImageFromURL(data.url);
+        return;
+      }
 
       await sendVideoFromURL(data.url);
     } catch (error) {
