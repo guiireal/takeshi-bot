@@ -177,7 +177,7 @@ As principais hosts já oferecem o Takeshi como **bot padrão**, não sendo nece
 
 | Raikken Host | LordeHost | Jexa for Developers |
 |--------------|-----------|---------------------|
-| [Grupo oficial](https://chat.whatsapp.com/BzSDYUHbjHGF6gQmJfh2C7?mode=gi_t) | [Grupo oficial](https://chat.whatsapp.com/HoCpZI8d4SIJRMHeK7eG6S) | [Grupo oficial](https://chat.whatsapp.com/EDWFGZVri3gEaW2HJxK4YV) |
+| [Grupo oficial](https://chat.whatsapp.com/F3eDTxXvmM62ITuO38jg8H?s=cl&p=a&iam=2) | [Grupo oficial](https://chat.whatsapp.com/HoCpZI8d4SIJRMHeK7eG6S) | [Grupo oficial](https://chat.whatsapp.com/EDWFGZVri3gEaW2HJxK4YV) |
 | [![Raikken](./assets/images/raikken-host.png)](https://painel.raikken.com.br) | [![LordeHost](./assets/images/lordehost.jpeg)](https://lordehost.com.br) | [![Jexa for Developers](./assets/images/jexa-for-developers.png)](https://devs.jexa.lat/) |
 
 ## Instalação no Windows
