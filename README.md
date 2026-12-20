@@ -665,15 +665,16 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 
 ### Tema do chat do grupo
 
-Somente o dono do bot ou o dono do grupo podem usar `/tema` (aliases: `/temachat` e `/chattheme`).
+Somente o dono do bot ou o dono do grupo podem usar `/tema` (aliases: `/temachat` e `/chattheme`). O bot precisa ser admin do grupo, senão o WhatsApp não aplica o tema.
 
 - `/tema Royal-Blue` aplica um tema padrão do WhatsApp.
 - Envie ou responda uma imagem com `/tema` para usá-la como papel de parede. Também dá para combinar: `/tema Pink` na legenda da imagem.
 - Sem argumentos e sem imagem, o bot lista os temas disponíveis.
+- Se o tema não aplicar, dá para testar outro formato de envio com `--simples`, `--puro` ou `--padrao` (ex.: `/tema Pink --puro`). Sem flag, o bot usa o formato `--original`.
 
 Temas: `Brown`, `Charcoal-Green`, `Cream`, `Dark-Cerulean`, `Default`, `Default-Blue@Minimal`, `Default-Mono@Minimal`, `Dune-Mono`, `Emerald`, `Lemon`, `Lime`, `Merino-Teal`, `Pearl-Indigo`, `Pearl-Indigo@Minimal`, `Persian-Plum`, `Pink`, `Red`, `Royal-Blue`, `Sky-Blue@Minimal`, `Sunrise-Orange`, `Sunset-Orange`, `Tyrian-Purple`, `Warm-Yellow` e `WhatsApp-Green`. Quase todos também têm a versão `@Tonal` (ex.: `Pink@Tonal`). Fora os temas padrão, alguns são de teste beta do WhatsApp e podem não aparecer em todos os aparelhos.
 
-A imagem deve ser JPEG, PNG ou WebP de até 5 MB. Créditos: a base deste recurso foi feita por **Alves io (Dev)**.
+A imagem deve ser JPEG, PNG ou WebP de até 5 MB. Créditos: a base deste recurso foi feita por **Alves io (Dev)**, e a correção do envio na 9.1.2 por **Shiiro**.
 
 ### Figurinha com áudio
 
