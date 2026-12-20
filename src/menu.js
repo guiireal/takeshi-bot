@@ -127,6 +127,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}vozisabela
 ▢ • ${prefix}vozlula
 ▢ • ${prefix}vozneymar
+▢ • ${prefix}vozpicapau
 ▢ • ${prefix}vozsilviosantos
 ▢
 ╰━━─「🚀」─━━
