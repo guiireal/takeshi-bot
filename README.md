@@ -647,6 +647,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | TikTok video download | Membro | ✅ |
 | Transcrever áudio | Membro | ✅ |
 | TTS | Membro | ✅ |
+| Voz do Bob Esponja | Membro | ✅ |
 | Voz do Bolsonaro | Membro | ✅ |
 | Voz do Capitão Nascimento | Membro | ✅ |
 | Voz do Goku | Membro | ✅ |
@@ -763,6 +764,7 @@ Use o prefixo configurado no seu grupo.
 
 | Exemplo | Aliases |
 | --- | --- |
+| `/vozbobesponja Olá, tudo bem?` | `/bobesponjavoz`, `/voicebobesponja`, `/bobesponjavoice` |
 | `/vozbolsonaro Bom dia, pessoal!` | `/bolsonarovoz`, `/voicebolsonaro`, `/bolsonarovoice` |
 | `/vozcapitao Pede pra sair!` | `/capitaovoz`, `/voicecapitao`, `/capitaovoice`, `/vozcapitaonascimento` |
 | `/vozgoku Oi, eu sou o Goku!` | `/gokuvoz`, `/voicegoku`, `/gokuvoice` |

@@ -120,6 +120,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}recraftv2
 ▢ • ${prefix}transcrever
 ▢ • ${prefix}tts
+▢ • ${prefix}vozbobesponja
 ▢ • ${prefix}vozbolsonaro
 ▢ • ${prefix}vozcapitao
 ▢ • ${prefix}vozgoku
