@@ -97,6 +97,7 @@ it("faz upload da imagem e publica no grupo como chat_theme", async () => {
     /^https:\/\/mmg\.whatsapp\.net\/mms\/chat-wallpaper-image\/[\w-]+\?auth=a%2Fb&token=/,
   );
   assert.equal(calls.publish.groupJid, "123@g.us");
+  assert.equal(calls.publish.options.awaitServerAck, true);
   assert.equal(calls.publish.options.additionalAttributes.type, "media");
   assert.equal(calls.publish.options.encAttributes.mediatype, "chat_theme");
   assert.equal(calls.publish.options.encAttributes["decrypt-fail"], "hide");

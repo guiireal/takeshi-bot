@@ -2,7 +2,7 @@
  * Tema do chat de grupo (protocolMessage CHAT_THEME_SETTING).
  *
  * Base da implementação: Alves io (Dev), feita para a Baileys.
- * Adaptado para a zapo-js por Dev Gui.
+ * Adaptado por Dev Gui. Correção do envio (ack do servidor, formatos alternativos): Shiiro.
  *
  * @author Dev Gui
  */
@@ -167,15 +167,48 @@ export async function setGroupChatTheme({
   groupJid,
   theme,
   imageBuffer,
+  variant = null,
 }) {
   const customImage = imageBuffer
     ? await uploadWallpaper(socket, imageBuffer)
     : null;
-  const message = buildChatThemeMessage({ theme, customImage });
+  // "original" (type media + mediatype chat_theme + decrypt-fail hide) é o único que o app aplica;
+  // os outros ficam só para teste via flag.
+  const order = THEME_VARIANTS[variant] ? [variant] : ["original"];
+  const failures = [];
 
-  return socket.relayMessage(groupJid, message, {
-    additionalAttributes: { type: "media" },
-    // mediatype/decrypt-fail vão no <enc>, senão o WhatsApp ignora o tema (patches/baileys+7.2.4.patch).
-    encAttributes: { mediatype: "chat_theme", "decrypt-fail": "hide" },
-  });
+  // Espera o ack do servidor; se recusar, tenta o próximo formato da lista.
+  for (const name of order) {
+    try {
+      await socket.relayMessage(
+        groupJid,
+        buildChatThemeMessage({ theme, customImage }),
+        { awaitServerAck: true, ...THEME_VARIANTS[name] },
+      );
+      return { variant: name, failures };
+    } catch (error) {
+      const code = error?.output?.statusCode ?? error?.data?.statusCode ?? error?.message;
+      failures.push(`${name}: ${code}`);
+    }
+  }
+
+  throw new Error(`O WhatsApp recusou o tema (${failures.join(", ")}).`);
 }
+
+const META_NODE = {
+  tag: "meta",
+  attrs: { tag_reason: "user_update", appdata: "chat_theme" },
+};
+const ENC_OPTS = {
+  additionalAttributes: { type: "media" },
+  // mediatype/decrypt-fail vão no <enc> (patches/baileys+7.2.4.patch).
+  encAttributes: { mediatype: "chat_theme", "decrypt-fail": "hide" },
+};
+
+// Formatos de envio; sem flag usa só o "original".
+const THEME_VARIANTS = {
+  simples: { additionalNodes: [META_NODE] },
+  puro: {},
+  original: { ...ENC_OPTS },
+  padrao: { ...ENC_OPTS, additionalNodes: [META_NODE] },
+};
