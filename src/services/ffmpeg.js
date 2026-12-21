@@ -115,8 +115,29 @@ class Ffmpeg {
     return outputPath;
   }
 
+  async _probeDuration(filePath) {
+    try {
+      const { stdout } = await runFile(
+        "ffprobe",
+        [
+          "-v", "error",
+          "-show_entries", "format=duration",
+          "-of", "default=noprint_wrappers=1:nokey=1",
+          filePath,
+        ],
+        { windowsHide: true, timeout: 10_000 },
+      );
+      const duration = Number.parseFloat(stdout.trim());
+
+      return Number.isFinite(duration) && duration > 0 ? duration : null;
+    } catch {
+      return null;
+    }
+  }
+
   async mergeGifWithAudio(gifPath, audioPath) {
     const outputPath = await this._createTempFilePath("mp4");
+    const audioDuration = await this._probeDuration(audioPath);
 
     try {
       // O visual repete até o áudio terminar: assim uma figurinha estática também
@@ -138,6 +159,9 @@ class Ffmpeg {
           "-c:a", "aac",
           "-b:a", "128k",
           "-shortest",
+          // O -shortest sozinho varia entre versões do ffmpeg com o GIF repetido;
+          // limitar à duração do áudio mantém vídeo e som terminando juntos.
+          ...(audioDuration ? ["-t", audioDuration.toFixed(3)] : []),
           "-movflags", "+faststart",
           outputPath,
         ],
