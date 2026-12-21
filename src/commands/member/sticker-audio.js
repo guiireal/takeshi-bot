@@ -21,9 +21,6 @@ import stickerCommand from "./sticker.js";
 const ANIMATED_STICKER_MAX_BYTES = 990_000;
 const ANIMATED_STICKER_RETRY_MAX_BYTES = 499_000;
 const MAX_VIDEO_SECONDS = 10;
-// O WhatsApp aceita figurinha animada de até 10 s; com 9 s, o último quadro
-// não leva a animação a 10 s em nenhum fps dos perfis (≥ 1).
-const MAX_ANIMATION_SECONDS = 9;
 const runFile = promisify(execFile);
 
 // Vídeo longo não é recusado: fica só com os primeiros segundos.
@@ -183,8 +180,11 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
           botName: `${BOT_EMOJI} ${BOT_NAME}`,
         };
         const encodeSticker = async (profile) => {
+          // O WhatsApp aceita figurinha animada de até 10 s: tira um quadro pra
+          // ficar abaixo disso sem cortar o fim do vídeo (15 = fps padrão do serviço).
+          const fps = profile?.fps ?? 15;
           const stickerPath = await processAnimatedGifToSticker(videoPath, metadata, {
-            ...profile, seconds: MAX_ANIMATION_SECONDS,
+            ...profile, seconds: MAX_VIDEO_SECONDS - 1 / fps,
           });
           stickerPaths.push(stickerPath);
           return stickerPath;
