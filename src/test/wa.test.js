@@ -1,11 +1,12 @@
 import assert from "node:assert";
 import { execFile } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { describe, it } from "node:test";
-import { generateWAMessageContent, proto } from "baileys";
+import { generateWAMessageContent, getMediaKeys, proto } from "baileys";
 import { TEMP_DIR } from "../config.js";
 import { AudioStickerUploadTooLargeError } from "../errors/index.js";
 import { createSocketAdapter } from "../services/wa.js";
@@ -83,7 +84,12 @@ describe("WhatsApp compatibility adapter", () => {
     await mkdir(TEMP_DIR, { recursive: true });
     const { client, calls } = createClientSpy();
     const uploads = [];
-    client.waUploadToServer = fakeUpload(uploads);
+    const encrypted = {};
+    const upload = fakeUpload(uploads);
+    client.waUploadToServer = async (filePath, options) => {
+      encrypted[options.mediaType] = await readFile(filePath);
+      return upload(filePath, options);
+    };
     const socket = createSocketAdapter(client);
     const dir = await mkdtemp(path.join(tmpdir(), "takeshi-wa-"));
     try {
@@ -101,19 +107,24 @@ describe("WhatsApp compatibility adapter", () => {
       // Campo 134 (tag b2 08) com a figurinha e o áudio no campo 26 (tag d2 01).
       assert.ok(bytes.includes(Buffer.from([0xb2, 0x08])));
       assert.ok(bytes.includes(Buffer.from([0xd2, 0x01])));
-      for (const stickerMessage of [decoded.stickerMessage, decoded.audioStickerMessage.message.stickerMessage]) {
-        assert.strictEqual(stickerMessage.directPath, "/sticker");
-        assert.strictEqual(stickerMessage.width, 64);
-        assert.strictEqual(stickerMessage.height, 48);
-        assert.strictEqual(stickerMessage.isAnimated, false);
-        assert.ok(Number(stickerMessage.stickerSentTs) > 0);
-        // iOS/Web: áudio da figurinha (ptt: false), duração e waveform.
-        assert.strictEqual(stickerMessage.audioMessage.directPath, "/audio");
-        assert.strictEqual(stickerMessage.audioMessage.ptt, false);
-        assert.strictEqual(stickerMessage.audioMessage.seconds, 3);
-        assert.strictEqual(stickerMessage.audioMessage.waveform.length, 64);
-        assert.strictEqual(Math.max(...stickerMessage.audioMessage.waveform), 100);
-      }
+      // A figurinha vai só dentro do 134: repetida na raiz, Web e iOS descartam.
+      assert.strictEqual(decoded.stickerMessage, null);
+      const { stickerMessage } = decoded.audioStickerMessage.message;
+      assert.strictEqual(stickerMessage.directPath, "/sticker");
+      assert.strictEqual(stickerMessage.width, 64);
+      assert.strictEqual(stickerMessage.height, 48);
+      assert.strictEqual(stickerMessage.isAnimated, true);
+      assert.ok(Number(stickerMessage.stickerSentTs) > 0);
+      const { audioMessage } = stickerMessage;
+      assert.strictEqual(audioMessage.directPath, "/audio");
+      assert.ok(!Object.hasOwn(audioMessage, "ptt"));
+      assert.strictEqual(audioMessage.seconds, 3);
+      assert.strictEqual(audioMessage.waveform.length, 64);
+      assert.strictEqual(Math.max(...audioMessage.waveform), 100);
+      // Sidecar conferido contra o arquivo cifrado que a Baileys subiu (menor que 64 KB: um bloco).
+      const { iv, macKey } = await getMediaKeys(audioMessage.mediaKey, "audio");
+      const mac = createHmac("sha256", macKey).update(iv).update(encrypted.audio.subarray(0, -10)).digest();
+      assert.deepStrictEqual(Buffer.from(audioMessage.streamingSidecar), mac.subarray(0, 10));
       assert.strictEqual(decoded.messageContextInfo.messageSecret.length, 32);
     } finally {
       await rm(dir, { recursive: true, force: true });
