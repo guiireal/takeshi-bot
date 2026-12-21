@@ -9,7 +9,11 @@ import path from "node:path";
 import { promisify } from "node:util";
 import webp from "node-webpmux";
 import { TEMP_DIR } from "../config.js";
-import { getRandomNumber, removeFileIfExists } from "../utils/index.js";
+import {
+  getMediaDuration,
+  getRandomNumber,
+  removeFileIfExists,
+} from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
 
 const runFile = promisify(execFile);
@@ -115,29 +119,9 @@ class Ffmpeg {
     return outputPath;
   }
 
-  async _probeDuration(filePath) {
-    try {
-      const { stdout } = await runFile(
-        "ffprobe",
-        [
-          "-v", "error",
-          "-show_entries", "format=duration",
-          "-of", "default=noprint_wrappers=1:nokey=1",
-          filePath,
-        ],
-        { windowsHide: true, timeout: 10_000 },
-      );
-      const duration = Number.parseFloat(stdout.trim());
-
-      return Number.isFinite(duration) && duration > 0 ? duration : null;
-    } catch {
-      return null;
-    }
-  }
-
   async mergeGifWithAudio(gifPath, audioPath) {
     const outputPath = await this._createTempFilePath("mp4");
-    const audioDuration = await this._probeDuration(audioPath);
+    const audioDuration = await getMediaDuration(audioPath);
 
     try {
       // O visual repete até o áudio terminar: assim uma figurinha estática também

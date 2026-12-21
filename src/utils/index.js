@@ -558,6 +558,19 @@ export async function hasAudioStream(videoPath) {
   return stdout.trim().length > 0;
 }
 
+export async function getMediaDuration(filePath) {
+  try {
+    const { stdout } = await runFile("ffprobe", [
+      "-v", "error", "-show_entries", "format=duration",
+      "-of", "default=noprint_wrappers=1:nokey=1", filePath,
+    ], { timeout: 10_000, windowsHide: true });
+    const duration = Number.parseFloat(stdout.trim());
+    return Number.isFinite(duration) && duration > 0 ? duration : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function ajustAudioByBuffer(audioBuffer, isPtt = true, maxSeconds, bitrateKbps = 48) {
   const mimetype =
     isPtt || maxSeconds ? undefined : await detectMimetype(audioBuffer);

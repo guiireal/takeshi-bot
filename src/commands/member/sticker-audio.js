@@ -3,6 +3,7 @@ import { readFile, rename, stat } from "node:fs/promises";
 import { promisify } from "node:util";
 import { BOT_EMOJI, BOT_NAME, PREFIX } from "../../config.js";
 import { AudioStickerUploadTooLargeError, InvalidParameterError, WarningError } from "../../errors/index.js";
+import { downloadBufferFromURL } from "../../services/download.js";
 import { download, play } from "../../services/spider-x-api.js";
 import {
   processAnimatedGifToSticker,
@@ -66,6 +67,10 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
       downloadAudio, downloadImage, downloadSticker, downloadVideo, sendWaitReact, sendSuccessReact,
     } = params;
     const search = fullArgs.trim();
+    const metadata = {
+      username: getUserName(webMessage, userLid),
+      botName: `${BOT_EMOJI} ${BOT_NAME}`,
+    };
     const image = webMessage.message?.imageMessage;
 
     if (image?.viewOnce) {
@@ -111,10 +116,7 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
 
       try {
         imagePath = await downloadImage(webMessage, getRandomName());
-        stickerPath = await processStaticSticker(imagePath, {
-          username: getUserName(webMessage, userLid),
-          botName: `${BOT_EMOJI} ${BOT_NAME}`,
-        });
+        stickerPath = await processStaticSticker(imagePath, metadata);
 
         audioPath = await downloadAudio(
           { ...webMessage, message: quoted },
@@ -175,10 +177,6 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
             "Não consegui extrair o áudio do vídeo. Verifique se ele tem som.",
           );
         }
-        const metadata = {
-          username: getUserName(webMessage, userLid),
-          botName: `${BOT_EMOJI} ${BOT_NAME}`,
-        };
         const encodeSticker = async (profile) => {
           // O WhatsApp aceita figurinha animada de até 10 s: tira um quadro pra
           // ficar abaixo disso sem cortar o fim do vídeo (15 = fps padrão do serviço).
@@ -260,15 +258,9 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
         throw new WarningError("Nenhum resultado encontrado!");
       }
 
-      const response = await fetch(data.url, {
-        signal: AbortSignal.timeout(60_000),
+      source = await downloadBufferFromURL(data.url, {
+        errorMessage: "Não consegui baixar o áudio dessa música",
       });
-
-      if (!response.ok) {
-        throw new WarningError("Não consegui baixar o áudio dessa música.");
-      }
-
-      source = Buffer.from(await response.arrayBuffer());
     } else {
       throw new InvalidParameterError(
         "Envie uma imagem respondendo a um áudio ou envie/responda a um vídeo com som.",
@@ -281,11 +273,6 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
     let encodeCompactSticker;
 
     try {
-      const metadata = {
-        username: getUserName(webMessage, userLid),
-        botName: `${BOT_EMOJI} ${BOT_NAME}`,
-      };
-
       if (search && image) {
         imagePath = await downloadImage(webMessage, getRandomName());
         stickerPath = await processStaticSticker(imagePath, metadata);
