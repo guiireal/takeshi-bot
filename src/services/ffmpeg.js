@@ -3,13 +3,16 @@
  *
  * @author MRX
  */
-import { exec } from "child_process";
+import { exec, execFile } from "child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
 import webp from "node-webpmux";
 import { TEMP_DIR } from "../config.js";
 import { getRandomNumber, removeFileIfExists } from "../utils/index.js";
 import { errorLog } from "../utils/logger.js";
+
+const runFile = promisify(execFile);
 
 class Ffmpeg {
   constructor() {
@@ -110,6 +113,41 @@ class Ffmpeg {
     const command = `ffmpeg -y -i "${inputPath}" -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -an "${outputPath}"`;
     await this._executeCommand(command);
     return outputPath;
+  }
+
+  async mergeGifWithAudio(gifPath, audioPath) {
+    const outputPath = await this._createTempFilePath("mp4");
+
+    try {
+      // O visual repete até o áudio terminar: assim uma figurinha estática também
+      // vira um vídeo com a duração inteira da música.
+      await runFile(
+        "ffmpeg",
+        [
+          "-y",
+          "-stream_loop", "-1",
+          "-i", gifPath,
+          "-i", audioPath,
+          "-map", "0:v:0",
+          "-map", "1:a:0",
+          "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=15",
+          "-c:v", "libx264",
+          "-preset", "veryfast",
+          "-crf", "23",
+          "-pix_fmt", "yuv420p",
+          "-c:a", "aac",
+          "-b:a", "128k",
+          "-shortest",
+          "-movflags", "+faststart",
+          outputPath,
+        ],
+        { windowsHide: true, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 },
+      );
+      return outputPath;
+    } catch (error) {
+      removeFileIfExists(outputPath);
+      throw error;
+    }
   }
 
   async cleanup(filePath) {

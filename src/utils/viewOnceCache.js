@@ -28,6 +28,8 @@ const WRAPPERS = [
   "documentWithCaptionMessage",
   "editedMessage",
   "associatedChildMessage",
+  // Figurinha com áudio: a figurinha (e o campo 26 com o som) vêm dentro do wrapper 134.
+  "audioStickerMessage",
 ];
 
 const cache = new Map();

@@ -55,6 +55,7 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}stickeraudio
 ▢ • ${prefix}suporte
 ▢ • ${prefix}togif
+▢ • ${prefix}togifaudio
 ▢ • ${prefix}toimage
 ▢ • ${prefix}tomp3
 ▢ • ${prefix}ttp

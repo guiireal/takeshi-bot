@@ -17,12 +17,15 @@ const CACHE_TYPE = "audioStickerAudio";
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 
 /** Baixa e decifra o áudio de uma figurinha com áudio. */
-export async function downloadAudioStickerAudio(audio) {
+export async function downloadAudioStickerAudio(audio, socket) {
   if (Number(audio.fileLength) > MAX_AUDIO_BYTES) {
     throw new Error("Áudio da figurinha grande demais.");
   }
 
-  return buffer(await downloadContentFromMessage(audio, "audio"));
+  const fetchMedia =
+    socket?.downloadContentFromMessage || downloadContentFromMessage;
+
+  return buffer(await fetchMedia(audio, "audio"));
 }
 
 /** Lê o áudio de uma figurinha com áudio: campo 26 da figurinha, direto ou dentro do wrapper 134. */

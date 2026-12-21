@@ -611,6 +611,7 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Facebook download | Membro | ✅ |
 | Fake chat | Membro | ❌ |
 | Figurinha animada para GIF | Membro | ✅ |
+| Figurinha com áudio para vídeo MP4 com som | Membro | ✅ |
 | Figurinha de texto animada | Membro | ✅ |
 | GPT-5 Mini | Membro | ✅ |
 | GPT-5.6 Luna | Membro | ✅ |
@@ -687,6 +688,12 @@ Use `/stickeraudio` ou `/audiosticker` com o prefixo do seu grupo:
 A figurinha com áudio toca no Android, no iPhone e no WhatsApp Web.
 
 Somente a busca ou o download de músicas do YouTube requer a Spider X API. Os demais modos não precisam da API. Áudios e vídeos de visualização única não são aceitos neste comando.
+
+### Figurinha com áudio para vídeo MP4
+
+Responda a uma figurinha com áudio (estática ou animada) com `/togifaudio` e o prefixo do seu grupo. O bot envia a figurinha para a Spider X API, baixa o GIF gerado e junta o áudio original com ffmpeg. O resultado é enviado como vídeo MP4 com som, não como GIF mudo: o visual se repete até o áudio terminar.
+
+O áudio é recuperado internamente da figurinha, sem precisar de outro download. Se a figurinha citada não tiver o campo de áudio (o WhatsApp costuma removê-lo da citação), o bot usa o áudio guardado em cache quando a figurinha chegou. Por isso, responda à figurinha logo após ela chegar: o cache guarda o áudio por até 30 minutos, com no máximo 300 entradas. Este comando requer a Spider X API.
 
 ### Anti-gemidão
 
