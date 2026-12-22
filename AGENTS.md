@@ -15,7 +15,7 @@ For installation walkthroughs and end-user tutorials, see `README.md`.
 
 ## PROJECT_OVERVIEW
 
-**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.2.4.
+**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.3.0.
 
 Core principles:
 
@@ -279,8 +279,8 @@ Project-level scripts:
 
 ## BAILEYS_INTEGRATION
 
-The bot runs on `baileys@7.2.4` from the npm registry, with one small patch
-(`patches/baileys+7.2.4.patch`, applied by `patch-package` on `postinstall`)
+The bot runs on `baileys@7.3.0` from the npm registry, with one small patch
+(`patches/baileys+7.3.0.patch`, applied by `patch-package` on `postinstall`)
 that lets `relayMessage` set `<enc>` attributes for `/tema`. Nothing is
 committed under `node_modules/`. Since 7.2.0 the
 protobuf comes from `protococktail` and already knows the audio sticker
@@ -295,13 +295,14 @@ and `multideviceMismatch` destroy the socket.
 `src/services/wa.js` only adds what `sendMessage` does not build: interactive
 buttons, lists and carousels (`relayMessage`), audio stickers, GIF dimensions
 and the rich-response stanza type. Audio stickers carry what iOS and WhatsApp
-Web need: `ptt: false` on the sticker audio, `seconds` and a 64-bar `waveform`
-(ffmpeg, `getAudioInfo`), WebP `width`/`height`/`isAnimated`, `stickerSentTs`,
-the sticker also in the top-level field, `messageContextInfo.messageSecret`
-and a generated message id. Group entry and exit arrive as
+Web need: only the sound sticker wrapper (never the sticker also in the
+top-level field), no `ptt` tag, `isAnimated: true`, `seconds` and a 64-bar
+`waveform` (ffmpeg, `getAudioInfo`), WebP `width`/`height`, `stickerSentTs`,
+`messageContextInfo.messageSecret` and a generated message id. The
+`streamingSidecar` comes from Baileys (7.3.0+). Group entry and exit arrive as
 `group-participants.update`, not as a message.
 
-Anti-stealth stays idle. Baileys 7.2.4 does not emit the raw
+Anti-stealth stays idle. Baileys 7.3.0 does not emit the raw
 `message.decrypt_failed.skmsg` stanza with author and id. A generic decrypt
 failure is not treated as an attack.
 

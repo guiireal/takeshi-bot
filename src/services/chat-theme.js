@@ -201,7 +201,7 @@ const META_NODE = {
 };
 const ENC_OPTS = {
   additionalAttributes: { type: "media" },
-  // mediatype/decrypt-fail vão no <enc> (patches/baileys+7.2.4.patch).
+  // mediatype/decrypt-fail vão no <enc> (patches/baileys+7.3.0.patch).
   encAttributes: { mediatype: "chat_theme", "decrypt-fail": "hide" },
 };
 

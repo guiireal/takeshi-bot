@@ -1,8 +1,8 @@
 diff --git a/node_modules/baileys/lib/Socket/messages-send.js b/node_modules/baileys/lib/Socket/messages-send.js
-index b382ec4..e93b20b 100644
+index 4f96ad0..fde3cae 100644
 --- a/node_modules/baileys/lib/Socket/messages-send.js
 +++ b/node_modules/baileys/lib/Socket/messages-send.js
-@@ -724,7 +724,7 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
+@@ -740,7 +740,7 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
              }
          });
      };
@@ -11,7 +11,7 @@ index b382ec4..e93b20b 100644
          const meId = assertMeId(authState.creds);
          const meLid = authState.creds.me?.lid;
          const isRetryResend = Boolean(participant?.jid);
-@@ -933,6 +933,10 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
+@@ -949,6 +949,10 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
              if (shouldHideDecryptFail(message)) {
                  extraAttrs['decrypt-fail'] = 'hide';
              }

@@ -121,9 +121,9 @@ describe("WhatsApp compatibility adapter", () => {
       assert.strictEqual(audioMessage.seconds, 3);
       assert.strictEqual(audioMessage.waveform.length, 64);
       assert.strictEqual(Math.max(...audioMessage.waveform), 100);
-      // Sidecar conferido contra o arquivo cifrado que a Baileys subiu (menor que 64 KB: um bloco).
+      // Sidecar conferido contra o arquivo cifrado que a Baileys subiu (menor que 64 KB: um bloco, com o MAC).
       const { iv, macKey } = await getMediaKeys(audioMessage.mediaKey, "audio");
-      const mac = createHmac("sha256", macKey).update(iv).update(encrypted.audio.subarray(0, -10)).digest();
+      const mac = createHmac("sha256", macKey).update(iv).update(encrypted.audio).digest();
       assert.deepStrictEqual(Buffer.from(audioMessage.streamingSidecar), mac.subarray(0, 10));
       assert.strictEqual(decoded.messageContextInfo.messageSecret.length, 32);
     } finally {

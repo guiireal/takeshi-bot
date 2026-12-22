@@ -2,13 +2,13 @@
 
 ![Takeshi Bot](./assets/images/takeshi-bot.png)
 
-[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.1.2-blue)](https://github.com/guiireal/takeshi-bot)
+[![Version](https://img.shields.io/badge/Vers%C3%A3o-9.2.0-blue)](https://github.com/guiireal/takeshi-bot)
 [![Tests](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml/badge.svg)](https://github.com/guiireal/takeshi-bot-private/actions/workflows/test.yml)
 
 > Base para bots de WhatsApp multifuncional com diversos comandos prontos.
 
 [![Node.js](https://img.shields.io/badge/Node.js-26-green?logo=node.js)](https://nodejs.org/en)
-[![Baileys](https://img.shields.io/badge/Baileys-7.2.4-green?logo=whatsapp)](https://baileys.wiki/)
+[![Baileys](https://img.shields.io/badge/Baileys-7.3.0-green?logo=whatsapp)](https://baileys.wiki/)
 [![FFMPEG](https://img.shields.io/badge/FFMPEG-Latest-orange?logo=ffmpeg)](https://ffmpeg.org/)
 [![Spider X API](https://img.shields.io/badge/Spider_X-API-green?logo=api)](https://api.spiderx.com.br)
 
@@ -1154,7 +1154,7 @@ export async function customMiddleware({ type, commonFunctions }) {
 
 Execute `bash update.sh`
 
-O script mescla a versão oficial com as suas alterações: comandos que você criou ou editou continuam no lugar. Se o mesmo trecho de um arquivo foi mudado por você e pelo bot oficial, ele pergunta o que fazer; ao aceitar a versão oficial, suas alterações ficam guardadas em um branch `backup-antes-da-atualizacao-...`. Quando as dependências mudam (como nesta versão, que sobe a Baileys para a 7.2.4), ele já roda o `npm install`.
+O script mescla a versão oficial com as suas alterações: comandos que você criou ou editou continuam no lugar. Se o mesmo trecho de um arquivo foi mudado por você e pelo bot oficial, ele pergunta o que fazer; ao aceitar a versão oficial, suas alterações ficam guardadas em um branch `backup-antes-da-atualizacao-...`. Quando as dependências mudam (como nesta versão, que sobe a Baileys para a 7.3.0), ele já roda o `npm install`.
 
 ## Testes
 

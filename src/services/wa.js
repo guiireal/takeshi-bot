@@ -7,7 +7,6 @@
  *
  * @author Dev Gui
  */
-import { createCipheriv, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { buffer } from "node:stream/consumers";
 import {
@@ -15,7 +14,6 @@ import {
   generateMessageIDV2,
   generateWAMessageContent,
   getBizNodeForMessage,
-  getMediaKeys,
   proto,
 } from "baileys";
 import webp from "node-webpmux";
@@ -75,19 +73,6 @@ async function stickerSize(media) {
   } catch {
     return {};
   }
-}
-
-// A Baileys não gera o sidecar: HMAC de cada bloco de 64 KB (+16 bytes) de IV + cifrado.
-async function streamingSidecar(media, mediaKey) {
-  const { iv, cipherKey, macKey } = await getMediaKeys(mediaKey, "audio");
-  const cipher = createCipheriv("aes-256-cbc", cipherKey, iv);
-  const data = Buffer.concat([iv, cipher.update(media), cipher.final()]);
-  const macs = [];
-  for (let start = 0; start < data.length; start += 65536) {
-    const chunk = data.subarray(start, start + 65536 + 16);
-    macs.push(createHmac("sha256", macKey).update(chunk).digest().subarray(0, 10));
-  }
-  return Buffer.concat(macs);
 }
 
 // O envio nativo só aceita arquivo ou buffer; figurinha/áudio citados vêm como mensagem já enviada.
@@ -191,7 +176,7 @@ export function attachSendHelpers(socket) {
 
     // A Baileys monta e sobe a figurinha com áudio (wrapper 134, messageSecret).
     // Para iOS e Web completamos isAnimated (mesmo em figurinha parada), duração,
-    // waveform, sidecar, a hora do envio e os indicadores de tipo.
+    // waveform, a hora do envio e os indicadores de tipo.
     const { stickerMessage } = content.audioStickerMessage.message;
     Object.assign(stickerMessage, {
       isAnimated: true,
@@ -204,7 +189,6 @@ export function attachSendHelpers(socket) {
     const { audioMessage } = stickerMessage;
     Object.assign(audioMessage, {
       ...(await getAudioInfo(sound).catch(() => ({}))),
-      streamingSidecar: await streamingSidecar(sound, audioMessage.mediaKey),
     });
     // Como no envio nativo, sem a tag ptt (proto2 gravaria o false no fio).
     delete audioMessage.ptt;
