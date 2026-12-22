@@ -366,7 +366,7 @@ for (const [search, quoted] of [
       caption: `${PREFIX}stickeraudio ${search}`.trimEnd(),
       contextInfo: quoted ? { quotedMessage: { audioMessage } } : undefined,
     } });
-    // Sem busca, baixa o áudio respondido, até nota de voz, para cortar em 30 s.
+    // Sem busca, baixa o áudio respondido, até nota de voz, para cortar em 10 s.
     props.downloadAudio = mock.fn(async (message) => {
       if (search) throw new Error("Não deve baixar a resposta");
       assert.equal(message.message.audioMessage, audioMessage);
@@ -391,7 +391,7 @@ for (const [search, quoted] of [
       const { stdout } = await runFile("ffprobe", [
         "-v", "error", "-show_entries", "format=duration", "-of", "json", audioPath,
       ], { windowsHide: true });
-      assert.ok(Math.abs(Number(JSON.parse(stdout).format.duration) - 30) < 0.1);
+      assert.ok(Math.abs(Number(JSON.parse(stdout).format.duration) - 10) < 0.1);
     });
 
     await command.handle(props);

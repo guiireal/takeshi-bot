@@ -681,8 +681,8 @@ A imagem deve ser JPEG, PNG ou WebP de até 5 MB. Créditos: a base deste recurs
 
 Use `/stickeraudio` ou `/audiosticker` com o prefixo do seu grupo:
 
-- Envie uma imagem com a legenda `/stickeraudio Evidências` para buscar pelo nome ou `/stickeraudio https://youtu.be/mW8o_WDL91o` para usar o áudio desse vídeo. Os mesmos comandos funcionam ao responder a uma figurinha e usam até 30 segundos da música.
-- Para usar um áudio já enviado no WhatsApp, responda a ele com a imagem e apenas `/stickeraudio` na legenda. Sem nome ou link, a imagem precisa responder a um áudio.
+- Envie uma imagem com a legenda `/stickeraudio Evidências` para buscar pelo nome ou `/stickeraudio https://youtu.be/mW8o_WDL91o` para usar o áudio desse vídeo. Os mesmos comandos funcionam ao responder a uma figurinha e usam os primeiros 10 segundos da música.
+- Para usar um áudio já enviado no WhatsApp, responda a ele com a imagem e apenas `/stickeraudio` na legenda (só os primeiros 10 segundos são usados). Sem nome ou link, a imagem precisa responder a um áudio.
 - Envie ou responda a um vídeo com som usando `/stickeraudio` para criar uma figurinha animada com o áudio do vídeo. Vídeos com mais de 10 segundos são cortados: ficam os primeiros 10.
 
 A figurinha com áudio toca no Android, no iPhone e no WhatsApp Web.
