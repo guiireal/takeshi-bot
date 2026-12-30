@@ -96,8 +96,7 @@ export default {
         `• \`${prefix}enviartextocolorido\` - Enviar texto destacado/colorido em rich response\n` +
         `• \`${prefix}enviarcodigo\` - Enviar bloco de código em rich response\n` +
         `• \`${prefix}enviartabela\` - Enviar tabela em rich response\n` +
-        `• \`${prefix}enviarreels\` - Enviar reels em rich response\n` +
-        `• \`${prefix}enviarlatex\` - Enviar fórmula LaTeX em rich response\n\n` +
+        `• \`${prefix}enviarreels\` - Enviar reels em rich response\n\n` +
 
         "*🎯 COMO USAR*\n\n" +
         "1️⃣ Execute qualquer comando da lista acima\n" +
