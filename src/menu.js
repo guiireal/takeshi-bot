@@ -107,11 +107,9 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}claude
 ▢ • ${prefix}deepseek
 ▢ • ${prefix}deepseek41
-▢ • ${prefix}flux
 ▢ • ${prefix}gemini
 ▢ • ${prefix}glm
 ▢ • ${prefix}gpt56luna
-▢ • ${prefix}gpt5mini
 ▢ • ${prefix}gpt6luna
 ▢ • ${prefix}hyimage
 ▢ • ${prefix}iasticker

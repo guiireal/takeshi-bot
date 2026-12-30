@@ -161,8 +161,7 @@ it("propaga falha no download sem consultar a API", async () => {
   assert.equal(calls.length, 0);
 });
 
-it("GPT-5 Mini e DeepSeek continuam enviando somente texto", async () => {
-  await service.gpt5Mini("o que vc ve", "data:image/png;base64,AA==");
+it("DeepSeek continua enviando somente texto", async () => {
   await service.deepseekV4Flash("o que vc ve", "data:image/png;base64,AA==");
-  assert.deepEqual(calls.map(({ body }) => body), [{ text: "o que vc ve" }, { text: "o que vc ve" }]);
+  assert.deepEqual(calls.map(({ body }) => body), [{ text: "o que vc ve" }]);
 });

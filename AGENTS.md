@@ -15,7 +15,7 @@ For installation walkthroughs and end-user tutorials, see `README.md`.
 
 ## PROJECT_OVERVIEW
 
-**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.3.0.
+**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.3.1.
 
 Core principles:
 
@@ -247,7 +247,7 @@ marcação) e ainda permite detectar marcação forjada que aponte outro autor.
 `src/services/spider-x-api.js` powers:
 
 - downloads from TikTok, YouTube, Instagram, Facebook, Pinterest
-- AI endpoints such as Gemini, GPT-5 Mini, Flux
+- AI endpoints such as Gemini, GPT-6 Luna, Recraft
 - sticker endpoints such as `attp`, `ttp`, and `brat`
 - utility endpoints used by several commands
 
@@ -279,8 +279,8 @@ Project-level scripts:
 
 ## BAILEYS_INTEGRATION
 
-The bot runs on `baileys@7.3.0` from the npm registry, with one small patch
-(`patches/baileys+7.3.0.patch`, applied by `patch-package` on `postinstall`)
+The bot runs on `baileys@7.3.1` from the npm registry, with one small patch
+(`patches/baileys+7.3.1.patch`, applied by `patch-package` on `postinstall`)
 that lets `relayMessage` set `<enc>` attributes for `/tema`. Nothing is
 committed under `node_modules/`. Since 7.2.0 the
 protobuf comes from `protococktail` and already knows the audio sticker
@@ -302,7 +302,7 @@ top-level field), no `ptt` tag, `isAnimated: true`, `seconds` and a 64-bar
 `streamingSidecar` comes from Baileys (7.3.0+). Group entry and exit arrive as
 `group-participants.update`, not as a message.
 
-Anti-stealth stays idle. Baileys 7.3.0 does not emit the raw
+Anti-stealth stays idle. Baileys 7.3.1 does not emit the raw
 `message.decrypt_failed.skmsg` stanza with author and id. A generic decrypt
 failure is not treated as an attack.
 
