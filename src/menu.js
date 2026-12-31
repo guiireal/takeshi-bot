@@ -122,11 +122,14 @@ export function menuMessage(groupJid) {
 ▢ • ${prefix}vozbobesponja
 ▢ • ${prefix}vozbolsonaro
 ▢ • ${prefix}vozcapitao
+▢ • ${prefix}vozcreuza
 ▢ • ${prefix}vozgoku
 ▢ • ${prefix}vozisabela
 ▢ • ${prefix}vozlula
+▢ • ${prefix}voznaruto
 ▢ • ${prefix}vozneymar
 ▢ • ${prefix}vozpicapau
+▢ • ${prefix}vozsasuke
 ▢ • ${prefix}vozsilviosantos
 ▢
 ╰━━─「🚀」─━━

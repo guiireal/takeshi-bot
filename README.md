@@ -649,11 +649,14 @@ Prioridade de leitura: valor em `database/config.json` → fallback de `src/conf
 | Voz do Bob Esponja | Membro | ✅ |
 | Voz do Bolsonaro | Membro | ✅ |
 | Voz do Capitão Nascimento | Membro | ✅ |
+| Voz da Creuza | Membro | ✅ |
 | Voz do Goku | Membro | ✅ |
 | Voz da Isabela | Membro | ✅ |
 | Voz do Lula | Membro | ✅ |
+| Voz do Naruto | Membro | ✅ |
 | Voz do Neymar | Membro | ✅ |
 | Voz do Pica-pau | Membro | ✅ |
+| Voz do Sasuke | Membro | ✅ |
 | Voz do Silvio Santos | Membro | ✅ |
 | X/Twitter download | Membro | ✅ |
 | YT MP3 | Membro | ✅ |
@@ -774,11 +777,14 @@ Use o prefixo configurado no seu grupo.
 | `/vozbobesponja Olá, tudo bem?` | `/bobesponjavoz`, `/voicebobesponja`, `/bobesponjavoice` |
 | `/vozbolsonaro Bom dia, pessoal!` | `/bolsonarovoz`, `/voicebolsonaro`, `/bolsonarovoice` |
 | `/vozcapitao Pede pra sair!` | `/capitaovoz`, `/voicecapitao`, `/capitaovoice`, `/vozcapitaonascimento` |
+| `/vozcreuza Olá, tudo bem?` | `/creuzavoz`, `/voicecreuza`, `/creuzavoice` |
 | `/vozgoku Oi, eu sou o Goku!` | `/gokuvoz`, `/voicegoku`, `/gokuvoice` |
 | `/vozisabela Olá, tudo bem?` | `/isabelavoz`, `/voiceisabela`, `/isabelavoice` |
 | `/vozlula Olá, tudo bem?` | `/lulavoz`, `/voicelula`, `/lulavoice` |
+| `/voznaruto Oi, eu sou o Naruto!` | `/narutovoz`, `/voicenaruto`, `/narutovoice` |
 | `/vozneymar Bom dia, pessoal!` | `/neymarvoz`, `/voiceneymar`, `/neymarvoice` |
 | `/vozpicapau Olá, tudo bem?` | `/picapauvoz`, `/voicepicapau`, `/picapauvoice` |
+| `/vozsasuke Oi, eu sou o Sasuke!` | `/sasukevoz`, `/voicesasuke`, `/sasukevoice` |
 | `/vozsilviosantos Olá, tudo bem?` | `/silviosantosvoz`, `/voicesilviosantos`, `/silviosantosvoice` |
 
 ### IAs de imagem
