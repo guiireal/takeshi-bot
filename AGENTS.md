@@ -15,7 +15,7 @@ For installation walkthroughs and end-user tutorials, see `README.md`.
 
 ## PROJECT_OVERVIEW
 
-**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.3.1.
+**Takeshi Bot** is a modular WhatsApp bot framework built on Baileys 7.4.0.
 
 Core principles:
 
@@ -96,7 +96,7 @@ High-value architectural notes:
 | `src/services/sticker.js` | Sticker processing and EXIF handling. |
 | `src/services/ffmpeg.js` | Media conversion and audio/video processing. |
 | `src/services/profile.js` | Profile picture download/fallback helper. |
-| `src/services/chat-theme.js` | Group chat theme/wallpaper (`CHAT_THEME_SETTING`); uploads to `/mms/chat-wallpaper-image` and publishes with `relayMessage`. |
+| `src/services/chat-theme.js` | Group chat theme/wallpaper, sent with the native Baileys `chatTheme` content (7.4.0+). |
 
 ## COMMAND_GUIDE
 
@@ -279,9 +279,7 @@ Project-level scripts:
 
 ## BAILEYS_INTEGRATION
 
-The bot runs on `baileys@7.3.1` from the npm registry, with one small patch
-(`patches/baileys+7.3.1.patch`, applied by `patch-package` on `postinstall`)
-that lets `relayMessage` set `<enc>` attributes for `/tema`. Nothing is
+The bot runs on unpatched `baileys@7.4.0` from the npm registry. Nothing is
 committed under `node_modules/`. Since 7.2.0 the
 protobuf comes from `protococktail` and already knows the audio sticker
 (fields 134/26) and `CHAT_THEME_SETTING`, so the old `protoExtensions.js` was
@@ -302,7 +300,7 @@ top-level field), no `ptt` tag, `isAnimated: true`, `seconds` and a 64-bar
 `streamingSidecar` comes from Baileys (7.3.0+). Group entry and exit arrive as
 `group-participants.update`, not as a message.
 
-Anti-stealth stays idle. Baileys 7.3.1 does not emit the raw
+Anti-stealth stays idle. Baileys 7.4.0 does not emit the raw
 `message.decrypt_failed.skmsg` stanza with author and id. A generic decrypt
 failure is not treated as an attack.
 

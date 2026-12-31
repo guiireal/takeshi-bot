@@ -36,10 +36,7 @@ Quase todos também têm a versão @Tonal (ex.: Pink@Tonal).`,
       throw new WarningError("Esse comando só pode ser usado em grupos.");
     }
 
-    // "--simples", "--puro", "--original" ou "--padrao" força um formato de envio; sem flag usa o "original".
-    const flagRe = /(^|\s)--(simples|puro|original|padrao)\b/i;
-    const variant = fullArgs.match(flagRe)?.[2]?.toLowerCase() ?? null;
-    const input = fullArgs.replace(new RegExp(flagRe.source, "gi"), " ").trim();
+    const input = fullArgs.trim();
 
     // O WhatsApp só aplica o tema de grupo enviado por admin.
     const bare = (jid) => String(jid || "").split("@")[0].split(":")[0];
@@ -72,26 +69,23 @@ Quase todos também têm a versão @Tonal (ex.: Pink@Tonal).`,
       ? await downloadAIImageData({ downloadImage, webMessage })
       : null;
 
-    let result;
     try {
-      result = await setGroupChatTheme({
+      await setGroupChatTheme({
         socket,
         groupJid: remoteJid,
         theme,
         imageBuffer: image?.buffer ?? null,
-        variant,
       });
     } catch (error) {
       throw new WarningError(error?.message || String(error));
     }
 
     await sendSuccessReply(
-      (image
+      image
         ? theme
           ? `Tema ${theme} com imagem de fundo aplicado.`
           : "Imagem de fundo aplicada."
-        : `Tema ${theme} aplicado.`) +
-        (variant ? `\n\nFormato: ${result.variant}` : ""),
+        : `Tema ${theme} aplicado.`,
     );
   },
 };

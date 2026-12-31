@@ -1,13 +1,42 @@
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
 import { it } from "node:test";
-import { proto } from "baileys";
+import { generateWAMessageContent, proto } from "baileys";
 import {
-  buildChatThemeMessage,
-  encryptWallpaper,
   resolveChatTheme,
   setGroupChatTheme,
 } from "../services/chat-theme.js";
+
+const groupJid = "123@g.us";
+
+// Passa o conteúdo pelo gerador real da Baileys, só o upload é falso.
+async function sendTheme(params) {
+  const uploads = [];
+  let setting;
+
+  await setGroupChatTheme({
+    socket: {
+      async sendMessage(jid, content) {
+        assert.equal(jid, groupJid);
+        const message = await generateWAMessageContent(content, {
+          jid,
+          upload: async (_file, { mediaType }) => {
+            uploads.push(mediaType);
+            return { directPath: "/v/t62/abc" };
+          },
+        });
+        assert.equal(
+          message.protocolMessage.type,
+          proto.Message.ProtocolMessage.Type.CHAT_THEME_SETTING,
+        );
+        setting = message.protocolMessage.chatThemeSetting;
+      },
+    },
+    groupJid,
+    ...params,
+  });
+
+  return { setting, uploads };
+}
 
 it("normaliza nomes de tema e recusa cor em hex", () => {
   assert.equal(resolveChatTheme("royal blue"), "Royal-Blue");
@@ -19,90 +48,26 @@ it("normaliza nomes de tema e recusa cor em hex", () => {
   assert.equal(resolveChatTheme("tema inventado"), null);
 });
 
-it("cifra o papel de parede com a chave Chat Wallpaper e MAC válido", () => {
-  const image = crypto.randomBytes(1234);
-  const { body, mediaKey, fileSha256, fileEncSha256 } = encryptWallpaper(image);
-  const keys = Buffer.from(
-    crypto.hkdfSync("sha256", mediaKey, Buffer.alloc(0), "WhatsApp Chat Wallpaper Keys", 80),
-  );
-  const ciphertext = body.subarray(0, -10);
-  const mac = crypto.createHmac("sha256", keys.subarray(48)).update(keys.subarray(0, 16)).update(ciphertext).digest();
-  const decipher = crypto.createDecipheriv("aes-256-cbc", keys.subarray(16, 48), keys.subarray(0, 16));
+it("envia só a cor com o papel de parede padrão", async () => {
+  const { setting, uploads } = await sendTheme({ theme: "Red" });
 
-  assert.deepEqual(body.subarray(-10), mac.subarray(0, 10));
-  assert.deepEqual(Buffer.concat([decipher.update(ciphertext), decipher.final()]), image);
-  assert.deepEqual(fileSha256, crypto.createHash("sha256").update(image).digest());
-  assert.deepEqual(fileEncSha256, crypto.createHash("sha256").update(body).digest());
+  assert.equal(setting.colorSchemeId, "Red");
+  assert.equal(setting.defaultWallpaper.isDoodleEnabled, true);
+  assert.equal(setting.customImage, undefined);
+  assert.deepEqual(uploads, []);
 });
 
-it("gera os mesmos campos protobuf da implementação original", () => {
-  const bytes = Buffer.from(proto.Message.encode(buildChatThemeMessage({ theme: "Red" })).finish());
-  // 12 → protocolMessage, 2 = 34 (CHAT_THEME_SETTING), 30 → chatThemeSetting { 1 ts, 3 tema, 10 { 1: 1 } }
-  const decoded = proto.Message.decode(bytes).protocolMessage;
-  assert.equal(bytes[0], (12 << 3) | 2);
-  assert.equal(decoded.type, 34);
-  assert.equal(decoded.chatThemeSetting.colorSchemeId, "Red");
-  assert.equal(decoded.chatThemeSetting.defaultWallpaper.isDoodleEnabled, true);
-  assert.ok(bytes.includes(Buffer.from([0x1a, 0x03, ...Buffer.from("Red")])));
-  assert.ok(bytes.includes(Buffer.from([0x52, 0x02, 0x08, 0x01])));
-});
+it("envia a imagem como papel de parede, com ou sem cor", async () => {
+  const imageBuffer = Buffer.from("imagem");
+  const both = await sendTheme({ theme: "Pink", imageBuffer });
 
-it("faz upload da imagem e publica no grupo como chat_theme", async () => {
-  const calls = {};
-  const socket = {
-    async query(node) {
-      calls.iq = node;
-      return {
-        tag: "iq",
-        attrs: { type: "result" },
-        content: [
-          {
-            tag: "media_conn",
-            attrs: { auth: "a/b", ttl: "300" },
-            content: [{ tag: "host", attrs: { hostname: "mmg.whatsapp.net" } }],
-          },
-        ],
-      };
-    },
-    async relayMessage(groupJid, message, options) {
-      calls.publish = { groupJid, message, options };
-      return "3EB0TEST";
-    },
-  };
-  const originalFetch = globalThis.fetch;
+  assert.equal(both.setting.colorSchemeId, "Pink");
+  assert.equal(both.setting.customImage.directPath, "/v/t62/abc");
+  assert.equal(both.setting.defaultWallpaper, undefined);
+  assert.deepEqual(both.uploads, ["chat-wallpaper-image"]);
 
-  globalThis.fetch = async (url, options) => {
-    calls.upload = { url, options };
-    return {
-      ok: true,
-      status: 200,
-      text: async () => JSON.stringify({ direct_path: "/v/t62/abc" }),
-    };
-  };
+  const imageOnly = await sendTheme({ theme: null, imageBuffer });
 
-  try {
-    await setGroupChatTheme({
-      socket,
-      groupJid: "123@g.us",
-      theme: "Pink",
-      imageBuffer: Buffer.from("imagem"),
-    });
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-
-  assert.equal(calls.iq.attrs.xmlns, "w:m");
-  assert.match(
-    calls.upload.url,
-    /^https:\/\/mmg\.whatsapp\.net\/mms\/chat-wallpaper-image\/[\w-]+\?auth=a%2Fb&token=/,
-  );
-  assert.equal(calls.publish.groupJid, "123@g.us");
-  assert.equal(calls.publish.options.awaitServerAck, true);
-  assert.equal(calls.publish.options.additionalAttributes.type, "media");
-  assert.equal(calls.publish.options.encAttributes.mediatype, "chat_theme");
-  assert.equal(calls.publish.options.encAttributes["decrypt-fail"], "hide");
-  const setting = calls.publish.message.protocolMessage.chatThemeSetting;
-  assert.equal(setting.colorSchemeId, "Pink");
-  assert.equal(setting.customImage.directPath, "/v/t62/abc");
-  assert.equal(setting.defaultWallpaper, undefined);
+  assert.equal(imageOnly.setting.colorSchemeId, undefined);
+  assert.equal(imageOnly.setting.customImage.directPath, "/v/t62/abc");
 });
