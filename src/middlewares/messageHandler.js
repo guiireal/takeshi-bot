@@ -3,7 +3,7 @@
  *
  * @author Dev Gui
  */
-import { extractMessageContent } from "baileys";
+import { extractMessageContent, isGroupStatusMessage } from "baileys";
 import { BOT_LID, OWNER_LID } from "../config.js";
 import { isGemidao } from "../services/sonik.js";
 import {
@@ -96,15 +96,20 @@ export async function messageHandler(socket, webMessage) {
       hasGroupStatusMessage(webMessage)
     ) {
       try {
-        await socket.groupParticipantsUpdate(remoteJid, [userLid], "remove");
+        // Sem groupStatus o servidor aceita a exclusão, mas o status não some.
+        await socket.sendMessage(
+          remoteJid,
+          { delete: webMessage.key },
+          { groupStatus: isGroupStatusMessage(webMessage) },
+        );
+      } catch (error) {
+        errorLog(
+          `Erro ao apagar status do grupo. Verifique se eu estou como admin do grupo! Detalhes: ${error.message}`,
+        );
+      }
 
-        // Status do grupo (stanza <status>) não some com revogação enviada pela
-        // zapo (testado em 18/11/2026): tentar apagar à toa parece abuso, só bane.
-        if (!webMessage.message?.groupStatusMessageV2) {
-          await socket.sendMessage(remoteJid, {
-            delete: webMessage.key,
-          });
-        }
+      try {
+        await socket.groupParticipantsUpdate(remoteJid, [userLid], "remove");
       } catch (error) {
         errorLog(
           `Erro ao aplicar anti-status-grupo. Verifique se eu estou como admin do grupo! Detalhes: ${error.message}`,

@@ -1,13 +1,44 @@
 import assert from "node:assert";
-import { describe, it } from "node:test";
+import fs from "node:fs";
+import path from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { messageHandler } from "../middlewares/messageHandler.js";
-import { useGroupRestrictionsCleanup } from "./helpers/groupRestrictions.js";
+import { onMessage } from "../middlewares/onMessage.js";
+import {
+  groupRestrictionsPath,
+  useGroupRestrictionsCleanup,
+} from "./helpers/groupRestrictions.js";
 import * as database from "../utils/database.js";
 
-describe("messageHandler anti-status-grupo", () => {
-  const remoteJid = "anti-status-handler-test@g.us";
-  const userLid = "123456789@lid";
+const remoteJid = "anti-status-handler-test@g.us";
+const userLid = "123456789@lid";
 
+function createWebMessage(message) {
+  return {
+    key: { remoteJid, fromMe: false, id: "message-id", participant: userLid },
+    message,
+  };
+}
+
+function createSocket(calls, { failOnDelete = false } = {}) {
+  return {
+    groupMetadata: async () => ({
+      owner: "owner@lid",
+      participants: [{ id: userLid, admin: null }],
+    }),
+    groupParticipantsUpdate: async (...args) => {
+      calls.push(["groupParticipantsUpdate", ...args]);
+    },
+    sendMessage: async (...args) => {
+      calls.push(["sendMessage", ...args]);
+      if (failOnDelete) {
+        throw new Error("falha simulada");
+      }
+    },
+  };
+}
+
+describe("messageHandler anti-status-grupo", () => {
   useGroupRestrictionsCleanup(() => {
     database.updateIsActiveGroupRestriction(
       remoteJid,
@@ -16,72 +47,92 @@ describe("messageHandler anti-status-grupo", () => {
     );
   });
 
-  it("should remove sender and delete group status mention message", async () => {
-    const calls = [];
-    const webMessage = {
-      key: {
-        remoteJid,
-        fromMe: false,
-        id: "message-id",
-        participant: userLid,
-      },
-      message: {
-        groupStatusMessage: {
-          message: {
-            conversation: "status",
-          },
-        },
-      },
-    };
-    const socket = {
-      groupMetadata: async () => ({
-        owner: "owner@lid",
-        participants: [{ id: userLid, admin: null }],
-      }),
-      groupParticipantsUpdate: async (...args) => {
-        calls.push(["groupParticipantsUpdate", ...args]);
-      },
-      sendMessage: async (...args) => {
-        calls.push(["sendMessage", ...args]);
-      },
-    };
+  const ban = ["groupParticipantsUpdate", remoteJid, [userLid], "remove"];
 
-    await messageHandler(socket, webMessage);
+  it("should delete a group status for everyone before removing the sender", async () => {
+    const calls = [];
+    const webMessage = createWebMessage({
+      groupStatusMessageV2: { message: { conversation: "status" } },
+    });
+
+    await messageHandler(createSocket(calls), webMessage);
 
     assert.deepStrictEqual(calls, [
-      ["groupParticipantsUpdate", remoteJid, [userLid], "remove"],
-      ["sendMessage", remoteJid, { delete: webMessage.key }],
+      [
+        "sendMessage",
+        remoteJid,
+        { delete: webMessage.key },
+        { groupStatus: true },
+      ],
+      ban,
     ]);
   });
 
-  it("should remove sender of a group <status> without trying to delete it", async () => {
+  it("should delete a group status mention as a regular message", async () => {
     const calls = [];
-    const webMessage = {
-      key: {
-        remoteJid,
-        fromMe: false,
-        id: "status-id",
-        participant: userLid,
-      },
-      message: { groupStatusMessageV2: { message: {} } },
-    };
-    const socket = {
-      groupMetadata: async () => ({
-        owner: "owner@lid",
-        participants: [{ id: userLid, admin: null }],
-      }),
-      groupParticipantsUpdate: async (...args) => {
-        calls.push(["groupParticipantsUpdate", ...args]);
-      },
-      sendMessage: async (...args) => {
-        calls.push(["sendMessage", ...args]);
-      },
-    };
+    const webMessage = createWebMessage({
+      groupStatusMentionMessage: { message: { conversation: "status" } },
+    });
 
-    await messageHandler(socket, webMessage);
+    await messageHandler(createSocket(calls), webMessage);
 
     assert.deepStrictEqual(calls, [
-      ["groupParticipantsUpdate", remoteJid, [userLid], "remove"],
+      [
+        "sendMessage",
+        remoteJid,
+        { delete: webMessage.key },
+        { groupStatus: false },
+      ],
+      ban,
     ]);
   });
+
+  it("should still remove the sender when the delete fails", async () => {
+    const calls = [];
+    const webMessage = createWebMessage({
+      groupStatusMessageV2: { message: { conversation: "status" } },
+    });
+
+    await messageHandler(createSocket(calls, { failOnDelete: true }), webMessage);
+
+    assert.strictEqual(calls.length, 2);
+    assert.deepStrictEqual(calls[1], ban);
+  });
+});
+
+describe("onMessage muted member", () => {
+  const mutedPath = path.join(path.dirname(groupRestrictionsPath), "muted.json");
+  let backup;
+
+  beforeEach(() => {
+    backup = fs.existsSync(mutedPath) ? fs.readFileSync(mutedPath) : null;
+    database.muteMember(remoteJid, userLid);
+  });
+
+  afterEach(() => {
+    if (backup === null) {
+      fs.rmSync(mutedPath, { force: true });
+    } else {
+      fs.writeFileSync(mutedPath, backup);
+    }
+  });
+
+  for (const [name, message, groupStatus] of [
+    ["group status", { groupStatusMessageV2: { message: {} } }, true],
+    ["regular message", { conversation: "oi" }, false],
+  ]) {
+    it(`should delete a ${name} with groupStatus ${groupStatus}`, async () => {
+      const calls = [];
+      const event = {
+        ...createWebMessage(message),
+        messageTimestamp: Math.floor(Date.now() / 1000),
+      };
+
+      await onMessage({ socket: createSocket(calls), event });
+
+      assert.deepStrictEqual(calls, [
+        ["sendMessage", remoteJid, { delete: event.key }, { groupStatus }],
+      ]);
+    });
+  }
 });

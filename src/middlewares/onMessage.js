@@ -8,6 +8,7 @@
  *
  * @author Dev Gui
  */
+import { isGroupStatusMessage } from "baileys";
 import { DEVELOPER_MODE } from "../config.js";
 import { badMacHandler } from "../utils/badMacHandler.js";
 import { checkIfMemberIsMuted } from "../utils/database.js";
@@ -77,7 +78,11 @@ export async function onMessage({ socket, event, startProcess }) {
           participant,
         };
 
-        await socket.sendMessage(remoteJid, { delete: deleteKey });
+        await socket.sendMessage(
+          remoteJid,
+          { delete: deleteKey },
+          { groupStatus: isGroupStatusMessage(webMessage) },
+        );
       } catch (error) {
         errorLog(
           `Erro ao deletar mensagem de membro silenciado, provavelmente eu não sou administrador do grupo! ${error.message}`,
