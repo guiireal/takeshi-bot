@@ -193,6 +193,45 @@ for (const quoted of [false, true]) {
   });
 }
 
+for (const sound of [false, true]) {
+  test(`usa o áudio respondido no vídeo ${sound ? "com" : "sem"} som`, async () => {
+    const quotedMessage = { audioMessage: { ptt: true, seconds: 31 } };
+    const { props, videoPath } = propsFor({ videoMessage: { seconds: 1, contextInfo: { quotedMessage } } }, sound);
+    const quotedPath = path.join(directory, `quoted-${sequence++}.mp3`);
+    props.downloadAudio = mock.fn(async (message) => {
+      assert.equal(message.message, quotedMessage);
+      await copyFile(path.join(directory, "music.mp3"), quotedPath);
+      return quotedPath;
+    });
+    props.socket.sendAudioSticker = mock.fn(async (_jid, sticker, audio) => {
+      const image = new webp.Image();
+      await image.load(sticker);
+      assert.ok(image.frames.length > 1);
+      const audioPath = path.join(directory, `voice-quoted-${sound}.ogg`);
+      await writeFile(audioPath, audio);
+      const { stdout } = await runFile("ffprobe", [
+        "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audioPath,
+      ], { windowsHide: true });
+      assert.ok(Math.abs(Number(stdout) - 10) < 0.1, stdout);
+    });
+
+    await command.handle(props);
+
+    assert.equal(props.socket.sendAudioSticker.mock.callCount(), 1);
+    assert.equal(props.sendStickerFromFile.mock.callCount(), 0);
+    assert.equal(existsSync(videoPath), false);
+    assert.equal(existsSync(quotedPath), false);
+  });
+}
+
+test("rejeita áudio respondido de visualização única no vídeo", async () => {
+  const { props } = propsFor({
+    videoMessage: { seconds: 1, contextInfo: { quotedMessage: { audioMessage: { viewOnce: true } } } },
+  });
+  await assert.rejects(command.handle(props), InvalidParameterError);
+  assert.equal(props.downloadVideo.mock.callCount(), 0);
+});
+
 test("mantém o aviso de extração de áudio quando o vídeo está inválido", async () => {
   const { props, videoPath } = propsFor({ videoMessage: { seconds: 1 } });
   props.downloadVideo.mock.mockImplementation(async () => {

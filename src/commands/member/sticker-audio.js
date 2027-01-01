@@ -60,7 +60,7 @@ export default {
     "strickeraudio", "strikeraudio",
   ],
   usage: `Envie uma imagem com a legenda ${PREFIX}stickeraudio Evidências ou ${PREFIX}stickeraudio https://youtu.be/mW8o_WDL91o. Os mesmos comandos funcionam ao responder a uma figurinha.
-Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Também dá para enviar ou responder a um vídeo. De músicas, áudios e vídeos, só os primeiros 10 segundos são usados.`,
+Use só ${PREFIX}stickeraudio na legenda se a imagem ou o vídeo responder a um áudio (no vídeo, ele substitui o som original). Também dá para enviar ou responder a um vídeo. De músicas, áudios e vídeos, só os primeiros 10 segundos são usados.`,
   handle: async (params) => {
     const {
       socket, remoteJid, webMessage, userLid, fullArgs,
@@ -144,8 +144,15 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
         throw new InvalidParameterError("Envie um vídeo sem visualização única.");
       }
 
+      const quotedByVideo = webMessage.message?.videoMessage?.contextInfo?.quotedMessage;
+      const quotedAudio = quotedByVideo?.audioMessage;
+      if (quotedAudio?.viewOnce) {
+        throw new InvalidParameterError("Responda a um áudio sem visualização única.");
+      }
+
       await sendWaitReact();
       let videoPath;
+      let audioPath;
       const stickerPaths = [];
 
       try {
@@ -153,11 +160,18 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
         if (!video.seconds || video.seconds > MAX_MEDIA_SECONDS) {
           await trimVideo(videoPath);
         }
-        const videoBuffer = await readFile(videoPath);
+        if (quotedAudio) {
+          audioPath = await downloadAudio(
+            { ...webMessage, message: quotedByVideo },
+            getRandomName(),
+          );
+        }
+        const audioSource = await readFile(audioPath ?? videoPath);
         let audioBuffer;
         try {
-          audioBuffer = await createVoiceBuffer(videoBuffer);
-        } catch {
+          audioBuffer = await createVoiceBuffer(audioSource, quotedAudio && MAX_MEDIA_SECONDS);
+        } catch (error) {
+          if (quotedAudio) throw error;
           if (await hasAudioStream(videoPath).catch(() => undefined) === false) {
             return await stickerCommand.handle({
               ...params,
@@ -212,6 +226,7 @@ Use só ${PREFIX}stickeraudio na legenda se a imagem responder a um áudio. Tamb
         await sendSticker(stickerPath, audioBuffer, nextSticker);
       } finally {
         removeFileIfExists(videoPath);
+        removeFileIfExists(audioPath);
         for (const stickerPath of stickerPaths) removeFileIfExists(stickerPath);
       }
 
